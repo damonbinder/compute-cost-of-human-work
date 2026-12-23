@@ -1,7 +1,5 @@
 # comma.ai openpilot highway lane-keeping and following
 
-*Created 2026-09-14 13:46.*
-
 Nine points, one per deployed openpilot driving model from November 2020 to
 September 2026, all on the same work unit: one minute of highway lane centering
 and following. Compute is counted operation by operation out of the ONNX graph
@@ -50,7 +48,7 @@ elements times kernel elements times input channels per group for `Conv`,
 `MatMul`, and the product of all labelled dimensions for `Einsum`. Every graph
 counted here resolved completely — no node was left with unknown shapes.
 [flops_per_minute.py](flops_per_minute.py) turns those per-inference counts into
-the per-minute figures above; both write to `agent-work/derived/openpilot/`.
+the per-minute figures above.
 
 FLOPs are two per multiply-accumulate, the dataset's convention, regardless of
 the precision the device executes in. The chestnut weights ship as fp16 and the
@@ -75,7 +73,6 @@ its SHA-256 checked against the LFS pointer. Paths moved over the period:
 from v0.8.16 to v0.9.7, `selfdrive/modeld/models/driving_vision.onnx` plus
 `driving_policy.onnx` from v0.9.8, and
 `openpilot/selfdrive/modeld/models/driving_supercombo.onnx` on master.
-Retained copies sit in `agent-work/sources/openpilot/`, which is not shipped.
 
 ### The big models and chestnut
 
@@ -122,9 +119,8 @@ car in front. The duration is fixed by the real-time work unit, so it is a
 `physical-dave2-steering-minute`. Skill is `typical`: an ordinary licensed
 driver, not a selected or professional one.
 
-Only the one-minute unit is built. One hour was considered and rejected: no
-source establishes that openpilot completes an arbitrary unsupervised hour of
-highway driving. comma's own target for calling openpilot 1.0 is "at least a
+The unit is one minute because no source establishes that openpilot completes
+an arbitrary unsupervised hour of highway driving. comma's own target for calling openpilot 1.0 is "at least a
 1000 hours between unplanned disengagements", stated in
 [the road to openpilot 1.0](https://blog.comma.ai/the-road-to-openpilot-1-0/) as
 something still ahead of them, and the marketing claim that openpilot "can drive

@@ -33,6 +33,4 @@ Compute = 436736 × 40 × 25.9533333333 = **453390199.4667 FLOPs**.
 
 This is approximate neural policy matrix work. Small gate nonlinearities, bias/state arithmetic and the conventional PD controller are excluded. One scalar phase instead of two changes the total by about 0.2%; hidden-size uncertainty matters much more. A doubled hidden size would increase the estimate by roughly fourfold. Training, controller development and trials outside the included three are excluded, as compute_subset states. No token count applies.
 
-## Review questions
-
-Check the architecture transfer and racing-performance interpretation independently. The human timing requires no estimate. Exact public release of the task-specific trained policy was not established; neither robot trial date nor later paper-upload date is substituted for it.
+Exact public release of the task-specific trained policy was not established; neither robot trial date nor later paper-upload date is substituted for it.

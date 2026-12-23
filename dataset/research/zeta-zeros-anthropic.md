@@ -1,10 +1,8 @@
 # Zeta zeros on the critical line — Anthropic, August 2026
 
-*Created 2026-09-16 11:52.*
-
 ## Summary
 
-One candidate row, `reas-zeta-zeros-anthropic-internal`. An unreleased research version of Claude,
+One row, `reas-zeta-zeros-anthropic-internal`. An unreleased research version of Claude,
 run in Claude Code by a non-mathematician who prompted it to "take a real stab" at the Riemann
 hypothesis, raised the unconditional lower bound on the proportion of nontrivial zeta zeros that are
 simple and on the critical line from 5/12 = 41.6% to 0.6725, and the distinct-zero proportion from
@@ -25,24 +23,6 @@ The arithmetic, in one line each:
 - **Human.** `21 pages × 8.3 hours per page = 174.3 active hours`, the medium-class rate from
   `research/math-human-time/math-human-time.md#table1`, range 23.1 to 420 hours from that class's
   own 1.1 and 20.0 hours per page.
-
-**Two things a reviewer should attack first, and one finding that changes the work unit.**
-
-1. **The Lean formalization is outside the work unit, and this differs from the brief.** Anthropic's
-   31 million output tokens covers the two Claude Code sessions that *found* the bound and drafted
-   the paper. The blog states the Lean was produced separately — "In parallel, Claude worked with
-   another member of staff, Eric Easley, to produce a Lean formalization" — and the artifact's own
-   `formalization.yaml` records `cost: wall_time: not tracked, spend_usd: not tracked` and a human
-   direction structure (the paper's authors directing, Easley orchestrating) that the blog's 60
-   subagents do not contain. No compute figure exists for the Lean. So the row prices the research
-   run on both sides and excludes the Lean from both. Had the Lean been kept on the human side it
-   would have added 695 to 8,177 hours against no compute at all, swamping a 174-hour solve term.
-   Details in [What the 31 million output tokens covers](#work-unit).
-2. **The r = 4.21 input-side transfer**, inherited whole from `research/flt-anthropic.md#compute`
-   and resting on the premise that the Claude Code harness cached. Same lever, same size: uncached,
-   the gross count is far larger.
-3. **The 8.3 hours per page**, a class median over six medium-class human solves whose own
-   dispersion is a factor of 18.
 
 ## Shared evidence
 
@@ -71,8 +51,7 @@ The [Anthropic post](https://www.anthropic.com/research/riemann-zeta) is the com
 > In parallel, Claude worked with another member of staff, Eric Easley, to produce a Lean
 > formalization of the result, which passes the standard validation tool comparator.
 
-The post's footnote gives the subagent role split, recorded in
-`agent-work/scouting/long-running-feats.md` as 2 developing the core mathematical ideas, 13
+The post's footnote gives the subagent role split: 2 developing the core mathematical ideas, 13
 contributing supporting ideas, 30 attempting approaches that did not work, 13 validators and 2
 assisting with the initial paper writing — 60 in all. That is the whole compute record: no input
 tokens, no cache counters, no dollars, no GPU-hours, no model size, no wall clock beyond "a day and
@@ -124,12 +103,12 @@ Anthropic mathematicians' own work rather than Claude's.
   deduction unconditional. The analytic inputs are Aryan's and Baluyot–Goldston–Suriajaya–
   Turnage-Butterbaugh's, with Bombieri (2000).
 - **Lean.** `github.com/anthropics/formal-math`, `zeta23/`, Apache-2.0, Lean `v4.33.0-rc2` on
-  Mathlib `51e6992`. My own measurement from a clone on 16 September 2026: **326 `.lean` files,
+  Mathlib `51e6992`. Measured from a clone on 16 September 2026: **326 `.lean` files,
   103,032 lines**, of which 102,265 are the `Zeta23/` proof development. Seventeen trusted statements
   in `Challenge.lean` plus six on the zeros of ξ′ in `Challenge/XiPrime.lean`, `sorry`-free outside
   those trusted files, `#print axioms` returning exactly `propext, Classical.choice, Quot.sound` on
-  all 23, Comparator plus lean4export plus the NanoDa kernel in CI under a Landrun sandbox. I did
-  not build it or run the kernel; the verification claims are the repository's.
+  all 23, Comparator plus lean4export plus the NanoDa kernel in CI under a Landrun sandbox. The
+  verification claims are the repository's; the build and kernel check were not rerun.
 
 ### Verification and review
 
@@ -144,13 +123,13 @@ challenge module is agent-reviewed, and journal peer review is pending.
 The blog says only "an unreleased research version of Claude". No name, no comparability anchor, no
 size, no architecture.
 
-**A new `models.csv` record is needed; neither an existing Claude record nor the Fermat one fits.**
+**The row has its own model record; neither a released Claude record nor the Fermat one fits.**
 Every released Claude record is excluded by the blog's own words. The Fermat record,
-`anthropic-internal-research-flt-2026-08`, is the near miss and is rejected on its date: its
+`anthropic-internal-research-flt-2026-08`, does not fit on its date: its
 `model_release_date` is 2026-09-04, the date Anthropic announced the Fermat result, and under the
 `model_release_date` rule a never-released model takes the date of the result it produced. The zeta
 result was announced 2026-08-10, so reusing the Fermat record would date the model a month after
-the result it is being used to price. The new record is
+the result it is being used to price. The record is
 **`anthropic-internal-research-zeta-2026-08`**, release date 2026-08-10.
 
 Whether the two internal models are the same model is unresolved and cannot be resolved from what is
@@ -180,7 +159,7 @@ at the central context. This counts no prompt, no system or tool definition, no 
 back to a subagent, no downloaded arXiv paper, and no cache creation. It is a bound.
 
 **The input side.** The published figure is output-only, so the input side is reconstructed by the
-route `agent-work/DECISIONS.md` fixes and `research/flt-anthropic.md#compute` works out: counted
+route [the Fermat note](flt-anthropic.md#compute) sets out: counted
 tokens are `(1 + r) × output` with `r` the appended tokens per output token, transferred from Meta
 FAIR's textbook formalization at **r = 4.21**, giving **k = 5.21** and **1.6151e8 counted tokens**.
 
@@ -218,9 +197,8 @@ the counted tokens, 8.1e7, which the 200,000 cap would hold at 200,000; a same-h
 preferred to the bare cap, and it is the more conservative of the two. `attention_ratio = 0.994`, so
 attention is very nearly half the recorded total.
 
-**Recorded.** `compute_flops = 9.6613473088e19`, `compute_method = params_tokens`,
-`compute_evidence = derived_assumed_inputs`, `compute_statistic = total`, `compute_subset = all`,
-`ai_attempts = 1` — two sessions of one continuous goal run, which COLUMNS counts as one attempt.
+**Recorded.** `compute_flops = 9.6613473088e19`, the total over the run. The two sessions of one
+continuous goal run count as one AI attempt.
 
 **Range.** `compute_flops_low = 4.2491e19`, `compute_flops_high = 2.2268e20`. Only the parameter
 band applies: 55B and 400B active, with the attention shape re-derived by the same rule at each end
@@ -253,7 +231,7 @@ analytic inputs that already exist in the literature (Aryan; Baluyot, Goldston, 
 Turnage-Butterbaugh; Bombieri 2000). The blog's own technical summary says so: "The courage to treat
 the entire space […] is in some sense the step that allows Claude to achieve the conclusion based on
 the important prior work." That is the profile the calibration's short and medium classes describe —
-one idea found and written inside a burst — and not the multi-year machinery-building programme its
+one idea found and written inside a burst — and not the multi-year machinery-building program its
 large class describes.
 
 **2. Size in pages.** 21, read off the arXiv Comments field. The line-count route is not needed and
@@ -271,21 +249,21 @@ own time. Under the method's step 8 the history of the bound is a sanity check a
 The cross-check the method requires, against the nearest rows by area and character in
 `math-human-time.md#table1`:
 
-| Neighbour | Area | Pages | Active h | h/page |
+| Neighbor | Area | Pages | Active h | h/page |
 |---|---|---:|---:|---:|
 | `tao-discrepancy` | number theory | 29 | 32 | 1.1 |
 | `erdos728-writeup` | number theory | 20 | 67 | 3.4 |
 | `cairo-mizohata` | analysis | 15 | 300 | 20.0 |
 
 The three bracket the class rate, 32 and 67 below and 300 above, and their median of 67 hours sits
-2.6× below it, inside the 3× the method allows before the neighbours override the rate. So the rate
-stands. Worth naming which way each neighbour leans: the two below are a blog-comment observation
+2.6× below it, inside the 3× the method allows before the neighbors override the rate. So the rate
+stands. The two below are a blog-comment observation
 turned into a paper in eight days and an AI-assisted Erdős write-up, and the one above is a single
 author over five months on a PDE problem.
 
 **6. Formalization.** No term. The Lean is outside the work unit, as
 [the work-unit section](#work-unit) sets out, because the AI-side compute does not cover it.
-Reported and not recorded, so the size of what is left out is visible: at the method's own rates a
+For scale, at the method's own rates a
 human formalization of this paper is `21 × 417 / 12.6 = 695 hours`, and dividing the measured
 103,032 machine-written lines by the human rate — which the method explicitly labels an upper bound,
 since the rate's numerator is Mathlib-idiom Lean — gives 8,177 hours. Either figure would dominate
@@ -307,11 +285,9 @@ read the paper. `world_class` is arguable and is not taken; the Navier–Stokes 
 Millennium problem and this is a real but incremental advance on a research frontier rather than one
 of the seven.
 
-**Recorded.** `human_time = 627480` seconds, `human_time_low = 83160`, `human_time_high = 1512000`,
-`human_time_evidence = llm_estimate_from_data` (recorded timings of other problems mapped onto this
-one), `human_time_statistic = point_estimate`, `human_time_subset = successful`,
-`human_attempts = 30` — the donor sample is the thirty human solves in the fit of
-`math-human-time.md#table1`, of which six are the medium class the rate comes from.
+**Recorded.** `human_time = 627480` seconds, range 83,160 to 1,512,000. The donor sample is the
+thirty human solves in the fit of `math-human-time.md#table1`, of which six are the medium class the
+rate comes from.
 
 ### Performance
 
@@ -319,13 +295,13 @@ one), `human_time_statistic = point_estimate`, `human_time_subset = successful`,
 is**. No human has produced this result, so there is no observed human result and none is implied.
 What the human duration prices is producing the same deliverable: an unconditional proof that more
 than two thirds of the nontrivial zeta zeros are simple and on the critical line, at the same
-constants, written up as the same 21-page paper. COLUMNS is explicit that where human time
-explicitly estimates reproducing the AI output at comparable quality, the label is `match`.
+constants, written up as the same 21-page paper. Where human time explicitly estimates
+reproducing the AI output at comparable quality, the label is `match`.
 
 The AI side of the criterion is met and externally examined rather than merely asserted: the paper
 is validated by two mathematicians who put their names on it, examined by Conrey and Goldston, and
 the headline theorems are formalized sorry-free in Lean on Mathlib alone with Comparator and a second
-kernel in CI. Journal peer review is pending, and the row's `performance_evidence` says so.
+kernel in CI. Journal peer review is pending.
 
 ### Comparison issues
 
@@ -335,42 +311,21 @@ rather than from one.
 
 Considered and not flagged:
 
-- **The estimated human baseline.** COLUMNS is explicit that an estimated baseline alone is not a
-  known difference.
+- **The estimated human baseline.** An estimated baseline alone is not a known difference.
 - **The run's own failed work.** The 650 ideas, the 30 failed subagents and the 2,400 shell commands
   are inside the AI's counted compute, and the human quantity is the successful solver's own active
-  time including their own dead ends, so the two selections match. The 2026-09-16 ruling says not to
-  flag `different_attempt_selection` on this pairing.
+  time including their own dead ends, so the two selections match and
+  `different_attempt_selection` is not flagged.
 - **The prior literature.** Aryan, Baluyot–Goldston–Suriajaya–Turnage-Butterbaugh, Bombieri and
   Montgomery are granted to both sides, as Mathlib is on the Fermat row.
 - **The human prompting.** "Take a real stab", one "try again", and messages of encouragement. No
   mathematics, and the blog states the mathematical choices were left to the model.
 
-## What a reviewer should attack
-
-1. **The work unit, which differs from the brief's premise.** Damon's ruling named the whole run
-   that produced the paper and the Lean. The published evidence puts the Lean in a separately
-   directed, unmetered project, so the row prices the research run only and says so. If Damon wants
-   the Lean inside, the honest form is a second row or a scenario, not a human-side term with no
-   compute against it.
-2. **r = 4.21 and the caching premise behind it.** Inherited whole from Fermat, transferred from a
-   donor run in a different scaffold on a different model generation. The k = 3 to 10 band is meant
-   to cover it.
-3. **150B active with no stated anchor.** The Fermat record's 150B has a Fable 5.1 anchor; this one
-   is a transfer from that record on nothing more than both models being unreleased Anthropic
-   research models in the same fortnight. 100B is the defensible alternative and gives 6.68e19.
-4. **8.3 hours per page.** A median over six medium-class solves whose own hours-per-page span 1.1
-   to 20.0, applied to a paper in an area the calibration covers but on a problem it does not.
-5. **`expert` rather than `world_class`**, given that the people who have moved this particular
-   constant are Levinson, Conrey and Pratt.
-6. **A 100,000-token mean context** transferred from the Fermat note's judgment for a Claude Code
-   session, which is a judgment and not a measurement, and which sets nearly half the recorded FLOPs.
-
 ## Sources
 
 - [Anthropic, Claude's progress on the Riemann hypothesis](https://www.anthropic.com/research/riemann-zeta), 10 August 2026, updated 13 August 2026
 - Alpöge and Furman (2026), [arXiv:2608.13637](https://arxiv.org/abs/2608.13637), "More than two thirds of the zeta zeros are simple and on the critical line", 21 pages, v1 13 August 2026, v2 19 August 2026
-- [anthropics/formal-math](https://github.com/anthropics/formal-math), `zeta23/`: `README.md`, `AUDIT.md`, `formalization.yaml`, `Challenge.lean`, `comparator.json`. Line counts and commit history are my own measurements from a clone on 16 September 2026
+- [anthropics/formal-math](https://github.com/anthropics/formal-math), `zeta23/`: `README.md`, `AUDIT.md`, `formalization.yaml`, `Challenge.lean`, `comparator.json`. Line counts and commit history measured from a clone on 16 September 2026
 - [Aryan](https://arxiv.org/abs/1902.05473); [Baluyot, Goldston, Suriajaya and Turnage-Butterbaugh](https://arxiv.org/abs/2306.04799) and [its sequel](https://arxiv.org/abs/2501.14545); [Bombieri (2000)](https://eudml.org/doc/252338)
-- Arithmetic: `research/zeta-zeros-anthropic/compute_zeta_zeros.py`, output in `agent-work/derived/zeta-zeros-anthropic/calculations.json`
+- Arithmetic: `research/zeta-zeros-anthropic/compute_zeta_zeros.py`
 - Method and rates: `research/math-human-time/math-human-time.md`; input-side reconstruction and the Claude Code caching premise: `research/flt-anthropic.md#compute`; attention recipe and shapes: `research/attention-correction.md`; parameter prior: `research/model-priors/anthropic.md`; range rules: `research/compute-range/compute-range.md` and `research/human-range/human-range.md`

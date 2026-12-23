@@ -4,13 +4,13 @@ Each point compares producing the output grid for the **first test input** of an
 
 ## Original records and selection
 
-[ARC Prize's original response collection](https://huggingface.co/datasets/arcprize/arc_agi_v1_public_eval/tree/3e9c9d1a8402aff82356815c106cecaea65cb7d9) supplies prompts, answers, endpoint names, generation settings and native usage. All 2,001 files in the five selected configuration directories are retained and checked against the repository's Git blob hashes. Configuration names and exact endpoints are in [selection.json](selection.json).
+[ARC Prize's original response collection](https://huggingface.co/datasets/arcprize/arc_agi_v1_public_eval/tree/3e9c9d1a8402aff82356815c106cecaea65cb7d9) supplies prompts, answers, endpoint names, generation settings and native usage. All 2,001 files in the five selected configuration directories were checked against the repository's Git blob hashes. Configuration names and exact endpoints are in [selection.json](selection.json).
 
-[H-ARC](https://www.nature.com/articles/s41597-025-05687-1), particularly “Task interface” and “Procedure,” supplies timed human grid editing. Its [original data](https://osf.io/bh8yq/) and [author repository](https://github.com/Le-Gris/h-arc/tree/463f88cd6522b73197b010bfd7e2373f6bc25bc5) are retained. The action CSV and attempt-summary CSV match OSF's published SHA256 hashes. H-ARC presents only the first test input. Of the 400 evaluation tasks, 19 have another test input; those additional AI responses are retained in the audit but excluded from these points.
+[H-ARC](https://www.nature.com/articles/s41597-025-05687-1), particularly “Task interface” and “Procedure,” supplies timed human grid editing. Its [original data](https://osf.io/bh8yq/) and [author repository](https://github.com/Le-Gris/h-arc/tree/463f88cd6522b73197b010bfd7e2373f6bc25bc5) are used. The action CSV and attempt-summary CSV match OSF's published SHA256 hashes. H-ARC presents only the first test input. Of the 400 evaluation tasks, 19 have another test input; those additional AI responses are excluded from these points.
 
 The calculator checks every AI prompt's examples and test input against the author's original task grids. It resolves the actual test index from those grids, not array position alone. All available prompts match, and none of these five configurations needs an index correction. Every available Boolean AI correctness label also agrees with exact-grid rescoring.
 
-Require two recoverable responses for the first test. This retains 400 tasks for QwQ, Sonnet and GPT-5.2; 374 for DeepSeek; and 399 for Gemini. DeepSeek has 26 first tests with only one response. Their 669,773 available tokens are preserved outside the point calculation; absent responses have no retained errors establishing whether processing occurred. They are not assigned zero cost or an invented full-response cost. Gemini's release has no file for task `15663ba9`. Every incorrect answer within the included subset remains counted. These selection limits prevent interpreting either incomplete release as a full-400-task run.
+Require two recoverable responses for the first test. This retains 400 tasks for QwQ, Sonnet and GPT-5.2; 374 for DeepSeek; and 399 for Gemini. DeepSeek has 26 first tests with only one response. Their 669,773 available tokens are left out of the point calculation; absent responses have no retained errors establishing whether processing occurred. They are not assigned zero cost or an invented full-response cost. Gemini's release has no file for task `15663ba9`. Every incorrect answer within the included subset remains counted. These selection limits prevent interpreting either incomplete release as a full-400-task run.
 
 ## Human duration and outcome
 
@@ -56,13 +56,13 @@ The source's original three-submission endpoint is retained as a sensitivity:
 | DeepSeek's 374 | 378.390748 | 65.3424% | 401.666231 |
 | Gemini's 399 | 376.400539 | 64.9682% | 399.613180 |
 
-The main labels remain the same under the three-submission human comparison. [calculations.json](agent-work/derived/arc-v1/calculations.json) also retains native-label outcomes for both endpoints, all included session IDs, per-response usage, omitted records and the source configuration settings.
+The main labels remain the same under the three-submission human comparison. The output of `recompute.py` also records native-label outcomes for both endpoints, all included session IDs, per-response usage, omitted records and the source configuration settings.
 
 ## Tokens and caching
 
 QwQ, DeepSeek, Sonnet and GPT-5.2 obey native `total = prompt + completion`. Completion already includes thinking. QwQ and DeepSeek visibly retain reasoning in assistant content even though the normalized separate reasoning field is zero; zero there is not an absence of thinking. GPT-5.2's explicit reasoning is a subset of completion. Sonnet output likewise already includes thinking. Gemini instead obeys `total = prompt + completion + reasoning`; add its separate thoughts once.
 
-No response in these five releases retains a cache-read count. Count the source input once for every call and all output, including reasoning. **The central values therefore assume the retained input requires full processing.** The [original harness](https://github.com/arcprize/arc-agi-benchmarking/tree/28e67d54b05df5be10281892243c509a42a874f1) explains the normalized counter fields but is a later snapshot, not proof of every historical request option. Its adapters omit cached-token details. No explicit Anthropic cache-creation setting is present in the retained run configuration. The sources cannot establish exact physical cache-adjusted work.
+No response in these five releases retains a cache-read count. Count the source input once for every call and all output, including reasoning. The rows as first built therefore assumed the retained input required full processing. The [original harness](https://github.com/arcprize/arc-agi-benchmarking/tree/28e67d54b05df5be10281892243c509a42a874f1) explains the normalized counter fields but is a later snapshot, not proof of every historical request option. Its adapters omit cached-token details. No explicit Anthropic cache-creation setting is present in the retained run configuration. The sources cannot establish exact physical cache-adjusted work.
 
 [Fireworks says prompt caching is enabled by default](https://docs.fireworks.ai/guides/prompt-caching), exact prefixes may be reused, and caches are replica-local. Both guesses have identical prompts, so this can materially affect QwQ and DeepSeek. Timing proximity does not establish that a request hit the same replica. Model prices and the harness's calculated costs do not recover native cache hits. The following scenarios vary only cached input, with model size fixed:
 
@@ -76,6 +76,17 @@ No response in these five releases retains a cache-read count. Count the source 
 
 For Fireworks the paired-prefix scenario reduces compute by 12.47% for QwQ and 10.06% for DeepSeek. These are sensitivities, not measured hit rates. Context-dependent attention, including attention over cached context, remains outside the `2P` approximation and is added back in `compute_flops` (`research/attention-correction.md`). All five points use `derived_assumed_inputs`, because unknown cache processing is consequential; three additionally use estimated model sizes.
 
+<a id="caching-credited"></a>
+
+**Caching credited.** A row's compute is what the task costs run sensibly, with caching where the provider offered it. Each task's two attempts send one identical prompt, so since 2026-12-22 the second prompt is read from cache and only the first is processed; all output is still counted. The arithmetic is [`recompute_cached.py`](../caching/recompute_cached.py), from this note's own second-prompt-cached sensitivity. The rows' values, with the full-input value in the last column:
+
+| point_id | Processed tokens | compute_flops | Low | High | As run |
+|---|---:|---:|---:|---:|---:|
+| reas-arcagi-v1-dsv32 | 42,591 | 8.19e+15 | — | — | 9.11e+15 |
+| reas-arcagi-v1-sonnet45-32k | 30,869 | 7.44e+15 | 3.52e+15 | 1.57e+16 | 8.59e+15 |
+| reas-arcagi-v1-gpt52-high | 30,158 | 7.15e+15 | 3.02e+15 | 1.71e+16 | 8.27e+15 |
+| reas-arcagi-v1-gemini3pro | 32,610 | 7.02e+15 | 3.58e+15 | 2.2e+16 | 8.04e+15 |
+
 ## Models
 
 The exact endpoints come from retained responses, not directory names alone. Dates below concern public release, not the date of a private evaluation.
@@ -88,7 +99,7 @@ The exact endpoints come from retained responses, not directory names alone. Dat
 | GPT-5.2 | 2025-12-11 | 100B estimated | 200B | [OpenAI release](https://openai.com/index/introducing-gpt-5-2/); transfer of [Epoch's original approximately 100B-active GPT-5 estimate](https://epochai.substack.com/p/notes-on-gpt-5-training-compute), “Pre-training.” No architecture equality is asserted. |
 | Gemini 3 Pro | 2025-11-18 | 100B estimated | 200B | [Google release](https://blog.google/products-and-platforms/products/gemini/gemini-3/); weak contemporary frontier-peer assumption, anchored to the original GPT-5 estimate. Google does not disclose this size. |
 
-The four existing model records are shared unchanged. Sonnet's 100B coefficient was originally transferred from a 400B-total Sonnet 3.5 estimate and a quarter-active MoE assumption; neither is a vendor disclosure. A separate [original serving analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus), “Active Parameter Count,” calibrates 4–4.5 TB/s effective weight bandwidth against three open models. At Sonnet 4.5's 41 tokens/s, assumed FP8 gives 97.6–109.8B active. It supports the rounded scale, while different precision, batching, speculative decoding or serving infrastructure can change the inference. Use 50–200B for Sonnet and GPT-5.2 sensitivity; use the shared wider 30–300B range for Gemini. These multiply each model's FLOPs directly and are not confidence intervals.
+Four of the five model records are shared with other notes. Sonnet's 100B coefficient is transferred from a 400B-total Sonnet 3.5 estimate and a quarter-active MoE assumption; neither is a vendor disclosure. A separate [original serving analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus), “Active Parameter Count,” calibrates 4–4.5 TB/s effective weight bandwidth against three open models. At Sonnet 4.5's 41 tokens/s, assumed FP8 gives 97.6–109.8B active. It supports the rounded scale, while different precision, batching, speculative decoding or serving infrastructure can change the inference. Use 50–200B for Sonnet and GPT-5.2 sensitivity; use the shared wider 30–300B range for Gemini. These multiply each model's FLOPs directly and are not confidence intervals.
 
 ## reas-arcagi-v1-qwq32b
 
@@ -122,4 +133,4 @@ python3 -B /path/to/research/arc-v1/recompute.py \
   --output /path/to/new-reconstruction.json
 ```
 
-[calculations.json](agent-work/derived/arc-v1/calculations.json) contains the retained reconstruction. Sources are identified by URL, local path and SHA256 in `agent-work/sources/arc-v1/source-manifest.json` after incorporation; in this candidate the source directory is `../sources`. Every listed source hash is checked before calculation. Passing a larger registry changes its whole-file hash but not these five points. The raw timestamps, native totals and assumption scenarios remain separate from the two plotted values.
+The script checks every source file's SHA256 before calculation. Passing a larger registry changes its whole-file hash but not these five points. The raw timestamps, native totals and assumption scenarios remain separate from the two plotted values.

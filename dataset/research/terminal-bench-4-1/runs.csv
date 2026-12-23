@@ -1,0 +1,43 @@
+board_label,board_effort,board_agent,model_id,short,jobs,hub_model_name,submission_file,status
+Copilot Fusion,max,GitHub Copilot,copilot-fusion,copilotfusion,d69355d0-4b3f-5c85-81ee-59b345787b29,fusion,2026-11-14-4-1-0-fusion-none-copilot-cli.json,new
+Opus 5.5,max,Claude Code,claude-opus-5-5,opus55,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-opus-5-5,2026-09-30-anthropic-claude-opus-5-5-max-claude-code.json,new
+Fable 5.2,max,Claude Code,claude-fable-5-2,fable52,fbe95b83-08c5-52c4-914a-ce3961fe3bf6,claude-fable-5-2,2026-11-10-anthropic-claude-fable-5-2-max-claude-code.json,new
+Gemini 4 Carbon,high,Antigravity CLI,gemini-4-carbon,gemini4carbon,67143d52-f46c-5074-8f6b-90416e627c2b,gemini-4-carbon,2026-11-14-4-1-0-gemini-gemini-4-carbon-high-antigravity-cli.json,new
+Sonnet 5.5,max,Claude Code,claude-sonnet-5-5,sonnet55,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-sonnet-5-5,2026-09-30-anthropic-claude-sonnet-5-5-max-claude-code.json,new
+GPT-6.2 Astra,max,Codex,gpt-6-2-astra,gpt62astra,b98231ef-de8b-5552-b38d-63cd7772303e,gpt-6.2-astra,2026-11-17-4-1-0-gpt-6-2-astra-max-codex.json,new
+GPT-6.2 Sol,max,Codex,gpt-6-2-sol,gpt62sol,599de402-853f-5d2a-ba01-99dd7095987f,gpt-6.2-sol,2026-11-17-4-1-0-gpt-6-2-sol-max-codex.json,new
+Gemini 4 Neon,xhigh,Antigravity CLI,gemini-4-neon,gemini4neon,dc187a75-4c76-52ea-8616-eb89847d4542,gemini-4-neon,2026-11-20-4-1-0-gemini-gemini-4-neon-xhigh-antigravity-cli.json,new
+GPT-6.1 Sol,max,Codex,gpt-6-1-sol,gpt61sol,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6.1-sol,2026-09-30-openai-gpt-6-1-sol-max-codex.json,new
+GPT-6 Astra,max,Codex,gpt-6-astra,gpt6astra,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-astra,,effort_split
+GPT-6 Astra,high,Codex,gpt-6-astra,gpt6astra-high,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-astra,,effort_split
+GPT-6 Astra,xhigh,Codex,gpt-6-astra,gpt6astra-xhigh,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-astra,,effort_split
+GPT-6 Astra,medium,Codex,gpt-6-astra,gpt6astra-medium,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-astra,,effort_split
+GPT-6 Astra,low,Codex,gpt-6-astra,gpt6astra-low,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-astra,,effort_split
+Kimi K3.1 Pro,max,Claude Code,kimi-k3-1-pro,kimik31pro,61269eca-eaf6-53e9-a719-4fa5f39fe564,kimi-k3.1-pro,2026-11-12-4-1-0-kimi-k3-1-pro-max-claude-code-regrade.json,new
+Fable 5.1,xhigh,Claude Code,claude-fable-5-1,fable51-xhigh,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-fable-5-1,,effort_split
+Fable 5.1,max,Claude Code,claude-fable-5-1,fable51,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-fable-5-1,2026-09-02-anthropic-claude-fable-5-1-max-claude-code.json,existing
+Gemini 4 Hydrogen,high,Antigravity CLI,gemini-4-hydrogen,gemini4hydrogen,67e8bb27-fed1-5143-b7d5-58f7a2a1d6af,gemini-4-hydrogen,2026-11-13-4-1-0-gemini-gemini-4-hydrogen-high-antigravity-cli.json,new
+Gemini 4 Argon,high,Antigravity CLI,gemini-4-argon,gemini4argon,08384265-9b85-5534-b330-6f25f7d5d1fb;5b18d89c-7bc2-50be-b461-a87f9df68364,gemini-4-argon,2026-11-13-4-1-0-gemini-4-argon-high-antigravity-cli-regrade.json,new
+Fable 5.1,high,Claude Code,claude-fable-5-1,fable51-high,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-fable-5-1,,effort_split
+Fable 5.1,medium,Claude Code,claude-fable-5-1,fable51-medium,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-fable-5-1,,effort_split
+GPT-6.1 Terra,max,Codex,gpt-6-1-terra,gpt61terra,66b14b40-e7f8-5aa1-a4e5-4bb50dc95047,gpt-6.1-terra,2026-11-12-4-1-0-gpt-6-1-terra-max-codex-regrade.json,new
+GPT-6 Sol,max,Codex,gpt-6-sol,gpt6sol,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-sol,2026-09-30-openai-gpt-6-sol-max-codex.json,new
+Muse Wonder,xhigh,Muse Code,muse-wonder,musewonder,c29a4a18-20c1-53e3-b064-85e50cc80bd0,muse-wonder-1.0,2026-11-13-4-1-0-muse-wonder-xhigh-muse-code-regrade.json,new
+Fable 5.1,low,Claude Code,claude-fable-5-1,fable51-low,6179005b-d9e6-5304-8eb3-5564518ac97b,claude-fable-5-1,,effort_split
+Haiku 5.5,max,Claude Code,claude-haiku-5-5,haiku55,7c0a5496-b45a-56f9-bd0a-b6e13bbd4485,claude-haiku-5-5,2026-11-12-4-1-0-haiku-5-5-max-claude-code-regrade.json,new
+Grok 4.7,xhigh,Grok Build,grok-4-7,grok47,6179005b-d9e6-5304-8eb3-5564518ac97b,grok-4.7,,new
+DeepSeek V4.1 Flash 1017,max,Claude Code,deepseek-v4-1-flash-1017,dsv41flash,050bd68b-06d0-535c-9017-4e44402c2933,,2026-11-12-4-1-0-deepseek-v4-1-flash-1017-max-claude-code-regrade.json,new
+Hy4,max,Claude Code,hy4,hy4,98ba393f-9d25-5e61-8eef-5d74ceb48bef,tencent/hy4,2026-11-12-4-1-0-hy4-max-claude-code-regrade.json,new
+Muse Ember,xhigh,Muse Code,muse-ember,museember,2cfbcf91-30cb-50c5-a118-6cd60e905dcd,muse-ember-1.0,2026-11-10-meta-muse-ember-1-0-xhigh-muse-code.json,new
+Mistral Large 4,max,Claude Code,mistral-large-4,mistrallarge4,e27a8ae7-8804-54d4-9a1f-1d1e96105dac,mistralai/mistral-large-4-0,2026-11-12-4-1-0-mistral-large-4-max-claude-code-regrade.json,new
+Qwen3.8-Max-0902,max,Claude Code,qwen3.8-max-0902,qwen38max,6179005b-d9e6-5304-8eb3-5564518ac97b,qwen3.8-max-0902,2026-10-06-qwen-qwen3-8-max-0902-max-claude-code.json,new
+MiMo V2.6 Pro,none,mini-swe-agent,mimo-v2-6-pro,mimov26pro,a2934e64-c4a6-576c-b1da-7efcc1feb6fa,xiaomi/mimo-v2.6-pro,2026-11-12-4-1-0-mimo-v2-6-pro-none-mini-swe-agent-regrade.json,new
+Ember-1,none,mini-swe-agent,fireworks-ember-1,ember1,b39a0431-4c7d-55c5-91c6-4e904d99c4d9,fireworks/ember-1,2026-11-15-4-1-0-ember-1-regrade.json,new
+Gemini 3.8 Flash,high,mini-SWE-agent,gemini-3-8-flash,gemini38flash,6179005b-d9e6-5304-8eb3-5564518ac97b,gemini-3.8-flash,2026-09-01-gemini-gemini-3-8-flash-high-mini-swe-agent.json,existing
+MiMo V2.6 Flash,none,mini-swe-agent,mimo-v2-6-flash,mimov26flash,42535759-b7a0-586a-aca0-2b4e3f2a9b9a,xiaomi/mimo-v2.6-flash,2026-11-12-4-1-0-mimo-v2-6-flash-none-mini-swe-agent-regrade.json,new
+GPT-6 Luna,max,Codex,gpt-6-luna,gpt6luna,6179005b-d9e6-5304-8eb3-5564518ac97b,gpt-6-luna,2026-09-30-openai-gpt-6-luna-max-codex.json,new
+Muse Spark 1.3,xhigh,Muse Code,muse-spark-1-3,musespark13,6179005b-d9e6-5304-8eb3-5564518ac97b,muse-spark-1.3,2026-09-30-meta-muse-spark-1-3-xhigh-muse-code.json,new
+Inkling Small 2,xhigh,mini-swe-agent,inkling-2-small,inkling2small,6464b311-2ca3-5a08-9c3f-8b41014bb8e5,inkling-small-1102-rc17,2026-11-11-4-1-0-inkling-2-small-xhigh-mini-swe-agent.json,new
+Hy4 Flash,none,mini-swe-agent,hy4-flash,hy4flash,0f9bda27-2c91-5930-b091-8b6bbb198db6,tencent/hy4-flash,2026-11-19-4-1-0-openrouter-tencent-hy4-flash-none-mini-swe-agent.json,new
+Beam 1.0,none,mini-swe-agent,beam-1-0,beam10,b1285264-a2d9-5d84-9adc-91c85bbf770a,reflection/beam-1.0-501b-a23b,2026-11-12-4-1-0-beam-1-0-none-mini-swe-agent-regrade.json,new
+Nemotron 3.5 Super VL,none,mini-swe-agent,nvidia-nemotron-3-5-super-vl-120b-a12b,nemotron35supervl,8a7977e2-91e5-5b83-9672-1a67fe06f0c8,nvidia/nemotron-3.5-super-vl,2026-11-12-4-1-0-nemotron-3-5-super-vl-none-mini-swe-agent-regrade.json,new

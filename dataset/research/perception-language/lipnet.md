@@ -8,7 +8,7 @@ Human time is **15 seconds**, an estimate, not a reported trial duration. Assume
 
 ## Computation
 
-The [authors' implementation](https://github.com/bshillingford/LipNet/blob/master/exp/0001.lua), retained in `agent-work/sources/perception-language/lipnet-0001.lua`, resolves an inconsistency in Table 3: convolution layers two and three use spatial stride one, consistent with the reported output shapes. Layer one uses stride two. Count multiply plus add as two operations.
+The [authors' implementation](https://github.com/bshillingford/LipNet/blob/master/exp/0001.lua) resolves an inconsistency in Table 3: convolution layers two and three use spatial stride one, consistent with the reported output shapes. Layer one uses stride two. Count multiply plus add as two operations.
 
 For 75 frames:
 
@@ -24,4 +24,4 @@ For 75 frames:
 
 Convolution count is twice output elements times input channels times kernel volume. Each GRU contributes 2 × 75 × 2 directions × 3 gates × 256 × (input size + 256). This is the dominant matrix-operation estimate for one forward pass; biases, activations and pooling are small omitted terms. The paper's character-level CTC beam search and n-gram scorer are not additional neural passes. Their arithmetic is not included in this estimate. Input is the prepared mouth crop; face detection/cropping is outside the stated work unit. Humans see the original face video, flagged as different inputs. No training compute is counted.
 
-The exact evaluated checkpoint's public release date is not established. The authors publish code, but the inspected repository does not supply the evaluated weights. Do not substitute the paper date. This is not a token-based model, so shared token coefficients and encoder/decoder parameter fields are not applicable.
+The exact evaluated checkpoint's public release date is not established. The authors publish code, but the inspected repository does not supply the evaluated weights. The paper date is not a release date. This is not a token-based model.

@@ -20,7 +20,14 @@ tokens are the processed positions, so the new value is the old one times
 cache reads at the full 2N rate, so the parameter term is rebuilt on the implied
 processed count instead.
 
-Usage: python3 research/attention-correction/apply_attention.py [--dry-run]
+This was a one-time application (2026-09-14). Rerunning it adds the attention
+term again to every eligible row, so it writes only with --force. Since
+2026-12-22 the METR rows are params_tokens with tokens = P and their attention
+already folded in by research/metr/metr_caching.py; the source_total branches
+below no longer select them, and the else branch would double-count them like
+every other row.
+
+Usage: python3 research/attention-correction/apply_attention.py [--dry-run | --force]
 Run from dataset/. Dependencies: Python 3.9+ standard library only.
 """
 
@@ -175,7 +182,11 @@ def sig(x, n=4):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
+    if not args.dry_run and not args.force:
+        sys.exit("one-time application; rerunning double-counts attention. "
+                 "Use --dry-run, or --force to write anyway")
 
     mfields, models = read_csv(DATASET / "models.csv")
     pfields, points = read_csv(DATASET / "points.csv")

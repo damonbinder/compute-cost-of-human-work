@@ -1,11 +1,8 @@
 # SRT-H autonomous cholecystectomy on ex vivo porcine gallbladders
 
-*Created 2026-09-13 12:20.*
-*Last revised 2026-09-13 12:50 (Revision 1, on the independent review).*
-
 ## Summary
 
-Four candidate rows from [Kim et al. (2025)](https://www.science.org/doi/10.1126/scirobotics.adt5254), the SRT-H hierarchical surgical policy: one complete clipping-and-cutting phase of a cholecystectomy, and the three artery subtasks on which an expert surgeon repeated the robot's work on the same gallbladder through the same da Vinci Research Kit console.
+Four rows from [Kim et al. (2025)](https://www.science.org/doi/10.1126/scirobotics.adt5254), the SRT-H hierarchical surgical policy: one complete clipping-and-cutting phase of a cholecystectomy, and the three artery subtasks on which an expert surgeon repeated the robot's work on the same gallbladder through the same da Vinci Research Kit console.
 
 | point_id | Work unit | AI seconds | Human seconds | compute_flops |
 |---|---|---|---|---|
@@ -22,7 +19,7 @@ The dominant assumption is the number of Swin-T forward passes in one high-level
 
 ## Source and what it measures
 
-[arXiv:2505.10251v2](https://arxiv.org/abs/2505.10251) is the version used throughout; the published version is [Science Robotics 10.1126/scirobotics.adt5254](https://www.science.org/doi/10.1126/scirobotics.adt5254), volume 10, issue 104, article eadt5254, dated 2025-07-09 by [Crossref](https://api.crossref.org/works/10.1126/scirobotics.adt5254). Retained evidence and its provenance are in `agent-work/sources/srt-h/MANIFEST.md`; line numbers below refer to `agent-work/sources/srt-h/srt-h-2505.10251v2-text.txt`.
+[arXiv:2505.10251v2](https://arxiv.org/abs/2505.10251) is the version used throughout; the published version is [Science Robotics 10.1126/scirobotics.adt5254](https://www.science.org/doi/10.1126/scirobotics.adt5254), volume 10, issue 104, article eadt5254, dated 2025-07-09 by [Crossref](https://api.crossref.org/works/10.1126/scirobotics.adt5254). Line numbers below refer to a plain-text extraction of the arXiv v2 PDF.
 
 The task is the clipping-and-cutting phase of a cholecystectomy on ex vivo porcine gallbladder tissue, begun from the critical view of safety, which a demonstrator establishes by blunt dissection before the phase starts (lines 971–974). The phase is 17 tasks: grabbing the gallbladder (1), applying six clips (2 × 6 = 12) and cutting twice (2 × 2 = 4), where each clip and each cut counts as the motion plus a retraction (lines 987–990). Table 1 reports 100% success on all eight unseen gallbladders with no human intervention, durations of 290, 315, 304, 300, 396, 318, 274 and 337 s, mean 317 s, and a mean of six self-corrections per procedure. That duration "excludes the time of reloading the clips and making tool changes performed by the operator" (lines 284–286); a state machine subscribing to the high-level policy's task instructions pauses both policies during those transitions (lines 1232–1238). So the recorded 317 s is policy-active time, which is what the compute recipe charges.
 
@@ -40,13 +37,13 @@ Figure 6C prints the comparison. Reading the three panels left to right, in the 
 | Third clip on the artery | 25 | 19 | 43.450 | 63.072 | 2.675 | 3.050 |
 | Cut the artery | 19 | 13 | 44.384 | 47.348 | 2.665 | 2.987 |
 
-Mean jerk is in units of 10⁻² mm/s³. The values are legible as text in the PDF and were also read off the rendered figure, retained as `agent-work/sources/srt-h/srt-h-fig6c-durations.png`.
+Mean jerk is in units of 10⁻² mm/s³. The values are legible as text in the PDF and match the rendered figure.
 
 The paper's own reading: "the surgeon completes all tasks faster than SRT-H. However, we observed that SRT-H navigated with shorter trajectory length and less mean jerk compared to the surgeon" (lines 802–805), and in the introduction, "Compared to an expert surgeon, our framework shows comparable performance, although with longer execution time" (lines 151–152).
 
 ### The Zenodo deposit, and why the rows use it instead of the figure
 
-The figure's durations are integers. The paper's own data deposit ([record 15637074](https://zenodo.org/records/15637074), CC-BY-4.0, issued 2025-06-11) holds the records behind them. Zenodo was unreachable when this note was first written — the record page, the API, the DOI redirect and the site root all returned HTTP 504 — and came back during the independent review; both attempts are in `agent-work/sources/srt-h/zenodo-15637074-retrieval-log.txt`. The archive, `science_robotics_figure_files.zip`, 802,142 bytes, SHA-256 `9570e9df75cc4d6b9ee2a6df4e00033e73ba39fc4a7bf71daf194beb9cf654ae`, is retained in `agent-work/sources/srt-h/`.
+The figure's durations are integers. The paper's own data deposit ([record 15637074](https://zenodo.org/records/15637074), CC-BY-4.0, issued 2025-06-11) holds the records behind them. The archive is `science_robotics_figure_files.zip`, 802,142 bytes, SHA-256 `9570e9df75cc4d6b9ee2a6df4e00033e73ba39fc4a7bf71daf194beb9cf654ae`.
 
 Under `fig6_trajectoryplots/script_and_data/` it holds six kinematics CSVs, one per party per subtask, each fourteen columns of PSM1 and PSM2 position and orientation with no time column, plus `plot_sr.py`, the script that renders Fig. 6A and 6B from exactly those six files and names them in the panel order first clip, third clip, cut.
 
@@ -64,15 +61,15 @@ Four of the six land on exact tenths or halves, which is itself a check on the r
 
 Three further things the deposit settles.
 
-- **One record per party per subtask.** `human_attempts = 1` is now an observation rather than an inference from the paper's wording.
-- **The third subtask is the same unit for both parties.** Both files are named `..._16_go_to_the_cutting_position_right_tube_recovery-{SRT,Jeff}.csv`: the authors' own label, task 16, *go to the cutting position on the right tube*, one of the six task instructions quoted verbatim in the paper. The measured segment is the approach to the cutting position, ending at the same point for both, not a cut one party completed and the other did not. That closes the question of whether the halted gripper closure applied asymmetrically; it did not, because closure is outside the measured segment on both sides.
+- **One record per party per subtask**, so `human_attempts = 1` is observed.
+- **The third subtask is the same unit for both parties.** Both files are named `..._16_go_to_the_cutting_position_right_tube_recovery-{SRT,Jeff}.csv`: the authors' own label, task 16, *go to the cutting position on the right tube*, one of the six task instructions quoted verbatim in the paper. The measured segment is the approach to the cutting position, ending at the same point for both, not a cut one party completed and the other did not. The halted gripper closure is outside the measured segment on both sides.
 - **None of the three donors is a retraction.** Indices 10, 14 and 16 fall where the paper's arithmetic puts them under the ordering of one grasp followed, per tube, by three clip motions and a cut approach each trailed by a retraction. All three donors are motion tasks, which is the premise the procedure row's transfer rests on.
 
 The surgeon's files are labelled `Jeff`, and the author list includes Jeffrey Jopling of the Johns Hopkins Department of Surgery. The paper describes the surgeon only by experience; the deposit identifies an attending co-author, which supports `human_skill = expert`.
 
 ## Compute recipe
 
-Full arithmetic is in `agent-work/derived/srt-h/calculations.json`; inputs and assumption labels are in `research/srt-h/recipe.json`; the script is `research/srt-h/operations.py`. Two FLOPs per multiply-add, per the dataset convention. An elementwise allowance of three operations per produced activation element covers a normalization affine transform and a nonlinearity, with one operation per attention score for the softmax; per-channel rescaling in squeeze-and-excitation and in FiLM is charged as one multiply-add per element. Dropping the whole elementwise allowance moves the procedure figure by 0.6%, so nothing turns on it.
+Inputs and assumption labels are in `research/srt-h/recipe.json`; `research/srt-h/operations.py` computes the full arithmetic from them. Two FLOPs per multiply-add, per the dataset convention. An elementwise allowance of three operations per produced activation element covers a normalization affine transform and a nonlinearity, with one operation per attention score for the softmax; per-channel rescaling in squeeze-and-excitation and in FiLM is charged as one multiply-add per element. Dropping the whole elementwise allowance moves the procedure figure by 0.6%, so nothing turns on it.
 
 SRT-H is two policies running at different fixed rates, and the compute per second of robot operation is therefore constant. Each row is that rate times its own recorded duration.
 
@@ -96,7 +93,7 @@ The low-level policy takes the endoscope left image and both wrist images, encod
 
 Counting EfficientNet-B3 from its published scaling rule — width 1.2, depth 1.4, divisor 8, squeeze ratio 0.25 — reproduces **1,834,593,536 multiply-adds and 12,233,232 parameters at the reference 300 × 300**, against the 1.8B and 12M the EfficientNet paper reports and an exact match to the reference implementation's parameter count. At 224 × 224 the same count gives 966,055,776 multiply-adds per image, 1.971e9 FLOPs with the elementwise allowance, and a 7 × 7 × 1536 feature map, so 49 tokens per camera and 147 in total.
 
-The three widths the SRT-H paper does not publish — the action transformer's depth, width and feed-forward size — come from the same first author's dVRK predecessor, whose Table 3 gives 4 encoder layers, 7 decoder layers, feed-forward 3200, hidden 512 and 8 heads for ACT on this robot (`agent-work/sources/srt-h/srt-2407.12998v1-act-hyperparameters.txt`), and from Yell-At-Your-Robot, whose low-level policy is the identical construction of ACT plus an EfficientNet-B3 backbone plus RT-1-style FiLM plus DistilBERT (`agent-work/sources/srt-h/yay-2403.12910v1-policy-architecture.txt`). The reconstruction is then checked against the one number SRT-H does publish:
+The three widths the SRT-H paper does not publish — the action transformer's depth, width and feed-forward size — come from the same first author's dVRK predecessor, whose Table 3 gives 4 encoder layers, 7 decoder layers, feed-forward 3200, hidden 512 and 8 heads for ACT on this robot ([arXiv:2407.12998v1](https://arxiv.org/abs/2407.12998v1)), and from Yell-At-Your-Robot, whose low-level policy is the identical construction of ACT plus an EfficientNet-B3 backbone plus RT-1-style FiLM plus DistilBERT ([arXiv:2403.12910v1](https://arxiv.org/abs/2403.12910v1)). The reconstruction is then checked against the one number SRT-H does publish:
 
 | Component | Parameters |
 |---|---|
@@ -108,7 +105,7 @@ The three widths the SRT-H paper does not publish — the action transformer's d
 
 That is the strongest single piece of evidence for the low-level reconstruction, and it also settles a choice the paper leaves open: one EfficientNet-B3 shared across the three cameras rather than three separate backbones, which would add 21M and break the total. The frozen DistilBERT sits outside the 72M, consistent with the paper describing it as pretrained and frozen and with 66M not fitting inside 72M alongside anything else.
 
-Instruction length is measured rather than assumed. `operations.py` runs a WordPiece tokenizer over the retained `distilbert-base-uncased` vocabulary against the instruction strings the paper quotes verbatim — six task instructions from the main text and Fig. 2B, and all eighteen corrective instructions from the Supplementary Methods. The six task instructions come to 4, 6, 8, 8, 10 and 11 positions including the two special tokens, **mean 7.833**, which is the central value. The longest published instruction, 11 positions, raises the procedure total by 0.7%. DistilBERT is charged on every low-level call; charging it once per high-level step instead, which is what caching the unchanged instruction would give, lowers the procedure total by 1.3%.
+Instruction length is measured rather than assumed. `operations.py` runs a WordPiece tokenizer over the `distilbert-base-uncased` vocabulary against the instruction strings the paper quotes verbatim — six task instructions from the main text and Fig. 2B, and all eighteen corrective instructions from the Supplementary Methods. The six task instructions come to 4, 6, 8, 8, 10 and 11 positions including the two special tokens, **mean 7.833**, which is the central value. The longest published instruction, 11 positions, raises the procedure total by 0.7%. DistilBERT is charged on every low-level call; charging it once per high-level step instead, which is what caching the unchanged instruction would give, lowers the procedure total by 1.3%.
 
 One low-level inference is **1.756e10 FLOPs**: 5.955e9 for the three FiLM-conditioned backbone passes, 6.675e8 for DistilBERT, and 1.094e10 for the action transformer over 149 encoder tokens and 60 decoder queries.
 
@@ -145,17 +142,17 @@ The band is **1.0e13 to 2.0e13**, and the encoder-pass count is most of it. The 
 
 ## Human time
 
-Three rows take the surgeon's duration from his own kinematic record in the deposit: **12.10, 18.50 and 13.00 s**, each a sample count divided by the paper's stated 30 FPS. That is a recorded timing for the stated task and population changed only in units, so `human_time_evidence = task_timings` with `human_time_method = unit_conversion` — not `reported`, because the seconds are not printed anywhere as seconds, and not `estimated`, because nothing is transferred or judged. The deposit holds exactly one record per party per subtask, so `human_attempts = 1` is observed, and the statistic is a `point_estimate` rather than a mean.
+Three rows take the surgeon's duration from his own kinematic record in the deposit: **12.10, 18.50 and 13.00 s**, each a sample count divided by the paper's stated 30 FPS. That is a recorded timing for the stated task and population changed only in units. The deposit holds exactly one record per party per subtask, so each is a single observation rather than a mean.
 
 ### The procedure row's transfer
 
 No surgeon performed the whole 17-task phase. The procedure row transfers the ratio measured on the three subtasks: the surgeon took 43.60 s where SRT-H took 62.10 s, a ratio of **0.70209**, applied to the 317 s robot mean to give **222.56 s**. The three per-subtask ratios are 0.6685, 0.7400 and 0.6842, which bracket the transferred value at 211.9 to 234.6 s.
 
-Two things about that transfer belong in a reviewer's hands. It is a short-range transfer — same surgeon, same gallbladder, same console, same instruments, three of the seventeen tasks — which is about as favorable as this kind of transfer gets. But it is one-sided in a knowable direction, and the deposit now demonstrates the premise rather than leaving it as an inference from the paper's task list: indices 10, 14 and 16 are all motion tasks, none of them a retraction, while the fourteen tasks outside the donor set are dominated by retractions and transitions, which is where a surgeon's speed advantage over a policy that replans every 0.67 s is likely to be largest. 222.56 s is therefore more likely to be an overestimate of the surgeon's whole-phase time than an underestimate. The row is `transferred_timings` with `human_time_method = estimated` and `different_task` in `comparison_issues`, and it is the one of the four I would drop first if a reviewer objects.
+Two things about that transfer matter. It is a short-range transfer — same surgeon, same gallbladder, same console, same instruments, three of the seventeen tasks — which is about as favorable as this kind of transfer gets. But it is one-sided in a knowable direction, and the deposit shows why: indices 10, 14 and 16 are all motion tasks, none of them a retraction, while the fourteen tasks outside the donor set are dominated by retractions and transitions, which is where a surgeon's speed advantage over a policy that replans every 0.67 s is likely to be largest. 222.56 s is therefore more likely to be an overestimate of the surgeon's whole-phase time than an underestimate. It is the weakest of the four rows.
 
-A second transfer is available and is deliberately not averaged in. The three donors are 3 of 17 tasks, so a per-task rate gives 43.60 / 3 × 17 = **247.07 s**, and the geometric mean with the ratio transfer would be 234.50 s. DECISIONS' rule that two defensible transfers be centred on their geometric mean does not bind here, because these two are not equally defensible: the robot spent 62.10 s of 317 s, 19.6% of the phase, on 17.6% of the tasks, so the ratio transfer already carries the task-length information that a per-task rate throws away. Both transfers are biased the same way as well, so averaging them cancels nothing. 247.07 s is recorded in `calculations.json` as a named scenario.
+A second transfer is available and is not averaged in. The three donors are 3 of 17 tasks, so a per-task rate gives 43.60 / 3 × 17 = **247.07 s**, and the geometric mean with the ratio transfer would be 234.50 s. The dataset's rule that two defensible transfers be centered on their geometric mean does not apply here, because these two are not equally defensible: the robot spent 62.10 s of 317 s, 19.6% of the phase, on 17.6% of the tasks, so the ratio transfer already carries the task-length information that a per-task rate throws away. Both transfers are biased the same way as well, so averaging them cancels nothing. 247.07 s is computed as a named scenario.
 
-**Range: 211.92 to 247.07 s**, added 2026-09-17. The high is that second transfer, the per-task rate. The low is the spread of the transfer ratio itself across the three donor records, which is measured: the surgeon-to-robot ratios are 12.10/18.10 = 0.66851, 18.50/25.00 = 0.74000 and 13.00/19.00 = 0.68421, against the pooled 43.60/62.10 = 0.70209 the central uses. The lowest of the three over the 317 s phase gives 0.66851 x 317 = **211.92 s**; the highest gives 234.58 s, which sits between the central and the per-task-rate transfer and so needs no bound of its own. This is the dispersion of the evidence the transfer rests on, not a factor on the central.
+**Range: 211.92 to 247.07 s.** The high is that second transfer, the per-task rate. The low is the spread of the transfer ratio itself across the three donor records, which is measured: the surgeon-to-robot ratios are 12.10/18.10 = 0.66851, 18.50/25.00 = 0.74000 and 13.00/19.00 = 0.68421, against the pooled 43.60/62.10 = 0.70209 the central uses. The lowest of the three over the 317 s phase gives 0.66851 x 317 = **211.92 s**; the highest gives 234.58 s, which sits between the central and the per-task-rate transfer and so needs no bound of its own. This is the dispersion of the evidence the transfer rests on, not a factor on the central.
 
 There is no external anchor worth using. Published operative times for laparoscopic or robotic cholecystectomy are whole-operation, in vivo, human-anatomy figures on different instruments, and substituting one for a dVRK phase on ex vivo porcine tissue would be a worse transfer than the within-experiment one.
 
@@ -169,7 +166,7 @@ There is no external anchor worth using. Published operative times for laparosco
 
 Two further differences are recorded here rather than flagged, because each is a limitation of the evidence rather than a difference in what was compared. The surgeon is n = 1 on one gallbladder, which the paper itself calls a preliminary comparison. And SRT-H was deployed first and the surgeon then repeated the task, so the surgeon had just watched the same motion performed, which if anything favors the human side of the timing.
 
-The clips used by both parties had their latching mechanism disabled, so the clip subtasks are the clipping motion rather than a clip that locks. That applies symmetrically and is stated in each row's task description. The third subtask is no longer a worry at all: the deposit's shared task label shows both parties were recorded over *go to the cutting position on the right tube*, so the halted gripper closure falls outside the measured segment on both sides.
+The clips used by both parties had their latching mechanism disabled, so the clip subtasks are the clipping motion rather than a clip that locks. That applies symmetrically and is stated in each row's task description. For the third subtask, the deposit's shared task label shows both parties were recorded over *go to the cutting position on the right tube*, so the halted gripper closure falls outside the measured segment on both sides.
 
 ## Point entries
 
@@ -179,36 +176,34 @@ Compute **1.794807e13 FLOPs**, human time **222.56 s**, transferred as set out u
 
 `compute_statistic = mean` with `ai_attempts = 8`: compute is exactly linear in duration at fixed rates, so the rate times the mean of the eight recorded durations is the mean compute over the eight runs. The one approximation is treating the grasping share as identical across runs.
 
-`tokens = 3651.72` text positions, the 466.176 low-level calls at 7.833 DistilBERT positions each, with `tokens_accounting = encoder_processed`. Image patches and the 60 action positions stay in the calculation file rather than being added to the text count, per the column definition.
+`tokens = 3651.72` text positions, the 466.176 low-level calls at 7.833 DistilBERT positions each. Image patches and the 60 action positions stay in the calculation rather than being added to the text count.
 
 ### robo-clip-artery-first-srth
 
-Compute **1.034146e12 FLOPs** over the robot's 18.10 s; human time **12.10 s**, from the surgeon's 364-sample record of deposit task 10 at 30 FPS, `human_time_evidence = task_timings`, `human_time_method = unit_conversion`, `human_attempts = 1`. 6.033 high-level and 27.15 low-level inferences. `tokens = 212.675`.
+Compute **1.034146e12 FLOPs** over the robot's 18.10 s; human time **12.10 s**, from the surgeon's 364-sample record of deposit task 10 at 30 FPS, one record. 6.033 high-level and 27.15 low-level inferences. `tokens = 212.675`.
 
 ### robo-clip-artery-third-srth
 
-Compute **1.428378e12 FLOPs** over the robot's 25.00 s; human time **18.50 s**, from the surgeon's 556-sample record of deposit task 14 at 30 FPS, on the same evidence terms as the row above. This is the row the deposit changed most: Fig. 6C rounds 18.50 to 19, a 2.6% move. 8.333 high-level and 37.5 low-level inferences. `tokens = 293.75`. The fractional call counts are what a fixed rate over a 25 s window gives; they are not rounded up, because rounding would imply a phase boundary the source does not record.
+Compute **1.428378e12 FLOPs** over the robot's 25.00 s; human time **18.50 s**, from the surgeon's 556-sample record of deposit task 14 at 30 FPS, on the same evidence terms as the row above. Fig. 6C rounds 18.50 to 19, a 2.6% difference. 8.333 high-level and 37.5 low-level inferences. `tokens = 293.75`. The fractional call counts are what a fixed rate over a 25 s window gives; they are not rounded up, because rounding would imply a phase boundary the source does not record.
 
 ### robo-cut-artery-srth
 
 Compute **1.085567e12 FLOPs** over the robot's 19.00 s; human time **13.00 s**, from the surgeon's 391-sample record of deposit task 16 at 30 FPS, on the same evidence terms as the two rows above. 6.333 high-level and 28.5 low-level inferences. `tokens = 223.25`.
 
-The unit is the authors' own task 16, *go to the cutting position on the right tube*, so the row's `task` and `task_description` name the approach rather than a completed cut. The paper's halted gripper closure sits outside the measured segment, for both parties. The point ID keeps the word cut because it was assigned before the deposit was in hand and is now cited in the review record.
+The unit is the authors' own task 16, *go to the cutting position on the right tube*, so the row's `task` and `task_description` name the approach rather than a completed cut. The paper's halted gripper closure sits outside the measured segment, for both parties. The point ID uses the word cut, but the unit is the approach.
 
 ## Considered and not drafted
 
 - **The second clip on the artery, and every duct subtask.** Fig. 6C covers three subtasks only. There is no surgeon duration for the other fourteen tasks, so there is no human side.
 - **A row on the n = 3 ablation set (Fig. 4).** The variant comparison uses three different gallbladders, a 90 s per-task cap, and no surgeon. It is a model-versus-model result, and the stacked bar segments in Fig. 4C do not resolve unambiguously in the text layer.
-- **A training row.** The training workload is partly published — 16,000 trajectories over about 17 hours of data from 34 gallbladders, the high-level policy 500 epochs at 4,000 iterations in about 20 hours on one RTX 4090, the low-level policy 1,500 epochs in about 100 h on the same card — but the DAgger correction dataset's size is not given, the base-versus-fine-tune split is not separable, and the natural human side would be the surgical training that produces a cholecystectomy-capable surgeon, which is a different and much larger research question than this note. Worth a separate look; not drafted here.
+- **A training row.** The training workload is partly published — 16,000 trajectories over about 17 hours of data from 34 gallbladders, the high-level policy 500 epochs at 4,000 iterations in about 20 hours on one RTX 4090, the low-level policy 1,500 epochs in about 100 h on the same card — but the DAgger correction dataset's size is not given, the base-versus-fine-tune split is not separable, and the natural human side would be the surgical training that produces a cholecystectomy-capable surgeon, which is a different and much larger research question than this note.
 - **A GPT-4o high-level-planner row.** The supplement gives no token counts, no run length and no success criterion beyond "would not be able to guide the LL policy through a full cholecystectomy". There is nothing to count.
 
-## Open questions for the reviewer
+## Open questions
 
-1. **~~The Zenodo deposit~~ — answered.** Retrieved during the independent review and retained. The Fig. 6C durations are rounded; the finer values are in the table above, and the surgeon's third-clip time is 18.50 s rather than 19. There is exactly one record per party per subtask, so `human_attempts = 1` stands as an observation.
-2. **Ten Swin-T passes or fewer.** Still open, and still the single largest lever in the compute estimate. The reviewer reads Fig. 2B's `History len = 4` as the paper's own variable for the history, k = 4 past frames, rather than as a count of total inputs, which makes ten the reading of the text and leaves the five- and six-pass lines as alternatives about the crop. No code release settles it.
-3. **The procedure row's human time.** A ratio transferred from three of seventeen tasks, one-sided upward, and now collinear with the three subtask rows by construction: its human time is 0.70209 times its own robot duration and its compute is the same per-second rate times that duration, so it extends the scale by 17× rather than adding an independent human observation. Reasonable people could want this row dropped or its flag strengthened.
-4. **~~Whether the halted cut applies to both parties~~ — answered in the rows' favor.** The deposit's two task-16 files carry the same authors' label for both parties, so the measured segment is the approach to the cutting position on both sides and the gripper closure is outside it.
-5. **Nesting is undeclared.** The three subtask rows are tasks 10, 14 and 16 of the procedure row's 17, and their compute and duration sit inside its totals. DECISIONS' finer-grain convention was written for rows refining an existing Codex row, so this is a specification gap to raise at merge rather than a violation.
+1. **Ten Swin-T passes or fewer.** This is the single largest lever in the compute estimate. Fig. 2B's `History len = 4` reads as the paper's own variable for the history, k = 4 past frames, rather than as a count of total inputs, which makes ten the reading of the text and leaves the five- and six-pass lines as alternatives about the crop. No code release settles it.
+2. **The procedure row's human time.** A ratio transferred from three of seventeen tasks, one-sided upward, and collinear with the three subtask rows by construction: its human time is 0.70209 times its own robot duration and its compute is the same per-second rate times that duration, so it extends the scale by 17× rather than adding an independent human observation.
+3. **Nesting.** The three subtask rows are tasks 10, 14 and 16 of the procedure row's 17, and their compute and duration sit inside its totals.
 
 ## Reproduction
 
@@ -216,9 +211,9 @@ The unit is the authors' own task 16, *go to the cutting position on the right t
 
 ```sh
 python3 -B research/srt-h/operations.py \
-    --sources agent-work/sources/srt-h \
+    --sources SOURCE_DIR \
     --recipe research/srt-h/recipe.json \
-    --output /tmp/srt-h-recomputed.json
+    --output NEW_OUTPUT.json
 ```
 
-The retained `calculations.json` was produced by that command with `--output agent-work/derived/srt-h/calculations.json`, and records the SHA-256 of the recipe and of every retained source file alongside the component totals, the parameter reconciliations, the per-unit results, the human-time transfer and every scenario in the table above.
+The output records the SHA-256 of the recipe and of every source file alongside the component totals, the parameter reconciliations, the per-unit results, the human-time transfer and every scenario in the table above.

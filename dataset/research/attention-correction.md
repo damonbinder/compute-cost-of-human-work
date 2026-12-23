@@ -3,14 +3,13 @@
 `compute_flops` is the best estimate of total FLOPs, so it carries the attention
 term rather than leaving it alongside. This note holds the recipe, the attention
 shape assumed for every model, the mean attended context assumed for every
-corrected row, and the separate treatment of the METR rows, whose token counter
-is inclusive of cache reads and whose own billing says none were served. It
-replaces the convention under which the `params_tokens` rows priced only
-projection and feedforward matrices.
+row that carries the term, and the separate treatment of the METR rows, whose
+token counter is inclusive of cache reads and whose own billing says none were
+served.
 
 The script is `research/attention-correction/apply_attention.py`, with the
-architecture table in `research/attention-correction/architectures.py`. Its
-per-row output is `agent-work/derived/attention-correction/corrections.csv`.
+architecture table in `research/attention-correction/architectures.py`; it
+writes the per-row corrections.
 
 ## The recipe
 
@@ -33,7 +32,7 @@ halves the term; PaLM's is the one used here. For a dense transformer with the
 standard 4× MLP, non-embedding parameters are about `12·L·d_model²` and
 `d_attn = d_model`, which collapses the ratio to `r ≈ N_ctx / (6 · d_model)`.
 
-Three things follow that the previous convention got wrong.
+Three things follow.
 
 **The width is the query width, not the model width.** `d_attn` is `n_q · d_head`.
 It equals `d_model` for Llama-style models and does not in general: `gpt-oss-120b`
@@ -63,12 +62,19 @@ compute_flops = 2 · N_active · P  +  4 · L · d_attn · N̄ · P
 ```
 
 For a `params_tokens` row the counted tokens are the processed positions, so
-this is the previous value times `(1 + r)`. For a row whose counted total
-includes cache reads, `P` is the counted total itself where the source's own
-billing shows the prefix was recomputed; see the METR section.
+this is the parameter-only value `2 · N_active · P` times `(1 + r)`. For a row whose counted total
+includes cache reads, `P` is rebuilt as the positions a run using the provider's
+caching would process; see the METR section.
 
 `attention_context` records `N̄` and `attention_ratio` records `r`, so any reader
 can divide the term back out.
+
+The term is applied to every `params_tokens` row and to the `operation_count`
+rows whose recipe applies the shared coefficient to a text backbone and leaves
+the attention term out. Every other `operation_count` row either counts its
+attention products from the architecture already — the encoder and
+encoder-decoder recipes, the RULER rows, the 405B needle row — or runs no
+language backbone at all.
 
 <a id="model-architectures"></a>
 
@@ -89,7 +95,7 @@ shape is not simply `L` full layers at `d_model` wide:
 |---|---:|---:|---|
 | DeepSeek-V3, -V3-0324, -V3.2, R1, R1-0528, Prover-V2 | 61 | 20480 | MLA: 128 heads of 192-wide query/key and 128-wide value, against `d_model` 7168 |
 | Kimi K2, K2.5, K2.6 | 61 | 10240 | MLA: 64 heads at the same latent shape |
-| Kimi K3 | 24 | 7168 | 69 of 93 layers are KDA linear attention, per `research/apex-agents.md` |
+| Kimi K3 | 24 | 15360 | MLA: 96 heads of 192-wide query/key and 128-wide value, as Kimi K3.1 Pro; 69 of 93 layers are KDA linear attention, per `research/apex-agents.md` |
 | gpt-oss-120b | 18 | 4096 | half of 36 layers run a 128-token banded window; 64 heads of 64 |
 | gpt-oss-20b | 12 | 4096 | half of 24 layers banded; same head shape |
 | Gemma 2 9B, 2 27B | 21, 23 | 4096 | alternating local and global attention, global layers only |
@@ -126,11 +132,9 @@ each moves some layers to a local window or a linear state: Gemma 3 at 0.12× on
 5:1 local-to-global interleave, Llama 4 at 0.25× on chunked attention in three
 layers of four, gpt-oss at 0.66× and 0.55× on a 128-token banded window over
 alternating layers, DeepSeek V3.2 on a fixed 2,048-token sparse selection, and
-Kimi K3 at 0.21× with 69 of 93 layers on KDA linear attention. Nothing disclosed
+Kimi K3 at 0.44× with 69 of 93 layers on KDA linear attention. Nothing disclosed
 after mid-2025 sits in the upper mode, and the largest-total disclosed model in
-the collection, Kimi K3 at 2.78T, is the lowest of all. The audit in
-`agent-work/reviews/attention-audit.md` works the comparison through model by
-model.
+the collection, Kimi K3 at 2.78T, sits in the lower one.
 
 **So the estimated shape takes a per-family share of the dense layer count.** The
 share multiplies `L` and not `d_attn`, because removing layers from the
@@ -144,7 +148,7 @@ a disclosure.
 | Anthropic | 25 | 0.70 | Nothing disclosed — no parameter count, layer count or hidden dimension has ever been published. The share is the midpoint of the disclosed 2026 designs, held slightly above OpenAI's because there is no own-family evidence to move it further |
 | Google | 26 | 0.25 | Gemma 2 at a 1:1 local-to-global interleave and Gemma 3 at 5:1 with a 1,024-token window are the Gemini-derived open releases, and a served 1M-token window is hard to reconcile with full attention on every layer |
 | xAI | 7 | 1.00 | Grok-2's released `config.json` is 64 layers at 8,192 against 115B active, which is the dense rule to within 1%. No Grok 3 or later disclosure, so the share stays at the rule |
-| Other closed | 23 | 0.70 | GLM, Qwen-Max, Kimi, MiniMax, Muse and the rest have sibling open weights showing the same bimodality — GLM-4.7 2.96×, Kimi K2 1.64×, Qwen3-235B 2.59×, Kimi K3 0.21× — resolving downward through 2026 |
+| Other closed | 23 | 0.70 | GLM, Qwen-Max, Kimi, MiniMax, Muse and the rest have sibling open weights showing the same bimodality — GLM-4.7 2.96×, Kimi K2 1.64×, Qwen3-235B 2.59×, Kimi K3 0.44× — resolving downward through 2026 |
 
 The small dense research models in the registry — the BabyLM and BabyBERTa runs,
 the FAIR negotiator, Pegasus, RetroDFMR — keep the plain rule, because the rule
@@ -158,15 +162,8 @@ local-attention evidence, which every 2026 disclosure supports and which reaches
 the same models. In the same direction as the shares above,
 [MInference 1.0 (2024)](https://arxiv.org/pdf/2407.02490) removes 95% of
 long-context prefill attention at comparable accuracy, so the dense recipe is in
-any case an upper bound on what a tuned serving stack spends.
-
-Applying the shares moved 128 estimated models and 1,304 rows, at a median factor
-of 0.90 on `compute_flops` and p10 0.75. On the primary set — inference rows at
-`match` or better — the median FLOPs per human-second moves from 4.72e12 to
-4.02e12 and the share above a 1e13 brain anchor from 33.1% to 29.7%. The script is
-`research/attention-correction/apply_audit.py` and its per-row output is
-`agent-work/derived/attention-correction/audit-corrections.csv`.
-
+any case an upper bound on what a tuned serving stack spends. The script that
+applies the shares is `research/attention-correction/apply_audit.py`.
 
 Providers charge cached input at 5–10% of fresh input while the arithmetic here
 puts a cached token's marginal compute well under 1% of a fresh token's. That
@@ -206,7 +203,7 @@ than a compacting agent harness.
 |---|---:|---|
 | `game-factorio-gpt6astra`, `game-portal-gpt6astra` | 130000 | measured mean prefix in both Astra runs |
 | `reas-navier-stokes-openai` | 247500 | dialog geometry in `research/navier-stokes-openai.md` |
-| `reas-lean-textbook-algcomb-opus45` | 33410 | `RMS² / (2 · mean)` over the run's 1,645,274 full-prefix calls, mean prompt 50,554 and RMS 58,113 |
+| `reas-lean-textbook-algcomb-opus45` | 45615 | the cached run credited on 2026-12-22: geometric mean of half the final dialog per agent on Appendix A's geometry (49,647) and of the METR recipe's per-agent dialog (41,911), `research/meta-textbook.md`; 33,410 as run, over 1,645,274 full-prefix calls |
 | `reas-flt-lean-anthropic-internal` | 100000 | the note's central for a Claude Code agent session |
 | `reas-zeta-zeros-anthropic-internal` | 100000 | transferred from the Fermat row's central, the same Claude Code agent harness |
 | `agen-lumen-d1…d5-gemini31pro` | 1984–6943 | each phase's mean input length per call, from `research/lumen.md` |
@@ -251,8 +248,9 @@ N̄ = C / (P / n) = alpha · n            alpha = C / P
 ```
 
 `alpha` is the cache-read multiple the split gives, and `n` is 2,800 throughout
-— the median over the sixteen Terminal-Bench 2.1 official submissions, the same
-constant the METR trajectory length below uses. Inverting the relation consistently on
+— the median over the sixteen Terminal-Bench 2.1 official submissions, inverted
+with output included. The METR rows, which hold output out, use the same
+submissions inverted on the input side alone, 1,269 ([below](#metr-cache-reads)). Inverting the relation consistently on
 those sixteen gives `n` from 1,758 to 19,121, with 336,382 on the degenerate
 `gpt-5.5` Codex run. `N̄` is then held at `P / 2` where the cache-implied figure
 exceeds it, since a prefix cannot average more than half a dialog processed
@@ -284,17 +282,15 @@ is exactly the direction needed, and SWE-Marathon's measured Claude Code turn
 counts, 119 at the median against the 41 that `2·alpha + 1` would imply for a run
 of Terminal-Bench 4.0's size, say the deflation is large. Re-prefilled positions
 also attend over their own partial prefix rather than the full one, so the true
-`N̄` on that share is lower again. The tier lands in the right place; this is the
-reason, and the earlier text asserted a derivation that contradicts it.
+`N̄` on that share is lower again. That is why the tier lands in the right place.
 
 The tier has two forms. Where the run publishes its own split the alpha is
 measured on the row itself and only `n` is transferred. Where it does not, the
 alpha comes from a run of the same model in a comparable agentic harness that
 does — the donor method, whose worked example is `research/vals-ksp/vals-ksp.md`:
 the six KSP rows have no token counters at all, so each takes the alpha of a
-Terminal-Bench run of its own model, giving contexts of 21,498 to 62,037 against
-the 200,000 cap the first build of those rows used, and the two independent
-donors available for GPT-5.6 Sol agree to 6%. A donor's harness is not the row's
+Terminal-Bench run of its own model, giving contexts of 21,498 to 62,037, and the
+two independent donors available for GPT-5.6 Sol agree to 6%. A donor's harness is not the row's
 harness and its cache structure is a property of both, which is the error this
 form carries and the cap does not.
 
@@ -320,50 +316,58 @@ prefix is half of it. This is exact for a single call and a mild overestimate
 for a multi-call row whose prefix is re-read in full, where the position-weighted
 mean is nearer a third of the final length.
 
-**The 200,000 cap.** Wherever `N̄` would exceed 200,000 it is held there, and
-since the audit that is a rule about the attended context rather than about how
-the figure was obtained. The justification is compaction: an agent harness that
+**The 200,000 cap.** Wherever `N̄` would exceed 200,000 it is held there. The
+rule is about the attended context, not about how the figure was obtained. The justification is compaction: an agent harness that
 would otherwise grow past a model's window compacts instead, and the attended
 context resets with it. Compaction does not care whether `N̄` came from half the
 counted tokens, from a cache split, or from a measured turn count.
 
-That last case is the change. The 213 SWE-Marathon rows take `N̄` as gross tokens
-over the rollout's own measured turn count, which ran to 575,020 on one row, and
-they were exempt from the cap on the grounds that the figure is measured. It is
-measured as gross-over-turns, which is not an attended context once the harness
-compacts — and `research/swe-marathon/swe-marathon.md` already flags 29 rows
-whose implied trajectory exceeds the model's own context window, which is direct
-evidence that those runs compacted. Fifty-five of the 213 were above 200,000 and
-are now held there, at a median factor of 0.79 on those rows.
+The 213 SWE-Marathon rows take `N̄` as gross tokens over the rollout's own
+measured turn count, which ran to 575,020 on one row. That figure is measured as
+gross-over-turns, which is not an attended context once the harness compacts, and
+`research/swe-marathon/swe-marathon.md` flags 29 rows whose implied trajectory
+exceeds the model's own context window, which is direct evidence that those runs
+compacted. Fifty-five of the 213 would exceed 200,000 and are held there.
 
 One row keeps a context above the cap: `reas-navier-stokes-openai` at 247,500.
 It is a single reasoning dialog whose geometry the source publishes, not a
 compacting agent harness, so the argument for the cap does not reach it.
 
-A hundred and fourteen rows are held by the cap, and on those the correction is
+A hundred rows are held by the cap, and on those the correction is
 an upper bound: the cap is doing the work that a call count would otherwise do.
 Fifty-five are the SWE-Marathon rows above. Thirty-one reach it through the tier
 above rather than through half the counted tokens — 21 Terminal-Bench-Science
 rows and 10 Terminal-Bench 4.0 rows whose own cache reads imply a prefix past
 200,000 — and those are the best-founded of the capped set.
 
-The remaining twenty-eight have no usable split, for one of two reasons.
+The remaining fourteen have no usable split, for one of two reasons.
 
 | Rows | Why no cache-implied context |
 |---|---|
-| RE-Bench (8), Vending-Bench 2 (4), the two ARC-AGI Deep Think rows, `game-pokemon-crystal-gemini3pro-red` | `tokens_accounting` is `input_output`: the counted total already charges re-read prefix as newly processed, so `P` is not `Σ n_i` and `alpha · n` does not describe these runs. Taking `P` as the counted total and the context from the trajectory geometry, as the METR section below does, is what these need |
-| AI Village (6), MirrorCode (6) | No same-model run in the collection publishes a split: Claude 3.7 Sonnet, Opus 4.1, Sonnet 4.5, GPT-5, Gemini 2.5 Pro, Opus 4.5 and Opus 4.6 are all absent from the Terminal-Bench boards |
+| The two ARC-AGI Deep Think rows | `tokens_accounting` is `input_output`: the counted total already charges re-read prefix as newly processed, so `P` is not `Σ n_i` and `alpha · n` does not describe these runs. Taking `P` as the counted total and the context from the trajectory geometry, as the METR section below does, is what these need |
+| AI Village (5), MirrorCode (6) | No same-model run in the collection publishes a split: Claude 3.7 Sonnet, Opus 4.1, Sonnet 4.5, GPT-5, Gemini 2.5 Pro, Opus 4.5 and Opus 4.6 are all absent from the Terminal-Bench boards |
 | `agen-tbench21-gpt55-codex` | The run publishes its own split and the split is degenerate. Its alpha of 1.145 returns a 3,206-token prefix for a run whose counted tokens `research/terminal-bench.md` establishes are largely repeated re-prefill rather than a cached dialog, so `n = 2,800` is the assumption that fails, not the alpha |
 
-`game-pokemon-crystal-gemini3pro-red` is the least founded of them: its counted
-total is a full-prefix approximation over a whole playthrough, four orders of
-magnitude above any context the harness held.
+The eight RE-Bench rows were held by the cap until caching was credited on
+2026-12-22. The Modular rows now take the METR recipe's context and the AIDE rows
+one from an estimated per-call prompt ([rebench.md](rebench.md#caching-credited)).
 
-The Epoch SWE-bench block moved as a unit on a second ruling. Its 92 rows carried
-a median `attention_context` of 64,464 from half the counted tokens while two
-independent routes put their mean prefix near 17k–20k: the bins' own
-transcript-length bracket, median 17,282, and their own cache reads, median
-20,103. The cache-implied value is the one applied, and where the two disagree by
+Six rows left the cap when caching was credited on their sources in a second pass on
+2026-12-22 (`research/caching/recompute_remaining.py`): the four Vending-Bench 2
+rows take the trim cycle's mean context, 35,200 to 35,900
+([vending-bench.md](vending-bench/vending-bench.md)); `game-pokemon-crystal-gemini3pro-red`
+takes its per-turn prompt less half the uncached tail, 73,065
+([pokemon-crystal.md](pokemon-agents/pokemon-crystal.md)); and `agen-village-gpt5-first-site`
+takes the growth-weighted midpoint of its five sessions' contexts, 27,296
+([gpt5-first-site.md](village-gpt5-first-site/gpt5-first-site.md)). In the same pass
+`coding-paper2env-apt-sonnet37` moved from 6,062 to 13,833 and
+`agen-mlebench-operand-insults` from 69,205.5 to 32,959, each from half its
+cached dialog ([paper2env.md](paper2env.md), [mlebench.md](mlebench/mlebench.md)).
+
+The 92 Epoch SWE-bench rows would carry a median `attention_context` of 64,464
+from half the counted tokens, while two independent routes put their mean prefix
+near 17k–20k: the bins' own transcript-length bracket, median 17,282, and their
+own cache reads, median 20,103. The cache-implied value is the one applied, and where the two disagree by
 more than 2× — 27 of the 92 — the row's `notes` states the bracket figure.
 `research/epoch-swebench-bins.md#cached-context-attention` carries the comparison.
 
@@ -371,12 +375,13 @@ more than 2× — 27 of the 92 — the row's `notes` states the bracket figure.
 
 ## The training rows
 
-Forty-six rows are `operation_count` at a training scope. Most already price
-attention from the architecture — Latxa, the BabyLM and BabyBERTa runs, Swallow,
-Llammas, AceGPT, searchless chess and Cicero all carry an explicit `S`-dependent
-term, and the Gulordava LSTM has no attention to price. Ten rows did not: they
+Forty-six rows are `operation_count` at a training scope. Most price attention
+from the architecture in their own notes — Latxa, the BabyLM and BabyBERTa runs,
+Swallow, Llammas, AceGPT, searchless chess and Cicero all carry an explicit
+`S`-dependent term, and the Gulordava LSTM has no attention to price. Ten rows
 approximate a weight update as `6ND` and a monitoring forward as `2ND`, which
-omits training attention exactly as `2N` omitted inference attention.
+omits training attention exactly as `2N` omits inference attention; this section
+adds it.
 
 **The multiplier is three.** PaLM's training cost is `6N + 12·L·H·Q·T` per
 token, so the attention term is three times the forward count `4·L·d_attn·N_ctx`
@@ -408,9 +413,8 @@ identity `r = 2·L·d_attn·attention_context / N_active` then holds exactly on 
 row. Helper models are priced at their own shape and their own context inside
 `compute_flops`, and do not enter `attention_context`.
 
-The script is `research/attention-correction/training_attention.py`; its
-per-component output is
-`agent-work/derived/attention-correction/training-components.json`.
+The script is `research/attention-correction/training_attention.py`; it writes
+the per-component figures.
 
 ### Sequence lengths
 
@@ -432,7 +436,9 @@ attention term. Neither uncertainty gets a `compute_flops_low`/`high` bar,
 because that range carries exactly the parameter band and the cache-implied
 context and none of these ten models has a parameter band.
 
-### What changed
+### The ten rows
+
+`Before` is the weight-matrix-only figure and `After` includes attention.
 
 | Row | N̄ | r | Before | After | Factor |
 |---|---:|---:|---:|---:|---:|
@@ -447,131 +453,60 @@ context and none of these ten models has a parameter band.
 | `agen-codexfer-mplt-racket15b` | 945.4 | 0.0299 | 7.94e19 | 7.99e19 | 1.006 |
 | `memo-binary-1024-llama2-13b` | 514.0 | 0.0162 | 9.40e16 | 9.56e16 | 1.016 |
 
-The median factor is 1.021, against 1.26 on the inference rows. (The three Codex
-rows' figures here are post-audit: their shape is the OpenAI family's 0.65 share
-of the dense layer bracket, not the bracket itself.) Training
+The median factor is 1.021, against 1.26 on the inference rows. The three Codex
+rows' shape is the OpenAI family's 0.65 share of the dense layer bracket. Training
 contexts are short — a packed 2,048-token sequence against a model sized to
 process it — where the agentic inference rows carry tens of thousands of tokens
 of re-read prefix against a comparable parameter count. The three MultiPL-T rows
 barely move because synthetic-curriculum generation, not the fine-tune, is
 99% of each row.
 
-The StarCoderBase shapes behind the MultiPL-T rows moved from the estimated
-bracket to their released configurations at the same time: 24 layers at 2,048
-for the 1B and 40 at 6,144 for the 15B, both multi-query, so `d_attn = n_q ·
-d_head` equals `d_model`.
+The StarCoderBase shapes behind the MultiPL-T rows are their released
+configurations: 24 layers at 2,048 for the 1B and 40 at 6,144 for the 15B, both
+multi-query, so `d_attn = n_q · d_head` equals `d_model`.
 
 <a id="metr-cache-reads"></a>
 
-## The METR rows: the counted total is the processed total
+## The METR rows: a cached run rebuilt from the counted total
 
-The 283 `source_total` rows are METR's two time-horizon exports. Vivaria's
+The 283 METR time-horizon rows come from METR's two exports. Vivaria's
 prompt totals include cache reads and writes
 (`research/metr/cache-accounting.md`), so the counted total `C` is, per call,
-the whole prefix plus the output, summed over calls. Whether a position inside
-it took a pass through the weights depends on whether the provider served it
-from a cache, and the counter does not say.
+the whole prefix plus the output, summed over calls. METR's own billing shows
+its scaffolds recomputed the prefix. A row's compute is what the task costs run
+sensibly, so the 277 rows whose provider offered caching are rebuilt as cached
+runs; the six `GPT-4 0314` rows, for which no cached tier existed, keep `P = C`
+and the September geometry below.
 
-The exports' `generation_cost` field does. Divided by `tokens_count` it gives a
-billed price per counted token, and on HCAST that price sits at or above the
-model's uncached input price on every alias whose rate card is identified. A
-cache-read tier is priced at a tenth to a half of the input rate, so a
-substantial cache-read share would drive the billed price below it, and none of
-these aliases goes there. The scaffolds recomputed the prefix. Damon ruled on
-2026-09-16 that the dataset measures compute as actually run, so
+Per run, with `O` the generated output, reasoning included:
 
 ```
-P = C
+D = min(C − O, sqrt(2 · (C − O) · n))     P = D + O     N̄ = min(D / 2, 200,000)
 ```
 
-on every one of these rows, and the weight-matrix term is `2 · N_active · C`.
+averaged over runs with each run's `N̄` weighted by its `P`, at `n = 1,269`. The
+input side is a dialog whose prefix grows linearly over `k = D/n` calls, so the
+cache-inclusive input is `C − O ≈ D·k/2` and `sqrt(2·(C − O)·n) = D`. Every
+position of that dialog is processed once, at a mean context of `D/2`, and every
+generated token takes one pass. `n` is the Terminal-Bench 2.1 constant inverted
+on input alone, and `O` comes from the run's own billing or a billed donor's fit.
+Both, with their ends, are in
+[the METR counter note](metr/cache-accounting.md#caching-credited), and the
+arithmetic is `research/metr/metr_caching.py`.
 
-`P` was previously rebuilt as `min(C, sqrt(2·C·n))` at `n = 2,800`, which is the
-perfect-caching case and kept 12% of the counted tokens at a one-hour task. That
-relation survives as the **trajectory length**: with a prefix growing linearly
-over `k = T/n` calls, `C ≈ T·k/2`, so `sqrt(2·C·n) = T`. `n` is the scaffold's
-per-call cadence and not a caching assumption, so it stays at 2,800 and now
-enters only the attended context.
+On the six `GPT-4 0314` rows every counted position took a weights pass, `P = C`,
+and the context is read off the trajectory `T = min(C, sqrt(2·C·n))` at
+`n = 2,800`:
 
 ```
-T = min(C, sqrt(2 · C · n))          N̄ = T · ((P − T) / 3 + T / 2) / P
+N̄ = T · ((P − T) / 3 + T / 2) / P
 ```
 
-The context is that geometry integrated over the run. A call at fraction `s` of
-the way through has prefix `T·s`; it processes its `n` new tokens at a mean
-context of `T·s`, and the prefix positions it re-processes sit at a mean context
-of `T·s/2`. Integrating and dividing by `P` gives the expression above. It
-returns `T/2` when nothing is re-processed, which is the old central and is what
-all 56 SWAA rows get, since they are single calls with `T = C`; it tends to
-`T/3` when the whole prefix is recomputed on a run long enough that `C ≫ T`. `P`
-is floored at `T`, because every token of the final trajectory was processed at
-least once.
+A call at fraction `s` of the way through has prefix `T·s`; it processes its `n`
+new tokens at a mean context of `T·s`, and the prefix positions it re-processes
+sit at a mean context of `T·s/2`. Integrating and dividing by `P` gives the
+expression above, which returns `T/2` when nothing is re-processed and tends to
+`T/3` when the whole prefix is recomputed on a run long enough that `C ≫ T`.
 
-212 of the 283 rows moved, by a median factor of 4.33 and a maximum of 31.2; the
-other 71 are single-call runs where `P = C` already. The median METR row's
-`attention_ratio` is now 0.076: the weight-matrix term grew by the full
-cache-read multiple while the context fell from `T/2` to about `T/3`. The
-per-alias billing arithmetic, the four aliases with no billing anywhere, and the
-one alias whose provider is unidentified are in
-`agent-work/reviews/metr-billing-rebuild-2026-09-16.md`; the script is
-`research/metr/metr_billing_rebuild.py`.
-
-## What the correction did
-
-1,358 rows changed: all 1,342 `params_tokens` rows and 16 `operation_count`
-rows whose recipe applies the shared coefficient to a text backbone and says the
-attention term is left out. Every other `operation_count` row either counts its
-attention products from the architecture already — the encoder and
-encoder-decoder recipes, the RULER rows, the 405B needle row — or runs no
-language backbone at all.
-
-| | Value |
-|---|---:|
-| Rows changed | 1358 |
-| Rows raised | 901 |
-| Rows within 2% | 245 |
-| Rows lowered | 212 |
-| attention_ratio, median | 0.43 |
-| Correction factor, p10 / median / p90 | 0.34 / 1.26 / 2.78 |
-
-On the primary set — inference rows where the AI reaches `match` or better — the
-median FLOPs per human-second moves from 3.66e12 to 5.61e12 and the share above
-a 1e13 brain anchor from 27.1% to 36.2%. Excluding GDPval the median moves the
-other way, from 4.02e12 to 2.63e12, because the METR block falls further than
-the rest of the file rises.
-
-The rows that move most upward are the long agentic ones whose context is held
-at the cap, and the GDPval block, which moves as a unit by 2.78×. The rows that
-move most downward are METR HCAST runs with the largest counted totals, which
-fall by up to 14×: a bigger inclusive counter implies more calls over the same
-dialog, not more processed tokens. **That half of the pass was reversed on
-2026-09-16**, when METR's own `generation_cost` showed the scaffolds had
-recomputed the prefix rather than cached it; the METR section above carries the
-current recipe and the figures in this table are the 2026-09-14 pass as it
-stood.
-
-## The fallback-order pass
-
-The precedence above was ruled after the original correction, which had no
-cache-implied tier and sent every row without a measured context to half the
-counted tokens and then to the cap. Applying the order moved 233 rows, all
-downward.
-
-| | Value |
-|---|---:|
-| Rows changed | 275 |
-| Terminal-Bench 4.0, from the cell's own cache reads | 222 |
-| Epoch SWE-bench bins, from the bin's own cache reads | 52 |
-| `agen-omegause-officeval-minimaxm3` | 1 |
-| Correction factor, p10 / median / p90 | 0.30 / 0.53 / 0.84 |
-| Rows at the cap, before / after | 205 / 59 |
-
-All 92 Epoch SWE-bench rows were recomputed; on 40 of them the append-only bound
-`P / 2` was already tighter than the cache-implied figure, so the value did not
-move.
-
-On the primary set — inference rows at `match` or better — the median FLOPs per
-human-second moves from 4.78e12 to 4.71e12 and the share above a 1e13 brain
-anchor from 35.5% to 33.0%. The Epoch block contributes nothing to that: all 92
-of its rows are labelled `below` and sit outside the primary set. The file-wide
-median `attention_ratio` falls from 0.44 to 0.39.
+51 of the 277 cached rows are single-call runs, where `P = C`, so `tokens` is
+unchanged and only the context moves, from `C/2` to `(C − O)/2`.

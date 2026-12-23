@@ -1,22 +1,19 @@
 # LUMEN — automated systematic review and meta-analysis (arXiv 2606.28362)
 
-*Created 2026-09-13 10:58.*
-*Last revised 2026-09-13 11:52, after the independent review at `reviews/lumen-independent.md`
-and the coordinator's recheck.*
-
 ## Summary
 
-Five candidate rows, one per LUMEN domain review, at **8.62e17 to 1.17e18 FLOPs** against
-**905 to 1,463 human active hours** (3.26e6 to 5.27e6 seconds), i.e. 1.7e11 to 3.2e11 FLOPs per
-human-second. Compute comes from the paper's per-phase median token counts (Table S1)
+Five rows, one per LUMEN domain review, at **5.89e17 to 8.75e17 FLOPs** against
+**905 to 1,463 human active hours** (3.26e6 to 5.27e6 seconds), i.e. 1.2e11 to 2.7e11 FLOPs per
+human-second. Each review's static screening prompt is credited as read from cache, which takes
+the rows to 0.52 to 0.85 of the 9.03e17 to 1.20e18 the run counted. Compute comes from the paper's per-phase median token counts (Table S1)
 distributed across the five reviews by their published per-phase dollars (Table 3), with each
 phase's routed models supplying the FLOPs-per-token coefficient. Human time comes from the
 Allen & Olkin (1999) regression of meta-analysis active hours on citations retrieved, applied to
-each review's own search yield; person-years anywhere in this note convert at 2,000 active hours
-per `DECISIONS.md`. Performance is **`below` for D1, D2 and D4, `match` for D3 and D5**,
+each review's own search yield; person-years anywhere in this note convert at 2,000 active
+hours. Performance is **`below` for D1, D2 and D4, `match` for D3 and D5**,
 following the paper's own grouping of the domains by divergence from the reference review.
 
-Three things a reviewer should look at first:
+Three qualifications matter most:
 
 1. **The paper's tokens and its dollars do not reconcile.** At March 2026 list prices the
    published token counts imply a $16.35 bill against a reported $23.51; the whole gap is in
@@ -28,18 +25,14 @@ Three things a reviewer should look at first:
 3. **The human baseline is a transfer from 37 commercial meta-analyses of the 1990s**, and D5's
    search yield sits close to the point where the fitted quadratic turns over.
 
-Point IDs: `agen-lumen-d1-gemini31pro` through `agen-lumen-d5-gemini31pro`. One new model
-record, `gemini-3.1-flash-lite-preview`, in `candidates/lumen/models.csv`.
+Point IDs: `agen-lumen-d1-gemini31pro` through `agen-lumen-d5-gemini31pro`.
 
 ---
 
 ## Source and what it actually publishes
 
 Huang Y-H, Lin Y-S. *LUMEN: Cost-Transparent Multi-Agent Pipeline for Automated Systematic
-Review and Meta-Analysis.* arXiv:2606.28362v1 [cs.IR], stamped 29 March 2026. Retained at
-`agent-work/sources/lumen/lumen-arxiv-2606.28362v1-text.txt`; every value used is transcribed into
-`agent-work/sources/lumen/lumen-source-values.json` with its table of origin. Provenance for all retained
-files is `agent-work/sources/lumen/MANIFEST.md`.
+Review and Meta-Analysis.* arXiv:2606.28362v1 [cs.IR], stamped 29 March 2026.
 
 Reported, and used here:
 
@@ -65,8 +58,7 @@ Not reported, and therefore derived or assumed here:
   median, which is elapsed time, not active time.
 
 **The public cost logs do not exist.** Section 2.2 and the abstract both state that all cost
-logs are in the public repository. The complete tree of `YHHuan/LUMEN` on 2026-09-13
-(`agent-work/sources/lumen/lumen-repo-tree-2026-09-13.txt`) holds `configs/`, `lumen/`, `prompts/`,
+logs are in the public repository. The complete tree of `YHHuan/LUMEN` on 2026-09-13 holds `configs/`, `lumen/`, `prompts/`,
 `tests/` and four top-level files. There is no data, projects or logs directory. Worse for
 verification purposes, the repository is a **later and different system**: its README is headed
 "LUMEN v3", it describes 9 agents rather than 11, binary screening with a 0–100 confidence
@@ -75,8 +67,7 @@ Gemini 2.5 Flash / Claude Sonnet 4.5 / Claude Opus 4.1 through OpenRouter rather
 paper's Gemini 3.1 Pro / GPT-4.1 Mini / Claude Sonnet 4.6 / GPT-5.4. The rows below use the
 paper's configuration throughout. The repository contributes two things: `lumen/core/cost.py`
 shows each logged call carries `calls`, `input_tokens`, `output_tokens` and `cost` and nothing
-else, which fixes the token accounting; and the README's `met_ovary` pilot table
-(`agent-work/sources/lumen/lumen-repo-readme-v3.md`) is the only independent same-family token/call/dollar
+else, which fixes the token accounting; and the README's `met_ovary` pilot table is the only independent same-family token/call/dollar
 triple in existence — 937 candidate studies, ~1,876 screening calls, ~3.7M screening tokens,
 ~$9.0, i.e. **2.00 calls and $0.0096 per record screened, and ~1,972 input tokens per screening
 call**. It is used below as a cross-check on both the call-count derivation and the D3 outlier.
@@ -94,7 +85,7 @@ Recorded because they bear on how much weight the numbers carry.
 | D5 screening included | Table S2's "Included" column is blank for D5 alone. |
 | D4 screening included | Table S2 gives 45 studies passing title–abstract screening for D4, but Table 2 gives 49 finally included. Full-text screening cannot add studies. |
 | Table 3 "Other" vs Table 1 | "Other" is defined as Strategy + Pre-screen + Planning + Quality, but the 11-agent inventory contains no quality-assessment agent, so no model is named for the RoB-2/GRADE work. |
-| Stated prices | Section 2.1's "$0.40–$1.25/M input" for the high-volume models and "$2.00/M" for GPT-5.4 do not match list prices for Gemini 3.1 Pro ($2.00) or GPT-5.4 ($2.50). See `agent-work/sources/lumen/model-pricing-2026-03.md`. |
+| Stated prices | Section 2.1's "$0.40–$1.25/M input" for the high-volume models and "$2.00/M" for GPT-5.4 do not match list prices for Gemini 3.1 Pro ($2.00) or GPT-5.4 ($2.50). |
 
 One further oddity, not an inconsistency in the numbers: 2606.28362 is a June 2026 arXiv
 identifier while the paper stamps itself 29 March 2026. Nothing here depends on it — the run
@@ -125,15 +116,13 @@ candidate. Table S1's P3.1 median of 2,352 cannot be right and is not used.
 Two consequences:
 
 - **Mean input tokens per screening call is 5,160,000 ÷ 7,520 = 686**, or **1,372** if Table
-  S1's P3.1 row is per-screener rather than per-phase. It is not 2,194, which an earlier draft
-  of this note carried in one place and contradicted in another.
+  S1's P3.1 row is per-screener rather than per-phase.
 - The cached-context attention scenario, which scales with context length, drops accordingly
   (below).
 
 `compute_flops` itself does not move: the call count never entered the token allocation.
-`calculations.json` uses the derived count wherever a call count is consumed, and retains Table
-S1's reported 2,352 beside it under `calls_reported_tableS1` with its status, so the discrepancy
-stays visible rather than being silently dropped.
+`lumen_calculations.py` uses the derived count wherever a call count is consumed and records
+Table S1's reported 2,352 beside it under `calls_reported_tableS1`.
 
 ## Work unit
 
@@ -168,8 +157,7 @@ ablations), but the paper does not say so.
 
 ## Model records
 
-Four of the five routed models already exist in
-`../AI Compute vs Human Time/dataset/models.csv` and are reused unchanged:
+Four of the five routed models are shared records in `models.csv`:
 
 | Model | `model_id` | FLOPs/token |
 |---|---|---|
@@ -183,8 +171,7 @@ The paper gives no API version strings. `gemini-3.1-pro-preview` (released 2026-
 window; the `gemini-3.1-pro-preview-customtools` endpoint is not used because the paper
 describes no custom tools.
 
-The fifth, "Gemini Flash Lite", is new to the dataset and is added to
-`candidates/lumen/models.csv` as `gemini-3.1-flash-lite-preview`, released 2026-03-03 per the
+The fifth, "Gemini Flash Lite", is the record `gemini-3.1-flash-lite-preview`, released 2026-03-03 per the
 Gemini API changelog, at 20B active parameters (4.0e10 FLOPs/token). That is the dataset's own
 shared small-tier assumption, carried by `o1-mini-2024-09-12`, `o3-mini-2025-01-31`,
 `o4-mini-2025-04-16`, `claude-3-5-haiku-20241022`, `gpt-5-mini-2025-08-07` and
@@ -230,16 +217,48 @@ screening-dominated row by roughly ±6%.
 
 ### Token accounting
 
-`tokens_accounting = input_output`. The repository's `cost.py` records exactly `calls`,
-`input_tokens`, `output_tokens` and `cost` per call, and section 2.2 describes the same
-counters. No cache creation or cache read is logged, and cost is computed post hoc by
-multiplying the two token counters by a flat per-model price, so no cache discount was applied.
-There is no evidence that prompt caching was enabled. The recorded figure is therefore taken as
-the full processed prefix on every call — the full-prefix assumption — with two known one-sided
-risks: if Anthropic-side caching was on, `input_tokens` excludes cache reads and creation and
-the true processed count is higher; if Google- or OpenAI-side caching was on, their counters
-include cached reads that COLUMNS would remove from the parameter term and the count is an
-overstatement. Neither is quantifiable from what is published.
+The repository's `cost.py` records exactly `calls`, `input_tokens`, `output_tokens` and `cost`
+per call, and section 2.2 describes the same counters. No cache creation or cache read is logged,
+and cost is computed post hoc by multiplying the two token counters by a flat per-model price, so
+no cache discount was applied, and there is no evidence that prompt caching was enabled. The
+tokens below are therefore the full prefix of every call, as run.
+
+**Caching credited on screening.** The dataset counts compute as the task would cost run sensibly,
+with caching wherever the provider offers it, and only title–abstract screening repeats a prompt
+prefix often enough to matter. Each screening call is the screener system prompt, then the
+review's PICO and screening criteria as JSON, then one record's title and abstract (the public
+v3 repository's `lumen/agents/screener.py` and `prompts/screener.yaml`, read 2026-12-22; the
+repository is the later v3 system, so the layout is a transfer). Everything before the record is
+the same on every call of a review. The system prompt is 195 tokens (o200k), and with the PICO
+and criteria JSON the static block is taken at no less than 450 tokens. The share is taken
+against each review's own screening input per call, its dollar-allocated screening input over its
+derived call count: 832, 813, 800 and 789 tokens on D1, D2, D4 and D5. Taking the record at no
+less than 300 tokens, the block is 450 tokens to the per-call input less 300, a share of 54% to
+64% of screening input on D1 and 57% to 62% on D5, with the central at the geometric mean of the
+ends (0.588 to 0.595). D3's allocation gives 200 tokens per call, which cannot hold the block and a
+record, so D3 takes the mean of the other four reviews' shares (0.592, 0.557 to 0.629).
+
+Caching pays on both screeners under a per-run cost comparison. Gemini 3.1 Pro pads the block to
+its 4,096-token minimum and reads it at a tenth of the input rate, 410 token-equivalents against
+450 or more sent fresh on every call, with no write premium; GPT-4.1 Mini pads to 1,024 and reads
+at a quarter, 256. The padded block is written once per review, against thousands of calls.
+Screening input is 94.7% of screening tokens (Table S1: 5,160,000 of 5,448,000). The positions
+read from cache come out of the parameter term at the screening phase's 1.24e11 FLOPs per token,
+and the attended context is held. Extraction and the other phases are unchanged, since each
+extraction round rebuilds its prompt.
+
+| Review | Screening input per call | Cached share | Read from cache | `tokens` | `compute_flops` | As run |
+|---|---:|---|---:|---:|---:|---:|
+| D1 | 832 | 0.588 (0.541–0.639) | 3,679,360 | 4,207,228 | 6.305e17 | 1.101e18 |
+| D2 | 813 | 0.591 (0.554–0.631) | 3,049,681 | 3,780,915 | 5.890e17 | 9.812e17 |
+| D3 | 200 | 0.592 (0.557–0.629), the other four's mean | 1,034,008 | 4,062,653 | 7.686e17 | 9.030e17 |
+| D4 | 800 | 0.593 (0.563–0.625) | 1,329,552 | 4,657,715 | 8.750e17 | 1.048e18 |
+| D5 | 789 | 0.595 (0.570–0.620) | 4,565,243 | 4,460,566 | 6.226e17 | 1.203e18 |
+
+`tokens_accounting = input_cache_creation_output`. The per-review tables that follow, the
+allocation, the dollar cross-check, the attention scenario and the per-review results, describe
+the counted tokens as run; the caching credit is applied to them as in the table above
+(`research/caching/recompute_remaining.py`).
 
 ### Distributing the published tokens across the five reviews
 
@@ -251,10 +270,12 @@ anchored on the Table S1 median:
     tokens[group][review] = tokens_median[group] × cost[group][review] / median(cost[group][·])
 
 and within a group, sub-phases keep their median token shares. Full arithmetic in
-`research/lumen/lumen_calculations.py` → `agent-work/derived/lumen/calculations.json`. `tokens` in the CSV
+`research/lumen/lumen_calculations.py`. `tokens` in the CSV
 is rounded to whole tokens and `human_time` to whole seconds; `compute_flops` is written at full
 precision from the unrounded per-phase allocation, so `tokens` and `compute_flops` are not
-exactly proportional.
+exactly proportional. `compute_evidence` is `derived_assumed_inputs`: the dollars that set each
+review's relative scale belong to that review, though the token magnitude is a five-run
+collection median.
 
 **The allocation validates well on its own terms.** Screening tokens per record screened:
 
@@ -295,7 +316,7 @@ all, which is the same property that cost D3 nine of fifteen ground-truth studie
 unavailability. The dollars are review-specific, respond to content rather than to count, and
 are internally consistent with Table 3's published per-review totals. Against that, the calls
 allocation is exact about the one quantity it measures and the dollars are not measured tokens
-at all. The honest statement is that the two agree within 11 to 13% on four of five rows and
+at all. The two agree within 11 to 13% on four of five rows and
 disagree by 1.65× on D3, which is the same disagreement as the D3 cost outlier seen from the
 other side.
 
@@ -307,8 +328,7 @@ hold for it. Under the calls allocation D3's total rises from 8.62e17 to 1.418e1
 
 ### The dollar cross-check fails in screening, and only one explanation survives
 
-Predicting the bill from the published tokens, the published routing and March 2026 list prices
-(`agent-work/sources/lumen/model-pricing-2026-03.md`):
+Predicting the bill from the published tokens, the published routing and March 2026 list prices:
 
 | Phase group | Predicted USD | Reported median USD | Reported / predicted |
 |---|---|---|---|
@@ -344,7 +364,7 @@ dollar route depends on prices the paper misstates for two of five models, and t
 convention is to count processed tokens. But the evidence favours explanation 1, which means the
 recorded values may be low by up to 1.9×, and every row's `notes` says so:
 
-| Review | Recorded | Dollar-reconciled | Ratio |
+| Review | Parameter term | Dollar-reconciled | Ratio |
 |---|---|---|---|
 | D1 | 1.067e18 | 1.883e18 | 1.76 |
 | D2 | 9.460e17 | 1.602e18 | 1.69 |
@@ -354,8 +374,8 @@ recorded values may be low by up to 1.9×, and every row's `notes` says so:
 
 ### Cached-context attention
 
-Per `DECISIONS.md`, `compute_flops` stays on the 2 × active_parameters convention and the omitted
-attention term is quantified separately, at 4 · layers · d_model · n_context per processed token,
+The attention term omitted by the 2 × active_parameters convention is quantified at
+4 · layers · d_model · n_context per processed token,
 with n_context set to each phase's mean input length per call — using the **derived** screening
 call count for P3.1. Those lengths are short: 686 tokens in screening, 11,146 in full-text
 screening, 9,042 in extraction, 394 in manuscript writing. Across bracketing architectures
@@ -369,18 +389,22 @@ screening, 9,042 in extraction, 394 in manuscript writing. Across bracketing arc
 | D4 | 7.1% | 8.9% | 16.0% |
 | D5 | 2.1% | 2.6% | 4.7% |
 
-It is one-sided. This is a far smaller correction than the Portal row's 1.4–3.1× because nothing
+It is one-sided. `research/attention-correction.md` adds this term to `compute_flops`; the
+per-review FLOP figures elsewhere in this note are parameter-only. This is a far smaller correction than the Portal row's 1.4–3.1× because nothing
 in this pipeline re-reads a long context: the dominant phase sends one abstract at a time.
 
 ### Per-review results
 
-| Review | Domain | Input tokens | Output tokens | Total tokens | compute_flops | Reported USD |
-|---|---|---|---|---|---|---|
-| D1 | Antidepressants in elderly | 7,134,379 | 752,210 | 7,886,588 | 1.067e18 | 26.10 |
-| D2 | CBT-I for insomnia + depression | 6,161,417 | 669,179 | 6,830,596 | 9.460e17 | 22.51 |
-| D3 | Laparoscopic vs open cholecystectomy | 4,034,348 | 1,062,313 | 5,096,661 | 8.619e17 | 19.51 |
-| D4 | Pneumococcal vaccines | 4,785,694 | 1,201,573 | 5,987,267 | 9.996e17 | 22.65 |
-| D5 | SGLT2i in heart failure | 8,258,766 | 767,043 | 9,025,809 | 1.173e18 | 29.04 |
+| Review | Domain | Input tokens | Output tokens | Total tokens | Parameter-term FLOPs | compute_flops | Reported USD |
+|---|---|---|---|---|---|---|---|
+| D1 | Antidepressants in elderly | 7,134,379 | 752,210 | 7,886,588 | 1.067e18 | 1.101e18 | 26.10 |
+| D2 | CBT-I for insomnia + depression | 6,161,417 | 669,179 | 6,830,596 | 9.460e17 | 9.812e17 | 22.51 |
+| D3 | Laparoscopic vs open cholecystectomy | 4,034,348 | 1,062,313 | 5,096,661 | 8.619e17 | 9.030e17 | 19.51 |
+| D4 | Pneumococcal vaccines | 4,785,694 | 1,201,573 | 5,987,267 | 9.996e17 | 1.048e18 | 22.65 |
+| D5 | SGLT2i in heart failure | 8,258,766 | 767,043 | 9,025,809 | 1.173e18 | 1.203e18 | 29.04 |
+
+The `compute_flops` column adds the attention term of
+[the attention correction](attention-correction.md) to the parameter term, on the counted tokens as run; the rows now carry the cached figures in the table under "Token accounting" above.
 
 For reference, the Table S1 median composite is 6.291M input + 713.2K output = 7.004M tokens and
 9.712e17 FLOPs. No row is built on it: it is a sum of per-phase medians from five different runs,
@@ -400,10 +424,9 @@ Cochrane record or anywhere in this literature. Four bodies of evidence exist:
    **total hours = 721 + 0.243x − 0.0000123x²**, intercept 95% CI 478–964. Task categories:
    pre-analysis search, retrieval and database development 588 h (SD 337); statistical analysis
    144 h (SD 106); report and manuscript writing 206 h (SD 125); administrative 201 h (SD 193).
-   Extract and checks in `agent-work/sources/lumen/allen-olkin-1999-extract.md`.
 2. **Michelson M, Reuter K. Contemp Clin Trials Commun 2019;16:100443.** A labour model, not an
    observation: 1.72 scientist-years per review, built from five co-authors at 15 h/week for
-   11 months. Under `DECISIONS.md`'s convention of 2,000 active hours to the person-year, that is
+   11 months. Under the dataset's convention of 2,000 active hours to the person-year, that is
    **3,440 active hours**. The source's own 15 h/week is a less-than-full-time engagement, which
    the convention expresses as an on-task fraction rather than as a lower hours-per-year figure;
    converting at the source's implied 2,080 would give 3,578 instead.
@@ -424,9 +447,8 @@ the matching count sits between Table 2 "Yield" (raw multi-database retrieval) a
 "Screened" (after deduplication and pre-screen); the regression is evaluated at the midpoint of
 that bracket. The regression then covers a whole MetaWorks project including 201 hours of
 administration out of the 1,139-hour mean; the LUMEN run has no administrative counterpart, so
-that share (17.6%) is removed. Both steps follow Damon's 2026-09-16 ruling that a known
-over-attribution is corrected in the estimate rather than left as a flag; the earlier central
-evaluated the regression at the raw yield with administration included.
+that share (17.6%) is removed. Both steps follow the rule that a known over-attribution is
+corrected in the estimate rather than left as a flag.
 
 | Review | Yield | Screened | Midpoint (x) | Regression hours | Excluding administration | Seconds (CSV) |
 |---|---|---|---|---|---|---|
@@ -446,19 +468,15 @@ summed across the team for one project, which is what COLUMNS requires. `human_t
 different set of tasks and a different population (37 MetaWorks meta-analyses of the 1990s, not
 2020s reviews on these five clinical questions). `human_attempts = 37` counts the contributing
 donor projects. `human_time_subset = all`: MetaWorks' 37 completed projects with no selection
-among attempts. `human_time_method = estimated`, following the AGENTS.md rule that transfers to
-a different population are estimated regardless of how mechanical the final arithmetic is.
-`human_time_statistic = point_estimate`: the value is a regression prediction at one x, not the
-average of a set of timings. This combination is the dataset's dominant pattern for transferred
-timings — 69 of 81 existing rows use exactly `transferred_timings` / `estimated` /
-`point_estimate` / `all`.
+among attempts. `human_time_statistic = point_estimate`: the value is a regression prediction at
+one x, not the average of a set of timings.
 
 ### Range and what would move it
 
 | Variant, active hours | D1 | D2 | D3 | D4 | D5 | Basis |
 |---|---|---|---|---|---|---|
 | Central (midpoint, admin excluded) | 1,285 | 1,273 | 1,368 | 905 | 1,463 | Regression at the Yield–Screened midpoint, ×0.824 |
-| Regression at Yield, admin included (former central) | 1,648 | 1,689 | 1,758 | 1,160 | 1,881 | Regression at Table 2 Yield |
+| Regression at Yield, admin included | 1,648 | 1,689 | 1,758 | 1,160 | 1,881 | Regression at Table 2 Yield |
 | Deduplicated set instead | 1,460 | 1,368 | 1,543 | 1,035 | 1,609 | Regression at Table 2 Screened |
 | Deduplicated set, admin excluded (the low) | 1,203 | 1,127 | 1,272 | 853 | 1,326 | Regression at Screened, ×0.824 |
 | Regression at Yield, admin excluded | 1,357 | 1,391 | 1,448 | 955 | 1,549 | ×0.824, admin's 201/1,139 share |
@@ -493,9 +511,8 @@ Three cautions on the transfer:
 ### What was assessed
 
 Not a reproduction. LUMEN conducted its own review from a PICO question on each topic and then
-compared its pooled estimates with a published meta-analysis on the same question
-(`agent-work/sources/lumen/ground-truth-references.md` confirms all five references are genuine published
-systematic reviews and meta-analyses on the stated topics). The assessment is therefore
+compared its pooled estimates with a published meta-analysis on the same question (all five
+references are published systematic reviews and meta-analyses on the stated topics). The assessment is therefore
 directional and magnitude concordance of pooled effect estimates on the outcomes that happened
 to be comparable — 13 across the five reviews, distributed 1 / 1 / 4 / 3 / 4 (Table 5, column
 "GT (A)"). All 13 agreed directionally.
@@ -552,18 +569,14 @@ directionally-correct one.
 
 **The number of ground-truth-comparable outcomes is not used as a label input.** It measures how
 much evidence exists, not how well the pipeline performed, and a thin but positive comparison is
-weak evidence of `match`, not evidence of `below`. An earlier draft of these rows split D1
-(`below`, 1 comparable outcome) from D4 (`match`, 3 comparable outcomes) on exactly that basis;
-that was wrong, since D4's I² runs higher than any of D1's and the paper groups the two together.
+weak evidence of `match`, not evidence of `below`. D4 has three comparable outcomes to D1's one,
+but D4's I² runs higher than any of D1's and the paper groups the two together.
 
 `unknown` was considered for D1 and D2 and rejected: a comparison exists, and COLUMNS discourages
 `unknown` where a usable comparison exists. No row is labelled `above`: speed is not in scope for
 this field, and no quality dimension is reported on which LUMEN exceeded its reference.
 
 ### Comparison issues, on all five rows
-
-Ordered task, inputs_or_tools, assessment, human_baseline, matching the order used by 1,401 of
-the 1,410 existing dataset rows.
 
 - `different_task` — LUMEN conducts its own review rather than reproducing the reference review's
   protocol, so the two include different study sets; and the run excludes PICO definition,
@@ -594,7 +607,7 @@ Compute: screening 6.61M tokens (8.191e17 FLOPs), extraction 0.772M (1.544e17), 
 **1.067e18 FLOPs**. Dollar-reconciled scenario 1.883e18 (1.76×); calls-allocated 0.87×; omitted
 attention 2.9–6.5%.
 
-Human: regression at the Yield–Screened midpoint x = 4,462.0 gives 1,560.4 h; excluding the 17.6% administrative share, **1,285.0 h = 4,626,067 s** (formerly 1,648.3 h = 5,933,926 s, at the raw yield with administration included).
+Human: regression at the Yield–Screened midpoint x = 4,462.0 gives 1,560.4 h; excluding the 17.6% administrative share, **1,285.0 h = 4,626,067 s**.
 
 ## agen-lumen-d2-gemini31pro
 
@@ -610,7 +623,7 @@ Compute: screening 5.45M tokens (6.756e17), extraction 0.766M (1.532e17), full-t
 (9.334e16), manuscript 0.084M (1.681e16), other 0.066M (7.15e15). Total 6,830,596 tokens →
 **9.460e17 FLOPs**. Dollar-reconciled 1.602e18 (1.69×); calls-allocated 0.89×; attention 3.6–8.0%.
 
-Human: regression at the Yield–Screened midpoint x = 4,353.5 gives 1,545.8 h; excluding the 17.6% administrative share, **1,273.0 h = 4,582,780 s** (formerly 1,689.2 h = 6,081,046 s, at the raw yield with administration included).
+Human: regression at the Yield–Screened midpoint x = 4,353.5 gives 1,545.8 h; excluding the 17.6% administrative share, **1,273.0 h = 4,582,780 s**.
 
 ## agen-lumen-d3-gemini31pro
 
@@ -633,7 +646,7 @@ Compute: screening 1.85M tokens (2.288e17), extraction 1.97M (3.943e17), full-te
 **8.619e17 FLOPs**. Dollar-reconciled 9.622e17 (1.12×); calls-allocated 1.65×; attention
 7.3–16.5%.
 
-Human: regression at the Yield–Screened midpoint x = 5,283.5 gives 1,661.5 h; excluding the 17.6% administrative share, **1,368.3 h = 4,925,952 s** (formerly 1,757.8 h = 6,327,938 s, at the raw yield with administration included).
+Human: regression at the Yield–Screened midpoint x = 5,283.5 gives 1,661.5 h; excluding the 17.6% administrative share, **1,368.3 h = 4,925,952 s**.
 
 ## agen-lumen-d4-gemini31pro
 
@@ -652,7 +665,7 @@ Compute: screening 2.37M tokens (2.935e17), extraction 2.21M (4.429e17), full-te
 **9.996e17 FLOPs**. Dollar-reconciled 1.151e18 (1.15×); calls-allocated 0.96×; attention
 7.1–16.0%.
 
-Human: regression at the Yield–Screened midpoint x = 1,699.5 gives 1,098.5 h; excluding the 17.6% administrative share, **904.6 h = 3,256,588 s** (formerly 1,159.7 h = 4,175,052 s, at the raw yield with administration included). The smallest corpus gives the smallest
+Human: regression at the Yield–Screened midpoint x = 1,699.5 gives 1,098.5 h; excluding the 17.6% administrative share, **904.6 h = 3,256,588 s**. The smallest corpus gives the smallest
 human estimate, and at x = 2,010 the regression is being used near the centre of its plausible
 fitted range, so this is the most secure of the five human values.
 
@@ -676,51 +689,31 @@ Compute: screening 8.11M tokens (1.005e18), extraction 0.606M (1.212e17), full-t
 **1.173e18 FLOPs**, the largest of the five. Dollar-reconciled 2.212e18 (1.88×); calls-allocated
 0.89×; attention 2.1–4.7%.
 
-Human: regression at the Yield–Screened midpoint x = 6,450.5 gives 1,776.7 h; excluding the 17.6% administrative share, **1,463.1 h = 5,267,338 s** (formerly 1,880.6 h = 6,770,222 s, at the raw yield with administration included). At x = 8,062 this is the closest of
+Human: regression at the Yield–Screened midpoint x = 6,450.5 gives 1,776.7 h; excluding the 17.6% administrative share, **1,463.1 h = 5,267,338 s**. At x = 8,062 this is the closest of
 the five to the quadratic's turning point at 9,878 and is the least secure human value in the set.
-
----
-
-## Considered and not built
-
-| Candidate row | Why not |
-|---|---|
-| A sixth row on the Table S1 median composite | It is a sum of per-phase medians drawn from five different runs and corresponds to no run. Building it would also double-count the same five runs already represented. |
-| The two SYNERGY screening benchmarks (S1 Bos_2018, S2 van_de_Schoot_2018) | Screening only, so the work unit is a stage rather than a review, and the dataset has no established stage-level unit for this. The published per-arm costs are also internally strange: per-record cost differs eight-fold between the two datasets for Gemini and GPT but not for Claude. Worth revisiting if stage-level rows are wanted; the arm costs do confirm the dual screener is Gemini + GPT + a small arbiter, since $17.53 + $2.40 = $19.93 against a reported dual cost of $20.02. |
-| The repository's `met_ovary` pilot | A LUMEN v3 run on a different model roster, not one of the paper's five, and with no ground-truth comparison. Used here only as a cross-check on calls per record and dollars per record. |
-| Separate rows for extraction Arms C and D | Ablation arms on already-extracted corpora, not complete runs, and no separate token or cost totals are published for them — only cost *ratios* of 2.6–3.9×. |
-| A row using the paper's wall-clock as human-comparable elapsed time | `human_time` is summed active time. The 5.1–10.8 h figure is machine elapsed time and the paper's own human anchor (67 weeks) is calendar time. Neither converts. |
-| otto-SR, MedSR-Copilot, meta-pipe, Elicit | Covered in `research/scouting/systematic-reviews.md`. None publishes token counts or dollars; otto-SR's compute would have to be built from prompt-length and reasoning-token assumptions from scratch. Out of scope for this note. |
-
-## Specification gap to raise at merge
-
-`compute_evidence = derived_assumed_inputs` is the best available fit and is what these rows
-carry: the dollars that set each review's relative scale belong to that review. But the token
-*magnitude* is a five-run collection median, which gives `transferred_workload` a real claim
-too, and COLUMNS offers no combination of the two. Worth raising alongside the
-`tokens_accounting` cache-counter gap already recorded in `DECISIONS.md`.
 
 ## Reproduction
 
 ```
 python3 research/lumen/lumen_calculations.py \
-  --source           agent-work/sources/lumen/lumen-source-values.json \
-  --dataset-models   "../AI Compute vs Human Time/dataset/models.csv" \
+  --source           SOURCE_VALUES.json \
+  --dataset-models   models.csv \
   --local-models     models.csv \
-  --candidate-models candidates/lumen/models.csv \
-  --output           agent-work/derived/lumen/calculations.json
+  --candidate-models models.csv \
+  --output           CALCULATIONS.json
 ```
 
 then
 
 ```
 python3 research/lumen/build_lumen_rows.py \
-  --calculations agent-work/derived/lumen/calculations.json \
+  --calculations CALCULATIONS.json \
   --header       points.csv \
-  --output       candidates/lumen/points.csv
+  --output       NEW_POINTS.csv
 ```
 
 Python 3.9+, standard library only. Paths are explicit. `lumen_calculations.py` writes only
 `--output` and reads the model tables without modifying them; `build_lumen_rows.py` reads
 `--header` only for its column order, asserts every text field against the dataset's field-length
-norms, and writes only `--output`. Nothing in `../AI Compute vs Human Time/` is written.
+norms, and writes only `--output`. `SOURCE_VALUES.json` is the transcription of every value used
+from the paper, with its table of origin.

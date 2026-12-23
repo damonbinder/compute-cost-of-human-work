@@ -29,8 +29,11 @@ BASELINE_HEADLINE_DIFF_H = 0.45                      # v3 headline over-estimate
 # Long-horizon donor evaluations, used for the scenario column only.
 LONG_HORIZON = ['harveyLab', 'briefcase', 'gdpval', 'analystAgent']
 
-# How the central is built, per row, from the provider caching evidence in
-# research/apex-agents.md#the-caching-construction.
+# How the central was first built, per row, from the provider caching evidence in
+# research/apex-agents.md#the-caching-construction. Since 2026-12-22 the five rows'
+# values come from research/caching/recompute_cached.py, which reads this script's
+# calculations.json and credits caching on every row (research/apex-agents.md#caching-credited);
+# rerunning emit_rows.py alone restores the values as first built.
 #   provider_default  - the endpoint caches without harness action, so the no-reuse
 #                       branch is not live; bracket the achieved hit share instead.
 #   uncached_harness  - the published harness sets no cache breakpoints and the

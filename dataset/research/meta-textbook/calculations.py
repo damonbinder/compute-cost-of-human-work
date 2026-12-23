@@ -14,6 +14,10 @@ Example (paths relative to the repository root of this batch):
 The input file is the retained transcription of the paper's Tables 1-3. The script writes a new
 output file and never modifies its input. Every judgement-based constant is defined once below,
 under HUMAN_* or ATTENTION_*, and is argued for in research/meta-textbook.md.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/meta-textbook.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 
 import json
@@ -47,7 +51,7 @@ HUMAN_EQUIV_LINES = {"low": 70000, "central": 90000, "high": 130000}
 # is stated. The central takes the top of that anchor band. The "low" rate is deliberately above
 # every anchor and is a judgment, not an anchored value; see research/meta-textbook.md.
 HUMAN_LINES_PER_PERSON_YEAR = {"low_above_anchor_judgment": 25000, "central": 15000, "high": 10000}
-# DECISIONS.md, "Person-years and active hours" (Damon, 2026-09-13): human_time is literal active
+# The dataset's convention for person-years and active hours: human_time is literal active
 # time, one person-year is 2,000 active hours, and less-than-full-time engagement on the task is a
 # stated on-task fraction rather than a lower hours-per-year figure.
 HOURS_PER_PERSON_YEAR = 2000

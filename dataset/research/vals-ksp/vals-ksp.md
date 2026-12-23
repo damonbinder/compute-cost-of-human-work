@@ -1,8 +1,5 @@
 # Vals Time Horizon Index: KSP
 
-*Created 2026-09-14 12:10.*
-*Last revised 2026-09-14 13:20.*
-
 Six rows from Vals AI's Time Horizon Index: KSP board, one per model that
 completed at least one mission of the ladder. The work unit is **the first N
 missions of the ladder**, not the campaign: each row's N is the number of rungs
@@ -24,20 +21,15 @@ N+1.
 | game-ksp-ladder1-grok45 | Grok 4.5 (high) | 1 | 0.0813 | 5.59 | 7200 | 721,941 | 2.057e17 |
 | game-ksp-ladder1-grok46 | Grok 4.6 (high) | 1 | 1.3750 | 61.91 | 7200 | 4,076,434 | 1.644e18 |
 
-All six are `match` on completion. Proration and the donor-implied attention
-context together move compute down by 6x (Opus 4.8) to 185x (Grok 4.5) against
-the first build, which charged the whole campaign and took the 200,000-token
-attention cap.
+All six are `match` on completion.
 
-Two board cells produce no row. Kimi K3 finished one rung but Vals publishes a
-null cost for it, so there is no compute evidence. Meta's Muse Spark 1.1 scored
+Two board cells produce no row. Kimi K3 finished one rung but Vals published a
+null cost for that campaign; its rerun is in
+[the October 2026 note](../vals-ksp-2026-10/vals-ksp-2026-10.md). Meta's Muse Spark 1.1 scored
 1.667%, exactly half of one rung, and completed no mission at any grain, so the
 AI did not do the job the row would assert.
 
-The arithmetic is in `research/vals-ksp/compute_vals_ksp.py`; its output is
-`agent-work/derived/vals-ksp/vals-ksp-calculations.txt` and
-`vals-ksp-rows.json`. Board extracts are retained on disk in
-`agent-work/sources/vals-ksp/`.
+The arithmetic is in `research/vals-ksp/compute_vals_ksp.py`.
 
 <a id="the-benchmark-and-the-work-unit"></a>
 
@@ -148,24 +140,23 @@ ladder rung starts from a clean save and, for the return missions, from scratch;
 a standalone mission needs its own launch and so is longer than the leg. The
 videos are an edited episode series, so the recorded leg is play time rather
 than wall-clock time at the keyboard, and whether it includes vehicle design is
-not established. And it is one run by one player: `human_attempts` is 1, which
-is the honest sample size. All three point the same way, toward the recorded
+not established. And it is one run by one player: `human_attempts` is 1. All three point the same way, toward the recorded
 minutes being shorter than a from-scratch attempt at the same mission.
 
 `human_time_evidence` is `source_estimate` rather than `task_timings`. The
 seconds are read off a human's recorded play, but the number the row uses is
 Vals's estimate of a rung's human cost, and the judgment step that sets it —
 which legs of a marathon correspond to a from-scratch mission, and that their
-sum is the mission's duration — is Vals's, published by Vals. Under the
-`DECISIONS.md` hybrid rule the party that made that step takes the field.
+sum is the mission's duration — is Vals's, published by Vals. Where a human time combines recorded play with
+a judgment step, the evidence label follows the party that made the judgment.
 
 <a id="compute"></a>
 
 ## Compute
 
 The board publishes `cost_per_test`, a dollar figure for the whole campaign, and
-no tokens, no latency and no call counts. Cost-only compute is a sanctioned
-basis (`agent-work/DECISIONS.md`, 2026-09-13). The dollar is first prorated to
+no tokens, no latency and no call counts. Cost-only compute is an accepted
+basis where a source publishes no token counts. The dollar is first prorated to
 the row's work unit, then inverted to counted tokens.
 
 ### Prorating the campaign dollar
@@ -173,7 +164,7 @@ the row's work unit, then inverted to counted tokens.
 The board's Progress Over Time chart is what makes the proration possible. Its
 bundle, `_astro/series.BVd8p07A.js`, carries per model a `series` of
 `{day, score}` points in effective run-time days together with an
-`effective_days` total, retained as `research/vals-ksp/ksp-series.json`. The
+`effective_days` total, transcribed to `research/vals-ksp/ksp-series.json`. The
 first day at which a model's score reaches `3.333 x N` is the moment it
 completed rung N.
 
@@ -224,9 +215,8 @@ B     = cost * f * 1e6 / P_eff
 Every donor is a run of **the same model** in an agentic terminal harness with
 measured `uncached_input_tokens`, `cached_input_tokens` and `output_tokens`,
 taken from `research/terminal-bench.md`. Where a model has two such runs the
-central is their geometric mean, per the `DECISIONS.md` two-transfer rule; where
-it has one, that reading is the central and the alternatives are scenarios,
-following the ARC-AGI-3 single-transfer clarification.
+central is their geometric mean; where it has one, that reading is the central
+and the alternatives are scenarios.
 
 | Model | Donor | alpha | u | beta | P_eff ($/M) | Prorated $ | Counted tokens |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -238,8 +228,7 @@ following the ARC-AGI-3 single-transfer clarification.
 | Grok 4.5 (high) | official Cursor CLI high | 9.309 | 0.7264 | 0.2736 | 7.749 | 5.59 | 721,941 |
 | Grok 4.6 (high) | AA Terminus 2, `grok-4-6` | 22.292 | 0.4898 | 0.5102 | 15.187 | 61.91 | 4,076,434 |
 
-**The two Sol readings agree to 6%**, 4.83M against 5.14M, which is the only
-internal check available on the method here and it passes. Their geometric mean,
+**The two Sol readings agree to 6%**, 4.83M against 5.14M. Their geometric mean,
 4,980,571, is the Sol row's central.
 
 **`ai_cost_usd` is blank on all six, with basis `not_available`.** `COLUMNS.md`
@@ -247,8 +236,7 @@ requires the cost column to be the dollar for the same unit and statistic as
 `compute_flops`, and never estimated. The observed dollar is the campaign's, a
 different unit from the row's; the prorated figure is the row's unit but is
 derived. Neither qualifies, so the column is empty and each row's `notes` gives
-the campaign dollar instead. The first build of these rows carried the campaign
-dollar as `reported`, which was wrong on the unit.
+the campaign dollar instead.
 
 
 ### Prices
@@ -264,8 +252,7 @@ Two independent boards' reported dollars reproduce exactly at those rates:
 Grok 4.5's official Terminal-Bench 2.1 submission, 12.570445 x 2 + 161.079936 x
 0.5 + 4.734062 x 6 = $134.085 against a reported $134.09, and Artificial
 Analysis's Grok 4.6 cell, 1.622674 x 2 + 73.850969 x 0.5 + 1.690288 x 6 =
-$50.311 against the $50.311 its published per-trial figure implies. The table
-should gain the two windows at merge.
+$50.311 against the $50.311 its published per-trial figure implies.
 
 Anthropic bills cache writes at 1.25x input, and the donor counters lump fresh
 input with cache creation. Charging all of `U` at the 6.25 write rate instead of
@@ -283,8 +270,8 @@ run over `k` calls has `P = k * n_new` processed positions and
 N̄ = alpha * n_new
 ```
 
-At `n_new = 2,783`, the median `research/attention-correction.md` already uses
-for the METR rebuild, the donor alphas give:
+At `n_new = 2,783`, the median `research/attention-correction.md` uses, the
+donor alphas give:
 
 | Model | alpha | N̄ | attention_ratio | Attention share of compute_flops |
 |---|---:|---:|---:|---:|
@@ -299,24 +286,23 @@ Sol takes the geometric mean of its two donors' alphas. **GPT-5.5 takes the
 GPT-5.6 Sol Codex alpha rather than its own donor's**, because its own donor is
 the Codex 0.125.0 run that re-prefilled rather than cached: an alpha of 1.145
 returns a 3,187-token mean prefix, which is not a context for a 120-hour
-OpenCode session, and `DECISIONS.md`'s default-on caching ruling says the
-no-reuse branch is not live where the provider caches by default and the harness
-does not disable it, which `research/bankertoolbench.md` establishes OpenCode
-does not. The same argument would move that row's token inversion too; it is
+OpenCode session. Where the provider caches by default and the harness does
+not disable caching, a no-reuse reading does not apply, and
+`research/bankertoolbench.md` establishes that OpenCode does not disable it. The same argument would move that row's token inversion too; it is
 left on the same-model donor and the alternative is stated in its section.
 
-This replaces the first build's 200,000 cap, which made the attention term three
-quarters of `compute_flops` on every row. The rule in
+The 200,000 cap would make the attention term three quarters of
+`compute_flops` on every row. The rule in
 `research/attention-correction.md` reserves its first tier for a context resting
 on the run's own records and this one rests on a transferred alpha and a
-transferred `n_new`, so the substitution is a judgment that a transferred
+transferred `n_new`, so using it is a judgment that a transferred
 estimate beats a cap that is explicitly an upper bound. The cap readings are
 2.1x to 3.2x higher and are the named alternative.
 
 
 ### Model sizes
 
-Every coefficient is the registry's, at the ruled grade-C priors: 100B active
+Every coefficient is the registry's, at its grade-C priors: 100B active
 for Opus 5, Opus 4.8, Grok 4.5 and Grok 4.6, 150B for GPT-5.6 Sol, 173B for
 GPT-5.5. The argued ranges move each row's parameter term in proportion, roughly
 0.45x to 2.6x on the Opus and Grok rows.
@@ -341,13 +327,6 @@ Three flags apply to every row.
   `fly-craft` before a scored attempt.
 - `different_task`: the human minutes are legs of a continuous marathon with
   carried-over vehicles, not N missions each begun from a clean save.
-
-## Dispositions
-
-| Cell | Score | Why no row |
-|---|---:|---|
-| Kimi K3 | 5.167% | Finished rung 1, but Vals publishes a null cost: an infrastructure failure on the last day of cost collection left $345.10 confirmed against roughly $450 estimated. A cost inversion on a figure the operator declines to publish is not a compute estimate for the row's task. |
-| Meta Muse Spark 1.1 | 1.667% | Exactly half of rung 1 and no completed mission, so no work unit exists at which the AI did the job. No model record is needed. |
 
 ## Limitations Vals states
 
@@ -470,11 +449,9 @@ Board: `https://www.vals.ai/benchmarks/time_horizon_index`, "Time Horizon Index:
 KSP", version 1, `benchmark_id` `ksp_bench`, updated 2026-08-20, 8 models,
 `use_cost_per_test` true, `runner` external, `mode` agentic, `dataset_type`
 private. Per-model `accuracy` and `cost_per_test` are in the page's
-`BenchmarkView` island props, retained at
-`agent-work/sources/vals-ksp/thi_clean.json`; `latency` and `stderr` are zero on
-every cell. The rung table and the conversion function are in
-`agent-work/sources/vals-ksp/KSPTimeHorizonIndex.js`, and the progress series in
-`agent-work/sources/vals-ksp/series.js`, cleaned to
-`research/vals-ksp/ksp-series.json`. The narrative — ladder
-structure, partial-credit rules, harness, referee, human reference, limitations
-— is the board page itself, retained at `agent-work/sources/vals-ksp/thi.html`.
+`BenchmarkView` island props; `latency` and `stderr` are zero on every cell.
+The rung table and the conversion function are in the board bundle
+`_astro/KSPTimeHorizonIndex.CNaTPLV4.js`, and the progress series in
+`_astro/series.BVd8p07A.js`, cleaned to `research/vals-ksp/ksp-series.json`.
+The narrative — ladder structure, partial-credit rules, harness, referee, human
+reference, limitations — is the board page itself.

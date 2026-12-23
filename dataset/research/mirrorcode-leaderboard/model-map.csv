@@ -1,0 +1,52 @@
+epoch_model,model_id,in_registry,note
+claude-opus-4-6_max,claude-opus-4-6,yes,
+claude-opus-4-7_max,claude-opus-4-7,yes,
+claude-opus-4-8_max,claude-opus-4-8,yes,
+claude-opus-5_max,claude-opus-5-max,yes,registry also has claude-opus-5 with the same coefficient; the max-effort record matches Epoch's _max alias
+claude-opus-5-5_max,claude-opus-5-5,yes,
+claude-sonnet-5_max,claude-sonnet-5,yes,
+claude-sonnet-5-5_max,claude-sonnet-5-5,yes,
+claude-haiku-5-5_max,claude-haiku-5-5,yes,
+claude-fable-5_max,claude-fable-5,yes,
+claude-fable-5-1_max,claude-fable-5-1,yes,
+claude-fable-5-2_max,claude-fable-5-2,yes,
+gpt-5-2025-08-07_high,gpt-5,yes,
+gpt-5.2-2025-12-11_xhigh,gpt-5.2-2025-12-11,yes,
+gpt-5.4-2026-03-05_xhigh,gpt-5.4-2026-03-05,yes,
+gpt-5.5_xhigh,gpt-5-5,yes,
+gpt-5.6-sol_max,gpt-5-6-sol,yes,
+gpt-5.6-sol_high,gpt-5-6-sol,yes,
+gpt-5.6-terra_max,gpt-5-6-terra,yes,
+gpt-5.6-luna_max,gpt-5-6-luna,yes,
+gpt-6-astra_max,gpt-6-astra,yes,
+gpt-6-sol_max,gpt-6-sol,yes,
+gpt-6-luna_max,gpt-6-luna,yes,
+gpt-6.1-sol_max,gpt-6-1-sol,yes,
+gpt-6.1-terra_max,gpt-6-1-terra,yes,
+gpt-6.2-sol_max,gpt-6-2-sol,yes,
+gpt-6.2-astra_max,gpt-6-2-astra,yes,
+gpt-ada_max,gpt-ada,no,candidate registry id in agent-work/candidates/models-2026-12 (release 2026-12-21); no public price
+gemini-3.1-pro-preview_high,gemini-3.1-pro-preview,yes,
+gemini-3.6-flash_high,gemini-3-6-flash,yes,
+gemini-3.7-flash_high,gemini-3-7-flash,yes,on the run date the gemini-3.7-flash endpoint routed requests to gemini-3.8-flash (Gemini deprecations page)
+gemini-3.8-flash_high,gemini-3-8-flash,yes,
+gemini-4-argon_high,gemini-4-argon,yes,
+gemini-4-neon_xhigh,gemini-4-neon,yes,
+gemini-4-hydrogen_xhigh,gemini-4-hydrogen,yes,
+grok-4.5_high,grok-4-5,yes,
+grok-4.6_xhigh,grok-4-6,yes,
+grok-4.7_xhigh,grok-4-7,yes,
+muse-spark-1.3_max,muse-spark-1-3,yes,
+muse-wonder-1.0_max,muse-wonder,yes,registry also has muse-wonder-full; Epoch's alias names neither variant
+muse-ember-1.0_max,muse-ember,yes,
+qwen3.7-max,qwen3.7-max,yes,
+qwen3.8-max_xhigh,qwen3.8-max,no,candidate registry id in agent-work/candidates/models-2026-12 (release 2026-08-02)
+qwen3.8-max-0902_xhigh,qwen3.8-max-0902,yes,
+qwen4-max_xhigh,qwen4-max,no,candidate registry id in agent-work/candidates/models-2026-12 (release 2026-11-16)
+kimi-k3-together_max,kimi-k3,yes,
+kimi-k3.1-pro-together_max,kimi-k3-1-pro,yes,
+glm-5.2_max,glm-5.2,yes,
+deepseek-v4-pro-0813_max,deepseek-v4-pro-0813,yes,
+deepseek-v4.1-flash_max,deepseek-v4-1-flash,no,candidate registry id in agent-work/candidates/models-2026-12 (release 2026-09-09); on the run date the endpoint served DeepSeek-V4.1-Flash-1017 (registry deepseek-v4-1-flash-1017)
+mistral-large-4-0_high,mistral-large-4,yes,
+hy4-fp8-modal_high,hy4,yes,no cost published for this entry

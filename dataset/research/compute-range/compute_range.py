@@ -13,14 +13,21 @@ function of the active-parameter count.
     low  = other + 2 * N_low  * P  +  4 * L(N_low)  * d(N_low)  * N_bar_low  * P
     high = other + 2 * N_high * P  +  4 * L(N_high) * d(N_high) * N_bar_high * P
 
-On the 283 METR source_total rows the constant also sets the processed-position
-count, P = min(C, sqrt(2 * C * n)) with N_bar = P / 2, so each end reruns that
-rebuild and the bounds are the extremes over the two ends.
+Since 2026-12-22 the bars of three groups are set by other scripts and are not
+reproduced here: the METR time-horizon rows (research/metr/metr_caching.py,
+whose processed count moves with the input-side constant and the generated
+output), the rows whose bar carries a cached-share spread
+(research/caching/recompute_cached.py and, for the rows still charged as run until
+its second pass, research/caching/recompute_remaining.py) and the MirrorCode leaderboard rows
+(research/mirrorcode-leaderboard/build_rows.py). A write from this script would
+replace those bars, so it writes points.csv only with --force. The metr_rebuild
+branch below describes the September METR rows (tokens_accounting =
+source_total) and no longer selects any row.
 
 The derivation, the percentiles of the constant and what the bar does not cover
 are in research/compute-range/compute-range.md.
 
-Usage: python3 research/compute-range/compute_range.py [--dry-run]
+Usage: python3 research/compute-range/compute_range.py [--dry-run | --force]
 Run from dataset/. Dependencies: Python 3.9+ standard library only.
 """
 
@@ -155,7 +162,11 @@ def fmt(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
+    if not args.dry_run and not args.force:
+        sys.exit("would replace bars set by metr_caching.py, recompute_cached.py and the "
+                 "MirrorCode build; run with --dry-run, or --force to write anyway")
 
     per_submission, n_low, n_high = step_tokens()
 

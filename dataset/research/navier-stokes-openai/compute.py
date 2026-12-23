@@ -117,7 +117,7 @@ CONTEXT_HIGH = 3.165e5    # low scenario's 633,000-token dialog
 # 16.2x line ratio (429,279 lines / 166 pages against Odd Order's 160).
 # ---------------------------------------------------------------------------
 
-# DECISIONS.md, "Person-years and active hours" (Damon, 2026-09-13): one person-year
+# The dataset's convention for person-years and active hours: one person-year
 # is 2,000 active hours, and less-than-full-time engagement on the task is a stated
 # on-task fraction, never a lower hours-per-year figure.
 HOURS_PER_PERSON_YEAR = 2000.0

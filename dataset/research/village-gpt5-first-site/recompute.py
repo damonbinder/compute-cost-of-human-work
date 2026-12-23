@@ -3,6 +3,10 @@
 
 Read-only sources. Explicit paths; the output directory must not exist.
 No API calls, remote tokenizer downloads, or model inference.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/village-gpt5-first-site/gpt5-first-site.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 import argparse
 import base64

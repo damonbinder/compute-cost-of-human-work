@@ -1,15 +1,8 @@
 # ALE-Bench short-format contests and ALE-Agent's AHC058 win
 
-*Created 2026-09-13 17:36.*
-*Revision 1, 2026-09-13 18:15, on the independent review at `reviews/ale-bench-independent.md`
-and the coordinator's rulings of the same day; changes logged in
-`candidates/ale-bench/REVISION.md`.*
-
-*Label note, 2026-09-15: `far_above` was merged into `above` across the dataset (Damon's ruling that day), so rows this note calls `far_above` carry `above` in `points.csv`. The reasoning below is unchanged.*
-
 ## Summary
 
-Forty-nine candidate rows put AI systems against the field of an AtCoder
+Forty-nine rows put AI systems against the field of an AtCoder
 Heuristic Contest. Forty-eight are one short-format ALE-Bench problem solved by
 one model configuration on Sakana AI's public ALE-Bench leaderboard; the
 forty-ninth is Sakana's ALE-Agent taking **first place among the 804 rated human
@@ -20,14 +13,12 @@ window: **14,635 s** (4.07 h, the mean over the 23 short-format problems) for th
 leaderboard rows and **14,400 s** for AHC058.
 
 The human side is a contest window, not a measured effort, and that is the single
-judgment a reviewer should test first. AtCoder publishes no active-time
-measurement for heuristic contests, and none exists anywhere I could find. The
-2026-09-13 revision of `COLUMNS.md` names "a four-hour contest window" as the
-example of `defined_duration`, so the rows take the window at face value and say
-in `notes` that it bounds effort rather than measuring it. The coordinator ruled
-on 2026-09-13 to keep it. Long-format ALE-Bench problems, whose windows run 199
-to 367 hours of calendar time over 8 to 15 days, are not built for exactly this
-reason and are recorded in `candidates/ale-bench/dispositions.csv`.
+most consequential judgment. AtCoder publishes no active-time measurement for
+heuristic contests, and none has been found elsewhere. `COLUMNS.md` names "a
+four-hour contest window" as the example of `defined_duration`, so the rows take the
+window at face value and say in `notes` that it bounds effort rather than measuring
+it. Long-format ALE-Bench problems, whose windows run 199 to 367 hours of calendar
+time over 8 to 15 days, are not built for exactly this reason.
 
 The compute side is measured rather than inverted for the 48 leaderboard rows.
 The leaderboard publishes per-problem input tokens, output tokens and cost for
@@ -37,32 +28,32 @@ reproduce exactly from its own per-problem records. What the leaderboard does
 solutions per problem and records tokens only for the one it submits, so each
 row multiplies the published counts by 15.
 
-Labels: **2 far_above, 10 above, 11 match, 26 below**. Six leaderboard cells fall
-below half the mean entrant's score and are recorded in the dispositions file
-rather than built; three more are kept as `below` under the one-standard-error
+Labels: **12 above, 11 match, 26 below** on the reasoning below; the two rows at
+twice the mean entrant or more, which this reasoning would call `far_above`, carry
+`above`, since the dataset has no `far_above` label. Six leaderboard cells fall below
+half the mean entrant's score and are not built; three more are kept as `below` under the one-standard-error
 close-call rule. The interesting shape is that the frontier reached the mean AHC
 entrant with GPT-5.1 and Gemini 3 Pro in late 2025, and GPT-6 Astra
 at 3,274 mean performance now sits 2.4 times the mean entrant on the contest's
 own metric, taking first place outright on 14 of the 23 contests.
 
-**A reviewer should look first at**: the contest window as human time; the
+The judgments that move the rows most are the contest window as human time; the
 15-sample reconstruction, which is 93% of the counted compute and rests on the
 discarded samples matching the submitted one; the choice of the mean contest
 entrant (1414.5) over the benchmark's own published Human Average (1252) as the
-baseline; and the cache-read deduction, which Revision 1 made the central on 31
-rows.
+baseline; and the cache-read deduction, central on 31 rows.
 
 ## What the sources publish
 
-Four primary sources, all read directly rather than through the scouting note.
+Four primary sources.
 
 **The ALE-Bench paper** (arXiv 2506.09050v2, Sakana AI and AtCoder, NeurIPS 2025
 Datasets and Benchmarks) defines the benchmark: 40 AtCoder Heuristic Contest
 problems, 23 short-format and 17 long-format, each shipped with its scorer,
 visualiser, contest leaderboard and a rank-to-performance table. It reports
 one-shot, iterative-refinement and scaffolding experiments in dollars per problem
-with no token counts. None of its own experiment tables are built as rows; the
-reasons are in the dispositions file.
+with no token counts. None of its own experiment tables are built as rows, because
+they give dollars without token counts.
 
 **The Hugging Face dataset `SakanaAI/ALE-Bench`** ships, per problem, a
 `performance.csv` giving every original contest entrant's rank and AtCoder
@@ -81,9 +72,8 @@ local cases was selected", matching `scripts/run_eval.sh` in the ALE-Bench
 repository (`--n_repeated_sampling 15 --n_self_refine 16 --n_public_cases 50
 --selection_method median`, judge 202301, C++20). The repository's
 `llm_configs/*.json` name the exact API model string and settings behind each of
-the 128 configurations; Revision 1 retains all of them at a pinned commit as
-`agent-work/sources/ale-bench/alebench-llm-configs.csv`, which is what
-`research/ale-bench/model-map.csv` is built against.
+the 128 configurations at a pinned commit, and `research/ale-bench/model-map.csv` is
+built against them.
 
 **Sakana's AHC058 report** (`sakana.ai/ahc058/`, 5 January 2026) and AtCoder's own
 contest pages carry the live-contest row.
@@ -93,8 +83,7 @@ contest pages carry the live-contest row.
 The work unit is one contest problem, and the duration the work unit fixes is the
 contest window.
 
-`agent-work/sources/ale-bench/alebench-human-performance-per-problem.csv` carries each
-problem's window computed from the dataset's own `schedule.csv`. The 23
+Each problem's window is computed from the dataset's own `schedule.csv`. The 23
 short-format problems run 4.0 hours each except `ahc004` at 6.0 and
 `toyota2023summer-final` at 3.5, a mean of **4.0652 h = 14,634.8 s**. The 17
 long-format problems average 244.7 h. AHC058's window is 240 minutes exactly,
@@ -107,16 +96,13 @@ than the humans'. A four-hour contest is a contiguous sitting, so the window is 
 usable bound on effort; the same is not true of a ten-day window, which is why
 long-format problems are not rows.
 
-The direction of the error runs in the AI's favour, and Revision 1 corrects the
-first submission, which said the opposite. The mean over entrants includes people
+The direction of the error runs in the AI's favour. The mean over entrants includes people
 who registered, submitted once and stopped, so 14,635 s is an upper bound on the
 mean entrant's effort. Overstating the human side understates FLOPs per
 human-second, so these rows plausibly overstate how much human work a given FLOP
 count substitutes for. Nothing here is conservative against the AI.
 
-`human_time_method` is `work_rate`: one problem times a 4.0652 h per problem
-window. That matches the only precedent for `defined_duration` in either batch,
-the seven one-minute-of-play rows in the Codex dataset.
+The human time is one problem times a 4.0652 h per problem window.
 
 ## Human baseline performance
 
@@ -128,8 +114,7 @@ table. The AI and the humans are therefore on one scale by construction.
 
 The baseline these rows use is **1414.46, the unweighted mean of the 23
 short-format contests' own entrant means**, computed from the 23 shipped
-`performance.csv` files. Which mean it is matters, and the first submission's
-`performance_evidence` was ambiguous about it: the mean over all 16,275
+`performance.csv` files. Which mean it is matters: the mean over all 16,275
 entrant-contest records is 1393.19, not 1414.46, because contests differ in size.
 The unweighted mean of contest means is the right statistic because the AI's own
 figure is also an unweighted mean over the same 23 contests, so both sides weight
@@ -156,21 +141,18 @@ took it from internal AtCoder data. So the paper's baseline is *the average
 regular AHC participant across all the contests they entered*, while 1414.46 is
 *the average entry in these 23 contests*.
 
-The coordinator ruled on 2026-09-13 to keep 1414.46 and to carry 1252 as a named
-scenario. The scenario: at 1252 every ratio rises by a factor 1.113, which moves
-eleven rows up a label and restores three of the six excluded cells. The per-row
-ratios needed to redo that pass are in
-`candidates/ale-bench/calculations.json`. The choice is also robust to the
+The rows take 1414.46 and carry 1252 as a named scenario: at 1252 every ratio rises
+by a factor 1.113, which moves eleven rows up a label and restores three of the six
+excluded cells. `build_rows.py` writes the per-row ratios needed to redo that pass.
+The choice is also robust to the
 statistic — the unweighted mean of the 23 contest *medians* is 1363.5, only 3.6%
 below the mean of means — and 1414.46 is the higher bar of the two, so it is the
 conservative side of the switch.
 
 ## Compute
 
-`compute_method` is `params_tokens` throughout. For the leaderboard rows the
-token counts are measured by the harness's own usage counters; the reconstruction
-of the discarded samples is the assumed input, so `compute_evidence` is
-`derived_assumed_inputs`.
+For the leaderboard rows the token counts are measured by the harness's own usage
+counters; the reconstruction of the discarded samples is the assumed input.
 
 **The 15-sample fan-out.** `src/ale_bench_eval/analyze_results.py` computes the
 published totals with `estimate_total_cost(repeated_sampling_results.json,
@@ -186,15 +168,32 @@ plausible, and it is the largest single assumption in these rows. No sample-leve
 data is published, so it cannot be tested; the repository's `results/` ships
 empty.
 
-**Cache reads are deducted where the billed cost shows a discount was taken.**
-This is the `DECISIONS.md` default-on caching ruling, applied in Revision 1 on
-the coordinator's instruction; the first submission took the gross count as the
-central everywhere. No cache counters are published, but they can be inverted
-from the gap between the gross list price and the billed cost, and where that gap
-is positive the reads it implies are removed from the parameter-multiplication
-term, leaving `tokens = 15 x (input - cache reads + output)` and
-`tokens_accounting = input_cache_creation_output`. Thirty-one retained rows are
-deducted this way. The effect is small: the gross scenario is 1.035x the central
+<a id="caching-credited"></a>
+
+**Caching is credited as a sensible operator would use it.** A row's compute is
+what the task costs run sensibly, with caching wherever the provider offered it.
+The fifteen samples of a problem send one identical prompt. Run sensibly, the
+first is written to the provider's cache and, with its response awaited before
+the rest are sent, the other fourteen read it, so `tokens = 15 x output + prompt`.
+A prompt shorter than the model's minimum cacheable length is padded to it:
+4,096 tokens on Claude Opus 4.5, Opus 4.6 and Haiku 4.5 and on Gemini 3 and 4,
+and 2,048 on Gemini 2.5 and Claude Opus 4.7, from Anthropic's and Google's caching
+pages read 2026-12-22. Over fourteen discounted reads padding is always cheaper
+than sending the prompt fresh. Where the published input per sample is many times
+the prompt, most likely requests repeated inside one run, the excess beyond the
+prompt runs from all fresh to all read except the earlier output that re-enters
+once, taken as half the sample's output; the central is the geometric mean and
+the bar carries the two. No row is set above its as-run count, and six rows that
+already processed no more than this are unchanged. The 75 changed rows fall by a
+median factor of 0.94 (0.44 to 1.00). The arithmetic is
+[`caching/recompute_cached.py`](caching/recompute_cached.py), and the rows' values
+are tabulated under [Caching credited: the rows](#caching-credited-rows).
+
+As run, the billed cost shows where a discount was taken. No cache counters are
+published, but they can be inverted from the gap between the gross list price and
+the billed cost, and the rows as first built removed the reads that gap implies,
+`tokens = 15 x (input - cache reads + output)`. Thirty-one rows were
+deducted this way. The effect was small: the gross scenario was 1.035x the central
 at the median deducted row, and only six rows move more than a tenth, led by
 gpt-5.5 at reasoning effort none (1.288x) and gpt-5.4 at none (1.206x), where
 short outputs leave input at half the total.
@@ -202,17 +201,16 @@ short outputs leave input at half the total.
 Two windows are in play and they are not the same window. The inversion has to
 run at the rates the harness actually billed, which for the GPT-5.6 family are the
 launch rates; `ai_cost_usd` is priced at the rates in force on the row's cost
-date. `calculations.json` records them separately as `billing_window` and
+date. `build_rows.py` records them separately as `billing_window` and
 `pricing_window`, and they coincide on every row except those three.
 
-Cases that do not take the deduction fall into three kinds, each for a stated
-reason. On every Anthropic-path row the gap is *exactly* zero — the billed cost
-lands on the gross list price to sub-token precision — so no cache discount was
-taken and the uncached-harness ruling applies; the first submission reported four
-of these as price-sheet disagreements, which they are not.
+Cases that took no deduction as first built fall into three kinds, each for a
+stated reason. On every Anthropic-path row the gap is *exactly* zero — the billed
+cost lands on the gross list price to sub-token precision — so the run took no
+cache discount.
 
 Five further rows show a zero gap on providers that cache by default, and they
-are a different finding, not an application of that ruling: `gemini-3.1-pro-preview`
+are a different finding: `gemini-3.1-pro-preview`
 at both thinking levels, `gemini-3.1-flash-lite-preview` and the two Qwen rows.
 Google and Alibaba cache without being asked, so a zero implied read here says the
 run took no cache hits rather than that caching was unavailable. The other Google
@@ -223,12 +221,10 @@ zero a measurement rather than an artefact of the method.
 On `grok-4.20-beta` and
 `deepseek-r1-0528` the harness billed at an OpenRouter reseller rate (for
 DeepSeek, pinned to `parasail/fp8` with fallbacks disabled) that
-`research/cost/list-prices.csv` does not carry, so nothing can be inverted and
-input stays gross; the row's `notes` says so. One further caveat is recorded
-rather than corrected: the inversion deducts the same implied read count from all
-fifteen samples, whereas the true structure across fifteen identical prompts is
-one cache-miss call and fourteen hits, so the deduction is at most one fifteenth
-of the input term too large.
+`research/cost/list-prices.csv` does not carry, so nothing can be inverted. The rows as first built also
+deducted the same implied read count from all fifteen samples, whereas fifteen
+identical prompts are one cache-miss call and fourteen hits; the credited count
+above counts that structure directly.
 
 **Why only self-refine x1.** At x2 and beyond the harness resends the whole
 conversation on every turn, so published input tokens rise from a median 14% of
@@ -237,24 +233,21 @@ mapped configurations (11%, 30%, 50%, 69%, 84% over all 128), and those input
 counts are gross of cache reads. Counting them at full prefill would overstate
 the parameter term severalfold, and the billed-cost inversion that works at x1
 becomes unreliable once the prefix is mostly cached. The four larger settings are
-recorded in the dispositions file.
+not built.
 
-**Prices, and what the ALE-Bench harness billed at.** The first submission
-concluded that `research/cost/list-prices.csv` disagreed with the harness's own
-`calc_cost.py` fallback table for five configurations and flagged it for
-checking. That conclusion was wrong in both directions and Revision 1 replaces
-it. The GPT-5.6 family repriced twice in its first six weeks — Terra and Luna
+**Prices, and what the ALE-Bench harness billed at.** `research/cost/list-prices.csv`
+and the harness's own `calc_cost.py` fallback table differ for five configurations.
+The GPT-5.6 family repriced twice in its first six weeks — Terra and Luna
 were cut permanently on 2026-07-30, Sol promotionally on 2026-08-21 — and the
 harness's fallback table carries the **launch** rates, which were correct for
-runs in July 2026 and stale afterwards. The sheet carried only the final rate,
-undated, until `research/cost/gpt56-repricing.md` added the six dated windows on
-2026-09-13. Neither table was simply right: the harness's rates were correct when
+runs in July 2026 and stale afterwards; `research/cost/gpt56-repricing.md` gives the
+six dated windows. Neither table is simply right: the harness's rates were correct when
 billed, and the sheet's were correct for the date the rows carry. The consequence
 for these rows is that the cache inversion has to run at the rates the harness
 actually billed, where it returns 28.9%, 79.0% and 4.0% of gross input for Sol,
 Terra and Luna, all positive and all plausible, while `ai_cost_usd` is repriced at
-the window the row's `ai_cost_date` selects. The two remaining flagged
-configurations were never sheet errors at all, being reseller rates.
+the window the row's `ai_cost_date` selects. The two remaining configurations are
+reseller rates.
 
 **Cost columns.** `ai_cost_usd` is 15 times the leaderboard's published cost for
 the submitted sample, on `list_price` basis at the leaderboard's version date,
@@ -270,12 +263,9 @@ figure is not independent of the row's FLOPs, which invert it.
 ## Performance labels
 
 The ratio is (AI performance - 55.26) / (1414.46 - 55.26). Thresholds: below 0.50
-the cell is excluded, 0.50 to 0.85 is `below`, 0.85 to 1.15 is `match`, 1.15 to
-2.00 is `above`, and 2.00 or more is `far_above`. The 0.50 and 2.00 cuts are the
-dataset's half-of-the-better-side guide. The 0.85/1.15 band for `match` is my
-reading of "broadly comparable" and had no ruling behind it; the coordinator
-adopted it on 2026-09-13, so it is now a coordinator call rather than a
-constructor's choice. The close-call rule applies at the 0.50 cut, using the
+the cell is excluded, 0.50 to 0.85 is `below`, 0.85 to 1.15 is `match`, and 1.15 or
+more is `above`. The 0.50 cut is the dataset's half-of-the-better-side guide. The
+0.85/1.15 band for `match` is a reading of "broadly comparable". The close-call rule applies at the 0.50 cut, using the
 standard error of the AI's own mean across the 23 problems.
 
 The band's fragility is worth stating rather than fixing. The per-row standard
@@ -287,33 +277,22 @@ interior edges: at the 0.50 cut it is one-sided because the alternative is
 deletion, whereas at an interior boundary it would pull rows both ways at once
 and produce an incoherent assignment. Boundary rows read as boundary rows.
 
-`far_above` lands on two rows and the coordinator confirmed both. AHC058 is the
-clear case: the agent finished ahead of all 804 rated human entrants. For GPT-6
-Astra the ratio limb (2.368, seven standard errors clear of 2.00) is the weaker
-argument, because the mean AHC entrant does write a working program. The stronger
-one is rank, which Revision 1 adds to `performance_evidence` on every row: Astra's
-mean rank across the 23 contests is 3.4 of a mean 708 entrants, 0.38% of the
-field finished above it, and it took first place outright on 14 of the 23. That
-is the first limb of the `far_above` definition — a step no human in the sample
-matched — met directly rather than through the numerical guide.
+Two rows clear twice the mean entrant, and both carry `above`. AHC058 is the clear
+case: the agent finished ahead of all 804 rated human entrants. For GPT-6 Astra the
+ratio (2.368, seven standard errors clear of 2.00) is the weaker argument, because
+the mean AHC entrant does write a working program. The stronger one is rank, which
+`performance_evidence` gives on every row: Astra's mean rank across the 23 contests is 3.4 of a mean 708 entrants, 0.38% of the
+field finished above it, and it took first place outright on 14 of the 23: a step
+no human in the sample matched.
 
 ## Model identities and priors
 
 Every leaderboard configuration is mapped to a model identity in
-`research/ale-bench/model-map.csv`, checked against the retained
-`alebench-llm-configs.csv`, which names the exact API model string and settings.
-Cells are considered only for the 54 configurations whose model already has a
-vetted active-parameter record in the Codex registry or in this folder's
-`models.csv`, and 48 of those 54 become rows; the other 74 configurations are
-recorded in the dispositions file.
-
-Shared IDs keep the Codex registry's current coefficient rather than the value
-`research/model-priors/accepted-priors.csv` rules, following the ruling that
-shared IDs are updated once at merge by `tools/apply_priors.py`; pre-applying
-here would double-apply. The coordinator confirmed this on 2026-09-13. Two rows
-are affected and say so in `notes`: `gpt-5.6-sol-max` rises 1.5x when the ruled
-150B prior lands, and `gemini-2.5-flash-thinking` falls to 0.625x under the ruled
-25B.
+`research/ale-bench/model-map.csv`, checked against the repository's
+`llm_configs/*.json`, which name the exact API model string and settings. Cells are
+considered only for the 54 configurations whose model has an active-parameter record
+in `models.csv`, and 48 of those 54 become rows; the other 74 configurations are not
+built.
 
 Three configurations carry an identity caveat. `grok-4.20-beta` calls the
 OpenRouter alias `x-ai/grok-4.20-beta`, while the registry ID
@@ -323,15 +302,13 @@ move, but the endpoint is not the same string and the row says so. `kimi-k2.5` w
 retired from the Moonshot API on 2026-08-31, so no price window covers the rows'
 2026-09-08 cost date and its last window is used, which is itself evidence that
 the run predates the retirement. And `deepseek-v4-pro-high` and
-`deepseek-v4-pro-no-thinking`, both in the dispositions rather than rows, call
-`deepseek/deepseek-v4-pro` while the Codex registry carries
-`deepseek-v4-pro-preview`; I have not established whether the preview record is
-the same weights, so neither is mapped, and a later pass should settle it the way
-`gemini-3-pro-preview` and `grok-4.20-beta` were settled here.
+`deepseek-v4-pro-no-thinking`, which are not rows, call `deepseek/deepseek-v4-pro`
+while the registry carries `deepseek-v4-pro-preview`; whether the preview record is
+the same weights is not established, so neither is mapped.
 
 ### gemini-3-pro-preview
 
-One new model record. The AHC058 run and two leaderboard configurations call
+The AHC058 run and two leaderboard configurations call
 Google's `gemini-3-pro-preview` endpoint, which is a different revision from the
 registry's `gemini-3-pro`. Google's Gemini API changelog records the endpoint
 launching on 2025-11-18 with the first Gemini 3 series model, and redirecting to
@@ -341,9 +318,8 @@ AHC058 ran on 2025-12-14, and the leaderboard's `gemini-3-pro-preview-high` and
 (20,623 against 31,168 tokens per call) and performances, so the alias was still
 serving the November weights when they were run.
 
-Active parameters are 100B, `estimated`, transferred under the 2026-09-13
-coordinator ruling that holds the whole Gemini 3 family at 100B; Google discloses
-no size. Grade C, 30-300B, moving dependent FLOPs 0.3x to 3x. The price sheet
+Active parameters are 100B, `estimated`, the prior that holds the whole Gemini 3
+family at 100B; Google discloses no size. Grade C, 30-300B, moving dependent FLOPs 0.3x to 3x. The price sheet
 carries no row for the preview endpoint, so both its rows and the AHC058
 calculation price it at the `gemini-3-pro` window, the same family and tier over
 the same dates; the override is explicit in `research/ale-bench/build_rows.py`.
@@ -386,36 +362,18 @@ than a confound in it.
 
 ## Dispositions
 
-`candidates/ale-bench/dispositions.csv` records every cell of both sources that
-is not a row, on the pattern of `candidates/gaia/dispositions.csv`: 6 excluded
-leaderboard cells with their ratios and their distance from the cut in standard
-errors, 74 leaderboard configurations that have no usable parameter count, the
-four larger self-refine settings, the three paper experiment settings, and the
-long-format problems.
-
-Revision 1 splits the 74 by what unblocks each, because the first submission's
-blanket "needs a closed-model prior" was wrong for more than half of them, and
-adds a `would_be_a_row` column so a later pass can size the work. **Thirty-nine
-of the 74 would clear the exclusion cut.** Six carry their own parameter count in
-the model name and want a `reported` count transcribed from a model card rather
-than a prior: `gemma-4-26b-a4b-it`, `gemma-4-31B-it`, `qwen3.5-35b-a3b`,
-`qwen3.5-397b-a17b`, `qwen3.5-27b` and `nemotron-3-super-120b-a12b`. Forty-one
-sit with vendors that publish weights for at least some models in the family —
-Qwen, Z.ai, DeepSeek, Moonshot, MiniMax, Mistral, Xiaomi, Gemma, NVIDIA, StepFun,
-InclusionAI, Tencent and Meta — where the released configuration is worth
-checking before anything is assumed; the disposition says where to look, not that
-the endpoint's own weights are public, since several named endpoints inside those
-families are API-only. The remaining 27 have no published architecture and do
-need a grade-C prior, and they hold the highest-scoring blocked cells:
-`claude-fable-5.1-high` at ratio 1.645, `claude-fable-5-high` at 1.536,
-`gpt-5.3-codex-xhigh` at 1.272 and `claude-sonnet-5-high` at 1.157. Of the 39
-that would clear the cut, 20 are in that closed group and 19 are not, so the two
-routes are worth about the same number of rows but not the same rows.
+Every cell of both sources that is not a row falls into one of five groups: 6
+excluded leaderboard cells with their ratios and their distance from the cut in
+standard errors, 74 leaderboard configurations that have no usable parameter count,
+the four larger self-refine settings, the three paper experiment settings, and the
+long-format problems. Thirty-nine of the 74 would clear the exclusion cut; the
+highest-scoring are `claude-fable-5.1-high` at ratio 1.645, `claude-fable-5-high` at
+1.536, `gpt-5.3-codex-xhigh` at 1.272 and `claude-sonnet-5-high` at 1.157.
 
 ## Reproduction
 
-`research/ale-bench/fetch_sources.py --hf-dir <hf> --out agent-work/sources/ale-bench`
-rebuilds every retained extract from the public endpoints and a local copy of the
+`research/ale-bench/fetch_sources.py --hf-dir <hf> --out <sources>`
+rebuilds every source extract from the public endpoints and a local copy of the
 Hugging Face dataset. `research/ale-bench/build_rows.py` then rebuilds
 `points.csv`, `models.csv`, `dispositions.csv`, `calculations.json` and this
 note's row sections from those extracts, the model map, the two model registries
@@ -423,50 +381,22 @@ and the price sheet:
 
 ```
 python3 research/ale-bench/build_rows.py \
-  --sources agent-work/sources/ale-bench \
+  --sources <sources> \
   --map research/ale-bench/model-map.csv \
-  --codex-models "../AI Compute vs Human Time/dataset/models.csv" \
+  --codex-models models.csv \
   --local-models models.csv \
   --prices research/cost/list-prices.csv \
   --note-head research/ale-bench/note-head.md \
   --note-out research/ale-bench.md \
-  --out candidates/ale-bench
+  --out <output dir>
 ```
 
-Both scripts take explicit input and output paths, write nothing into
-`agent-work/sources/`, and need no candidate-folder layout.
-
-## Open questions for the coordinator
-
-The seven the first submission raised are all ruled on: the contest window stays,
-1414.46 stays with 1252 as a named scenario, the match band is adopted as a
-coordinator call, `far_above` stays on GPT-6 Astra with the rank evidence added,
-shared-ID priors wait for the merge, the price-sheet question is answered by
-`research/cost/gpt56-repricing.md`, and the larger self-refine settings wait for a
-cache-structure inversion. Four things remain open.
-
-1. **The deduction count is 31, not the 30 the review counted.** The extra row is
-   `kimi-k2.5`, whose only price window ends 2026-08-31 when the model was
-   retired; the build falls back to that last window rather than declining to
-   invert. If the coordinator would rather the fallback not exist, that row goes
-   back to gross and its compute rises 1.113x.
-2. **The Sol reprice differs from the price agent's figure by 3e-5.** I get
-   $15.025659 against $15.025688, from inverting the cache split at full
-   precision rather than from a rounded intermediate; Terra and Luna match to the
-   last digit. Nothing turns on it, but the two notes should not disagree.
-3. **`human_time_statistic` is `point_estimate`** where the value is the
-   arithmetic mean of 23 contest windows. The review suggested `mean`. I have kept
-   `point_estimate` because the statistic is over work-unit durations, not over
-   human times, and the sample columns are `not_applicable` accordingly; AHC058's
-   single window is a point estimate on any reading.
-4. **Twenty-seven blocked configurations need closed-model priors**, and they hold
-   the four highest-scoring blocked cells. Nineteen more are unblocked by
-   transcription rather than judgment and need no ruling, so that group is worth
-   taking first.
+Both scripts take explicit input and output paths and write nothing into the
+source directory.
 
 ## Rows
 
-One heading per `point_id`. Every leaderboard row reads the same way: the short-subset means are the arithmetic means over the 23 short-format problems, `tokens` is 15 x (input - cache reads + output) where the billed cost shows a cache discount was taken and 15 x (input + output) otherwise, `compute_flops` is `tokens` x the model's `flops_per_token` plus the cached-context attention term of `research/attention-correction.md`, `ai_cost_usd` is 15 x the leaderboard's cost for the submitted sample, and the ratio is (AI performance - 55.3) / (1414.5 - 55.3). The gross scenario is the upward alternative on the cache-deducted rows. Six sections describe cells that are dispositions rather than rows; their label reads excluded and they are not in points.csv.
+One heading per `point_id`. Every leaderboard row reads the same way: the short-subset means are the arithmetic means over the 23 short-format problems, the `tokens` and compute lines below are the rows as first built, 15 x (input - cache reads + output) where the billed cost shows a cache discount was taken and 15 x (input + output) otherwise, times the model's `flops_per_token` plus the cached-context attention term of `research/attention-correction.md`, and the rows' values credit caching as [above](#caching-credited) and are tabulated in [Caching credited: the rows](#caching-credited-rows), `ai_cost_usd` is 15 x the leaderboard's cost for the submitted sample, and the ratio is (AI performance - 55.3) / (1414.5 - 55.3). The gross scenario is the upward alternative on the cache-deducted rows. Six sections describe cells that are not rows; their label reads excluded and they are not in points.csv.
 
 ### agen-alebench-short-sonnet4
 
@@ -594,10 +524,10 @@ One heading per `point_id`. Every leaderboard row reads the same way: the short-
 
 - Short-subset means: input 2,669 tokens, output 24,680, cost $0.0625, AtCoder performance 720.2 (standard deviation across problems 443).
 - Cache reads per call implied by the billed cost: 146 of 2,669 input tokens, removed from the parameter term.
-- tokens = 15 x (2,669 - 146 + 24,680) = 408,054; compute = 408,054 x 8e+10 = 3.26e+16 FLOPs; cost = 15 x $0.0625 = $0.94.
+- tokens = 15 x (2,669 - 146 + 24,680) = 408,054; compute = 408,054 x 5e+10 = 2.04e+16 FLOPs; cost = 15 x $0.0625 = $0.94.
 - Mean rank 618.4 of a mean 708 entrants; 91.02% of the field finished above it, and it never took 1st place.
 - Ratio to the mean entrant: (720.2 - 55.3) / (1414.5 - 55.3) = 0.489, standard error 0.068. Label **below** (close call, kept under the one-standard-error rule).
-- Gross scenario, counting the cached prefix at full prefill: 410,237 tokens and 3.28e+16 FLOPs, 1.005x the central.
+- Gross scenario, counting the cached prefix at full prefill: 410,237 tokens and 2.05e+16 FLOPs, 1.005x the central.
 
 ### agen-alebench-short-gemini25pro
 
@@ -899,10 +829,10 @@ One heading per `point_id`. Every leaderboard row reads the same way: the short-
 
 - Short-subset means: input 6,978 tokens, output 49,052, cost $1.4974, AtCoder performance 2375.0 (standard deviation across problems 548).
 - Cache reads per call implied by the billed cost: 2,014 of 6,978 input tokens, removed from the parameter term.
-- tokens = 15 x (6,978 - 2,014 + 49,052) = 810,245; compute = 810,245 x 2e+11 = 1.62e+17 FLOPs; cost = 15 x $1.4974 = $15.03.
+- tokens = 15 x (6,978 - 2,014 + 49,052) = 810,245; compute = 810,245 x 3e+11 = 2.43e+17 FLOPs; cost = 15 x $1.4974 = $15.03.
 - Mean rank 73.7 of a mean 708 entrants; 11.05% of the field finished above it, and it took 1st place outright on 1 of 23 contests.
 - Ratio to the mean entrant: (2375.0 - 55.3) / (1414.5 - 55.3) = 1.707, standard error 0.084. Label **above**.
-- Gross scenario, counting the cached prefix at full prefill: 840,458 tokens and 1.68e+17 FLOPs, 1.037x the central.
+- Gross scenario, counting the cached prefix at full prefill: 840,458 tokens and 2.52e+17 FLOPs, 1.037x the central.
 
 ### agen-alebench-short-terra56max
 
@@ -923,7 +853,7 @@ One heading per `point_id`. Every leaderboard row reads the same way: the short-
 - Cache reads per call implied by the billed cost: 1,835 of 2,403 input tokens, removed from the parameter term.
 - tokens = 15 x (2,403 - 1,835 + 56,185) = 851,290; compute = 851,290 x 6e+11 = 5.11e+17 FLOPs; cost = 15 x $2.8168 = $42.25.
 - Mean rank 3.4 of a mean 708 entrants; 0.38% of the field finished above it, and it took 1st place outright on 14 of 23 contests.
-- Ratio to the mean entrant: (3273.7 - 55.3) / (1414.5 - 55.3) = 2.368, standard error 0.050. Label **far_above**.
+- Ratio to the mean entrant: (3273.7 - 55.3) / (1414.5 - 55.3) = 2.368, standard error 0.050. Label **above** (twice the mean entrant or more).
 - Gross scenario, counting the cached prefix at full prefill: 878,822 tokens and 5.27e+17 FLOPs, 1.032x the central.
 
 ### agen-alebench-short-gptoss120b
@@ -1051,3 +981,197 @@ One heading per `point_id`. Every leaderboard row reads the same way: the short-
 
 
 Unscaled the two models price to $1298. Sakana reports about $1000 in API fees, so the transferred cadence is scaled by k = 0.770, giving 84,272,848 counted tokens and 1.69e+19 FLOPs at the two models' 100B-active priors. Taking k = 1 instead (the unscaled cadence, which prices to the $1,300 all-in figure) gives 2.19e+19 FLOPs, 1.30x the central.
+
+<a id="december-2026"></a>
+
+## Configurations added by version 2026-12-19
+
+The leaderboard ("Current version is updated as of 2026-12-19") lists 167 configurations against the 128 above; all 128 are still there. The 39 new ones are built by the construction above, unchanged, in `ale-bench/ale_bench_build.py`: one short-format problem, the contest window as human time, the mean entrant of the 23 contests as the baseline, self-refine x1, 15 x the submitted sample's tokens with the cache reads its billed cost implies removed (as first built; caching is now credited as [above](#caching-credited)), and the attention term at the ALE-Bench per-source context of 9,000. The data is the leaderboard's bulk file `https://sakanaai.github.io/ALE-Bench-Leaderboard/data/results_summary.json`, retrieved 2026-12-22, whose per-problem records reproduce every short-subset mean used. API model strings and settings come from `llm_configs/*.json` on the `SakanaAI/ALE-Bench` branch `feat/add-models` (commit `2606c46`, 2026-12-21), which carries 38 of the 39; `gemini-helium-high` has no file, so its effort is read from the leaderboard name. The configuration-to-model map is `ale-bench/ale-bench-model-map-2026-12.csv`.
+
+The dataset's price sheet carries none of these models, so the cache inversion runs at the harness's own billing table (`FALLBACK_DICT` in `src/ale_bench_eval/calc_cost.py` on the same branch, read as data and never executed), per problem and then averaged, because several entries carry a tiered rate. The Anthropic and two Gemini 4 configurations bill at the gross price to sub-token precision on every problem, which checks the table. `ai_cost_usd` is 15 x the leaderboard's mean cost for the submitted sample, at the version date.
+
+GPT-6.3 Astra at max effort is the new top of the board: mean performance 3,445 over the 23 short problems, ratio 2.49, mean rank 1.3 of 708, first outright on 21 of 23.
+
+Thirty-seven of the 39 are rows. MiniMax M3.1 Flash (ratio 0.146, standard error 0.060) and Step 5 (0.360, 0.122) are more than one standard error under half the mean entrant. GLM-5.4 and Inkling 2 Mini run looped layers, and their records count every pass (`model-priors/december-2026.md#glm-5.4`); Mercury 3 is a diffusion model whose record is a per-token equivalent read from its price. The three DeepSeek V4.1 Flash configurations take their own weight term, below.
+
+<a id="agen-alebench-short-beam10max"></a>
+<a id="agen-alebench-short-fable52high"></a>
+<a id="agen-alebench-short-haiku55high"></a>
+<a id="agen-alebench-short-opus55high"></a>
+<a id="agen-alebench-short-sonnet55high"></a>
+<a id="agen-alebench-short-dsv41flash1214max"></a>
+<a id="agen-alebench-short-dsv41flashmax"></a>
+<a id="agen-alebench-short-dsv41flash1017max"></a>
+<a id="agen-alebench-short-glm54max"></a>
+<a id="agen-alebench-short-inkling2minimax"></a>
+<a id="agen-alebench-short-mercury3high"></a>
+<a id="agen-alebench-short-gemini4argon-high"></a>
+<a id="agen-alebench-short-gemini4argon-low"></a>
+<a id="agen-alebench-short-gemini4carbon-high"></a>
+<a id="agen-alebench-short-gemini4hydrogen-xhigh"></a>
+<a id="agen-alebench-short-gemini4neon-high"></a>
+<a id="agen-alebench-short-geminihelium-high"></a>
+<a id="agen-alebench-short-luna6xhigh"></a>
+<a id="agen-alebench-short-sol6max"></a>
+<a id="agen-alebench-short-sol61max"></a>
+<a id="agen-alebench-short-terra61max"></a>
+<a id="agen-alebench-short-astra62max"></a>
+<a id="agen-alebench-short-sol62max"></a>
+<a id="agen-alebench-short-astra63max"></a>
+<a id="agen-alebench-short-grok47xhigh"></a>
+<a id="agen-alebench-short-inkling2smallmax"></a>
+<a id="agen-alebench-short-kimik31promax"></a>
+<a id="agen-alebench-short-mimo26flash"></a>
+<a id="agen-alebench-short-mimo26pro"></a>
+<a id="agen-alebench-short-mistral5flashmax"></a>
+<a id="agen-alebench-short-mistral5nanomax"></a>
+<a id="agen-alebench-short-mistrallarge4"></a>
+<a id="agen-alebench-short-musespark13xhigh"></a>
+<a id="agen-alebench-short-musesparkopenxhigh"></a>
+<a id="agen-alebench-short-nemotron35supervl"></a>
+<a id="agen-alebench-short-qwen38max0902xhigh"></a>
+<a id="agen-alebench-short-qwen4maxxhigh"></a>
+
+| point_id | Configuration | model_id | Input/call | Output/call | Cache reads/call | Cache basis | tokens | compute_flops | Performance | Ratio | SE | Label |
+|---|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---|
+| agen-alebench-short-beam10max | beam-1.0-501b-a23b-max | beam-1-0 | 3424 | 23952 | 2314 | inverted_from_billed_cost | 375938 | 1.804e+16 | 1203.3 | 0.845 | 0.076 | below |
+| agen-alebench-short-fable52high | claude-fable-5.2-high | claude-fable-5-2 | 3360 | 22941 | 0 | no_cache_discount_billed | 394514 | 9.529e+16 | 2673.2 | 1.926 | 0.117 | above |
+| agen-alebench-short-haiku55high | claude-haiku-5.5-high | claude-haiku-5-5 | 3360 | 31320 | 0 | no_cache_discount_billed | 520197 | 1.271e+16 | 1687.2 | 1.201 | 0.103 | above |
+| agen-alebench-short-opus55high | claude-opus-5.5-high | claude-opus-5-5 | 3360 | 8502 | 0 | no_cache_discount_billed | 177923 | 3.162e+16 | 2217.0 | 1.590 | 0.114 | above |
+| agen-alebench-short-sonnet55high | claude-sonnet-5.5-high | claude-sonnet-5-5 | 3360 | 6713 | 0 | no_cache_discount_billed | 151083 | 2.195e+16 | 1888.1 | 1.348 | 0.097 | above |
+| agen-alebench-short-dsv41flash1214max | deepseek-v4.1-flash-1214-max | deepseek-v4-1-flash-1214 | 2410 | 77423 | 89 | inverted_from_billed_cost | 1196157 | 4.302e+16 | 2163.1 | 1.551 | 0.094 | above |
+| agen-alebench-short-dsv41flashmax | deepseek-v4.1-flash-max | deepseek-v4-1-flash | 2410 | 60796 | 0 | no_cache_discount_billed | 948093 | 3.396e+16 | 1179.7 | 0.827 | 0.116 | below |
+| agen-alebench-short-dsv41flash1017max | deepseek-v4.1-flash-1017-max | deepseek-v4-1-flash-1017 | 2410 | 78540 | 401 | inverted_from_billed_cost | 1208237 | 4.354e+16 | 1763.3 | 1.257 | 0.104 | above |
+| agen-alebench-short-glm54max | glm-5.4-max | glm-5.4 | 2437 | 108604 | 1747 | inverted_from_billed_cost | 1639406 | 1.953e+17 | 1550.7 | 1.100 | 0.099 | match |
+| agen-alebench-short-inkling2minimax | inkling-2-mini-max | inkling-2-mini | 2846 | 45306 | 1747 | inverted_from_billed_cost | 696074 | 6.157e+15 | 710.1 | 0.482 | 0.072 | below |
+| agen-alebench-short-mercury3high | mercury-3-high | mercury-3 | 2348 | 65620 | 939 | inverted_from_billed_cost | 1005434 | 2.687e+16 | 1299.6 | 0.915 | 0.084 | match |
+| agen-alebench-short-gemini4argon-high | gemini-4-argon-high | gemini-4-argon | 108512 | 76331 | 22161 | inverted_from_billed_cost | 2440229 | 6.057e+17 | 2364.9 | 1.699 | 0.193 | above |
+| agen-alebench-short-gemini4argon-low | gemini-4-argon-low | gemini-4-argon | 4211 | 7528 | 0 | no_cache_discount_billed | 176083 | 4.371e+16 | 1724.7 | 1.228 | 0.167 | above |
+| agen-alebench-short-gemini4carbon-high | gemini-4-carbon-high | gemini-4-carbon | 67034 | 83938 | 0 | no_cache_discount_billed | 2264585 | 7.012e+17 | 2686.4 | 1.936 | 0.158 | above |
+| agen-alebench-short-gemini4hydrogen-xhigh | gemini-4-hydrogen-xhigh | gemini-4-hydrogen | 135093 | 130324 | 8941 | inverted_from_billed_cost | 3847130 | 3.235e+17 | 2130.8 | 1.527 | 0.164 | above |
+| agen-alebench-short-gemini4neon-high | gemini-4-neon-high | gemini-4-neon | 47098 | 73540 | 0 | no_cache_discount_billed | 1809564 | 3.753e+17 | 2947.8 | 2.128 | 0.128 | above |
+| agen-alebench-short-geminihelium-high | gemini-helium-high | gemini-helium | 17558 | 57376 | 308 | inverted_from_billed_cost | 1119394 | 9.412e+16 | 2243.7 | 1.610 | 0.170 | above |
+| agen-alebench-short-luna6xhigh | gpt-6-luna-xhigh | gpt-6-luna | 2403 | 29374 | 2400 | inverted_from_billed_cost | 440656 | 8.569e+15 | 1717.7 | 1.223 | 0.067 | above |
+| agen-alebench-short-sol6max | gpt-6-sol-max | gpt-6-sol | 2403 | 81402 | 2400 | inverted_from_billed_cost | 1221073 | 2.676e+17 | 2749.6 | 1.982 | 0.083 | above |
+| agen-alebench-short-sol61max | gpt-6.1-sol-max | gpt-6-1-sol | 2403 | 56404 | 1992 | inverted_from_billed_cost | 852222 | 2.411e+17 | 3045.0 | 2.200 | 0.117 | above |
+| agen-alebench-short-terra61max | gpt-6.1-terra-max | gpt-6-1-terra | 2403 | 83112 | 2196 | inverted_from_billed_cost | 1249784 | 5.838e+16 | 2832.7 | 2.043 | 0.123 | above |
+| agen-alebench-short-astra62max | gpt-6.2-astra-max | gpt-6-2-astra | 2403 | 34975 | 2326 | inverted_from_billed_cost | 525785 | 3.364e+17 | 3231.2 | 2.337 | 0.124 | above |
+| agen-alebench-short-sol62max | gpt-6.2-sol-max | gpt-6-2-sol | 2403 | 41374 | 2333 | inverted_from_billed_cost | 621652 | 1.758e+17 | 3312.4 | 2.396 | 0.050 | above |
+| agen-alebench-short-astra63max | gpt-6.3-astra-max | gpt-6-3-astra | 2403 | 69947 | 1356 | inverted_from_billed_cost | 1064911 | 6.813e+17 | 3445.3 | 2.494 | 0.022 | above |
+| agen-alebench-short-grok47xhigh | grok-4.7-xhigh | grok-4-7 | 3777 | 108083 | 1920 | inverted_from_billed_cost | 1649110 | 4.507e+17 | 1683.3 | 1.198 | 0.087 | above |
+| agen-alebench-short-inkling2smallmax | inkling-2-small-max | inkling-2-small | 2846 | 51826 | 2120 | inverted_from_billed_cost | 788268 | 2.820e+16 | 1484.5 | 1.052 | 0.076 | match |
+| agen-alebench-short-kimik31promax | kimi-k3.1-pro-max | kimi-k3-1-pro | 2445 | 65874 | 223 | inverted_from_billed_cost | 1021458 | 2.260e+17 | 2124.7 | 1.523 | 0.089 | above |
+| agen-alebench-short-mimo26flash | mimo-v2.6-flash | mimo-v2-6-flash | 20832 | 110112 | 7137 | inverted_from_billed_cost | 1857106 | 6.187e+16 | 1356.4 | 0.957 | 0.060 | match |
+| agen-alebench-short-mimo26pro | mimo-v2.6-pro | mimo-v2-6-pro | 34486 | 94666 | 1736 | inverted_from_billed_cost | 1911234 | 1.746e+17 | 1272.4 | 0.896 | 0.071 | match |
+| agen-alebench-short-mistral5flashmax | mistral-5-flash-max | mistral-5-flash-preview | 2376 | 73204 | 868 | inverted_from_billed_cost | 1120678 | 5.798e+16 | 2023.2 | 1.448 | 0.091 | above |
+| agen-alebench-short-mistral5nanomax | mistral-5-nano-max | mistral-5-nano-preview | 2376 | 104787 | 935 | inverted_from_billed_cost | 1593419 | 2.323e+16 | 1752.0 | 1.248 | 0.093 | above |
+| agen-alebench-short-mistrallarge4 | mistral-large-4 | mistral-large-4 | 16122 | 101467 | 1234 | inverted_from_billed_cost | 1745320 | 2.081e+17 | 1307.0 | 0.921 | 0.100 | match |
+| agen-alebench-short-musespark13xhigh | muse-spark-1.3-xhigh | muse-spark-1-3 | 14501 | 46842 | 1383 | inverted_from_billed_cost | 899407 | 8.599e+16 | 1875.8 | 1.339 | 0.072 | above |
+| agen-alebench-short-musesparkopenxhigh | muse-spark-open-xhigh | muse-spark-open | 27656 | 67126 | 3041 | inverted_from_billed_cost | 1376118 | 1.316e+17 | 1717.9 | 1.223 | 0.069 | above |
+| agen-alebench-short-nemotron35supervl | nemotron-3.5-super-vl | nvidia-nemotron-3-5-super-vl-120b-a12b | 2565 | 48240 | 1205 | inverted_from_billed_cost | 744011 | 1.862e+16 | 984.6 | 0.684 | 0.100 | below |
+| agen-alebench-short-qwen38max0902xhigh | qwen3.8-max-0902-xhigh | qwen3.8-max-0902 | 2700 | 87185 | 1709 | inverted_from_billed_cost | 1322646 | 2.774e+17 | 1892.7 | 1.352 | 0.077 | above |
+| agen-alebench-short-qwen4maxxhigh | qwen4-max-xhigh | qwen4-max | 2676 | 76283 | 1592 | inverted_from_billed_cost | 1160509 | 1.838e+17 | 1942.4 | 1.388 | 0.106 | above |
+
+Inkling 2 Mini at 0.482 is kept under the close-call rule, within one standard error of half the mean entrant; GLM-5.4 at 1.100 is within one standard error of the upper match edge and Mercury 3 at 0.915 of the lower. GLM-5.4's bar holds GLM-5's attention shape at both ends of its band, since the shape is the base model's and not derived from the looped count. Beam 1.0 at 0.845 sits 0.07 standard errors under the match edge; Inkling 2 Small at 1.052 is within one standard error of the upper match edge, and MiMo-V2.6-Pro at 0.896 and Mistral Large 4 at 0.921 within one of the lower. `muse-spark-open-xhigh` calls `meta/muse-spark-open` through Together, and `deepseek-v4.1-flash-max` the undated `deepseek/deepseek-v4.1-flash`, which serves the launch weights.
+
+The new configurations generate far more output per sample than the September ones (median 67k against 22k), so the one-shot geometry of each row's own input and output, (I·I/2 + O·(I + O/2)) / (I + O), gives contexts of 5,036 to 132,708 against the 9,000 the rows carry with the existing ones.
+
+<a id="deepseek-v4-1-flash-split"></a>
+
+### DeepSeek V4.1 Flash: the weight term on each row's own split
+
+DeepSeek V4.1 Flash is a causal encoder-decoder that activates 8B parameters per prompt position and 16B per generated position ([vLLM recipe](https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash)). Its registry records carry 10B, the average at three processed input positions per output, which fits agentic runs (10.9B on the Terminal-Bench 4.1 run of the 1214 weights). On ALE-Bench almost every processed position is generated, so the three DeepSeek V4.1 Flash rows compute the weight term from their own split instead, and are `operation_count`: 2 × (8B × processed input + 16B × output). On all three, which credit caching, the processed input is the one written 2,410-token prompt and the output is 15 samples' worth. The attention term is the record's shape at the per-source context of 9,000, and the bar moves only the estimated attention shape across the record's 8-16B band, since the weight term rests on the two published counts.
+
+| point_id | Processed input share | Average active | compute_flops | At the record's 10B |
+|---|---:|---:|---:|---:|
+| agen-alebench-short-dsv41flash1214max | 0.21% | 15.98B | 4.236e+16 | 2.843e+16 |
+| agen-alebench-short-dsv41flashmax | 0.26% | 15.98B | 3.327e+16 | 2.234e+16 |
+| agen-alebench-short-dsv41flash1017max | 0.20% | 15.98B | 4.297e+16 | 2.884e+16 |
+
+<a id="caching-credited-rows"></a>
+
+## Caching credited: the rows
+
+The 79 rows whose values changed when caching was credited on 2026-12-22 ([rule](#caching-credited)); the last four, merged after the first 75 were recomputed, were credited by the same rule in a second pass. Processed tokens are per problem, across the 15 samples; `compute_flops` includes attention; the last column is the row as first built.
+
+| point_id | Processed tokens | compute_flops | Low | High | As run |
+|---|---:|---:|---:|---:|---:|
+| agen-alebench-short-sonnet4 | 188,352 | 4.16e+16 | 1.92e+16 | 8.95e+16 | 5e+16 |
+| agen-alebench-short-opus41 | 77,787 | 3.04e+16 | 1.38e+16 | 5.97e+16 | 4.53e+16 |
+| agen-alebench-short-opus45 | 177,406 | 3.91e+16 | 2e+16 | 9.54e+16 | 4.73e+16 |
+| agen-alebench-short-sonnet45 | 162,387 | 3.58e+16 | 1.66e+16 | 7.71e+16 | 4.43e+16 |
+| agen-alebench-short-opus46nothink | 28,981 | 6.39e+15 | 3.27e+15 | 1.56e+16 | 1.44e+16 |
+| agen-alebench-short-sonnet46med | 2,068,438 | 4.56e+17 | 1.89e+17 | 9.38e+17 | 4.67e+17 |
+| agen-alebench-short-opus47nothink | 116,268 | 2.57e+16 | 1.19e+16 | 6.25e+16 | 3.6e+16 |
+| agen-alebench-short-opus48high | 477,403 | 1.05e+17 | 4.35e+16 | 2.47e+17 | 1.16e+17 |
+| agen-alebench-short-opus48nothink | 216,673 | 4.78e+16 | 1.97e+16 | 1.12e+17 | 5.82e+16 |
+| agen-alebench-short-opus5high | 1,011,178 | 2.23e+17 | 1.03e+17 | 5.65e+17 | 2.33e+17 |
+| agen-alebench-short-dsr10528 | 298,516 | 3.55e+16 | — | — | 3.95e+16 |
+| agen-alebench-short-gemini25flash | 372,869 | 1.97e+16 | 8.03e+15 | 4.28e+16 | 2.15e+16 |
+| agen-alebench-short-gemini25pro | 388,199 | 8.05e+16 | 3.26e+16 | 1.99e+17 | 8.69e+16 |
+| agen-alebench-short-gemini3flash | 443,941 | 3.73e+16 | 1.42e+16 | 8.29e+16 | 3.91e+16 |
+| agen-alebench-short-gemini3pro-high | 313,441 | 6.5e+16 | 3.28e+16 | 2.06e+17 | 6.89e+16 |
+| agen-alebench-short-gemini3pro-low | 119,461 | 2.48e+16 | 1.25e+16 | 7.84e+16 | 2.84e+16 |
+| agen-alebench-short-gemini31flashlite | 246,661 | 1.05e+16 | 3.24e+15 | 2.32e+16 | 1.2e+16 |
+| agen-alebench-short-gemini31pro-high | 471,616 | 9.78e+16 | 4.94e+16 | 3.1e+17 | 1.05e+17 |
+| agen-alebench-short-gemini31pro-low | 54,826 | 1.14e+16 | 5.74e+15 | 3.6e+16 | 1.88e+16 |
+| agen-alebench-short-gemini35flash | 713,866 | 6e+16 | 2.28e+16 | 1.33e+17 | 6.26e+16 |
+| agen-alebench-short-glm5 | 337,672 | 3.08e+16 | — | — | 3.31e+16 |
+| agen-alebench-short-glm52high | 501,864 | 4.57e+16 | — | — | 4.85e+16 |
+| agen-alebench-short-glm52max | 502,807 | 4.58e+16 | — | — | 4.75e+16 |
+| agen-alebench-short-gpt5minimal | 59,643 | 1.31e+16 | 5.39e+15 | 3.19e+16 | 1.92e+16 |
+| agen-alebench-short-gpt5mini | 134,193 | 6.27e+15 | 3.23e+15 | 9.17e+15 | 7.46e+15 |
+| agen-alebench-short-gpt5nano | 246,228 | 4.79e+15 | 1.93e+15 | 1.15e+16 | 5.25e+15 |
+| agen-alebench-short-gpt5high | 351,678 | 7.71e+16 | 3.18e+16 | 1.88e+17 | 8.38e+16 |
+| agen-alebench-short-gpt51high | 494,628 | 1.08e+17 | 4.47e+16 | 2.65e+17 | 1.12e+17 |
+| agen-alebench-short-gpt52high | 305,583 | 6.7e+16 | 2.76e+16 | 1.63e+17 | 6.89e+16 |
+| agen-alebench-short-gpt52med | 142,338 | 3.12e+16 | 1.29e+16 | 7.61e+16 | 3.34e+16 |
+| agen-alebench-short-gpt54high | 592,038 | 1.3e+17 | 5.35e+16 | 3.17e+17 | 1.38e+17 |
+| agen-alebench-short-gpt54med | 288,423 | 6.32e+16 | 2.61e+16 | 1.54e+17 | 6.42e+16 |
+| agen-alebench-short-gpt54none | 50,328 | 1.1e+16 | 4.55e+15 | 2.69e+16 | 1.53e+16 |
+| agen-alebench-short-gpt55med | 161,748 | 6.04e+16 | 2.51e+16 | 1.37e+17 | 6.56e+16 |
+| agen-alebench-short-gpt55none | 36,513 | 1.36e+16 | 5.66e+15 | 3.1e+16 | 2.03e+16 |
+| agen-alebench-short-gpt55xhigh | 756,828 | 2.83e+17 | 1.17e+17 | 6.42e+17 | 2.89e+17 |
+| agen-alebench-short-luna56max | 1,209,168 | 2.35e+16 | 9.32e+15 | 5.75e+16 | 2.42e+16 |
+| agen-alebench-short-sol56max | 806,808 | 2.62e+17 | 1.08e+17 | 6.85e+17 | 2.63e+17 |
+| agen-alebench-short-terra56max | 1,204,923 | 5.63e+16 | 2.34e+16 | 1.61e+17 | 5.65e+16 |
+| agen-alebench-short-astra6max | 845,178 | 5.41e+17 | 1.85e+17 | 1.07e+18 | 5.45e+17 |
+| agen-alebench-short-grok420 | 323,828 | 8.5e+16 | 1.99e+16 | 1.31e+17 | 9.4e+16 |
+| agen-alebench-short-kimik25 | 232,639 | 2.01e+16 | — | — | 2.08e+16 |
+| agen-alebench-short-kimik26 | 716,602 | 6.2e+16 | — | — | 6.26e+16 |
+| agen-alebench-short-kimik3max | 1,111,735 | 2.46e+17 | 2.04e+17 | 3.82e+17 | 2.53e+17 |
+| agen-alebench-short-o3high | 191,928 | 2.15e+16 | 8.97e+15 | 4.21e+16 | 2.45e+16 |
+| agen-alebench-short-o4minihigh | 170,763 | 7.98e+15 | 4.11e+15 | 1.17e+16 | 9.13e+15 |
+| agen-alebench-short-qwen36plus | 296,047 | 1.19e+16 | 7.23e+15 | 2.37e+16 | 1.34e+16 |
+| agen-alebench-short-qwen37max | 770,152 | 1.7e+17 | 8.69e+16 | 2.52e+17 | 1.78e+17 |
+| agen-alebench-short-beam10max | 362,704 | 1.74e+16 | — | — | 1.8e+16 |
+| agen-alebench-short-fable52high | 347,475 | 8.39e+16 | 3.55e+16 | 2.23e+17 | 9.53e+16 |
+| agen-alebench-short-haiku55high | 473,160 | 1.16e+16 | 4.9e+15 | 3.27e+16 | 1.27e+16 |
+| agen-alebench-short-opus55high | 130,890 | 2.33e+16 | 1.05e+16 | 5.93e+16 | 3.16e+16 |
+| agen-alebench-short-sonnet55high | 104,055 | 1.51e+16 | 7.18e+15 | 3.62e+16 | 2.19e+16 |
+| agen-alebench-short-dsv41flash1214max | 1,163,755 | 4.24e+16 | 4.16e+16 | 4.41e+16 | 4.3e+16 |
+| agen-alebench-short-dsv41flashmax | 914,350 | 3.33e+16 | 3.27e+16 | 3.47e+16 | 3.4e+16 |
+| agen-alebench-short-gemini4argon-high | 2,161,492 | 5.37e+17 | 1.8e+17 | 1.6e+18 | 6.06e+17 |
+| agen-alebench-short-gemini4argon-low | 117,131 | 2.91e+16 | 1.23e+16 | 7.69e+16 | 4.37e+16 |
+| agen-alebench-short-gemini4carbon-high | 2,043,244 | 6.33e+17 | 2.37e+17 | 1.81e+18 | 7.01e+17 |
+| agen-alebench-short-gemini4hydrogen-xhigh | 3,393,794 | 2.85e+17 | 9.38e+16 | 7.18e+17 | 3.23e+17 |
+| agen-alebench-short-gemini4neon-high | 1,704,121 | 3.53e+17 | 1.39e+17 | 9.35e+17 | 3.75e+17 |
+| agen-alebench-short-geminihelium-high | 1,088,071 | 9.15e+16 | 3.47e+16 | 2.03e+17 | 9.41e+16 |
+| agen-alebench-short-sol61max | 848,463 | 2.4e+17 | 9.49e+16 | 6.31e+17 | 2.41e+17 |
+| agen-alebench-short-terra61max | 1,249,083 | 5.83e+16 | 2.43e+16 | 2.2e+17 | 5.84e+16 |
+| agen-alebench-short-astra63max | 1,051,608 | 6.73e+17 | 2.3e+17 | 1.33e+18 | 6.81e+17 |
+| agen-alebench-short-grok47xhigh | 1,625,022 | 4.44e+17 | 1.92e+17 | 9e+17 | 4.51e+17 |
+| agen-alebench-short-inkling2smallmax | 780,236 | 2.79e+16 | — | — | 2.82e+16 |
+| agen-alebench-short-kimik31promax | 990,555 | 2.19e+17 | 1.82e+17 | 3.4e+17 | 2.26e+17 |
+| agen-alebench-short-mimo26pro | 1,901,734 | 1.74e+17 | — | — | 1.75e+17 |
+| agen-alebench-short-mistral5flashmax | 1,100,436 | 5.69e+16 | — | — | 5.8e+16 |
+| agen-alebench-short-mistral5nanomax | 1,574,181 | 2.3e+16 | — | — | 2.32e+16 |
+| agen-alebench-short-mistrallarge4 | 1,730,571 | 2.06e+17 | — | — | 2.08e+17 |
+| agen-alebench-short-musespark13xhigh | 884,599 | 8.46e+16 | 6.91e+16 | 9.98e+16 | 8.6e+16 |
+| agen-alebench-short-nemotron35supervl | 726,165 | 1.82e+16 | — | — | 1.86e+16 |
+| agen-alebench-short-qwen38max0902xhigh | 1,310,475 | 2.75e+17 | 2.22e+17 | 3.28e+17 | 2.77e+17 |
+| agen-alebench-short-qwen4maxxhigh | 1,146,921 | 1.82e+17 | — | — | 1.84e+17 |
+| agen-alebench-short-dsv41flash1017max | 1,180,510 | 4.3e+16 | 4.22e+16 | 4.48e+16 | 4.35e+16 |
+| agen-alebench-short-glm54max | 1,631,497 | 1.94e+17 | 1.58e+17 | 2.3e+17 | 1.95e+17 |
+| agen-alebench-short-inkling2minimax | 682,436 | 6.04e+15 | — | — | 6.16e+15 |
+| agen-alebench-short-mercury3high | 986,648 | 2.64e+16 | 1.25e+16 | 5.73e+16 | 2.69e+16 |

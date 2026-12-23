@@ -1,0 +1,40 @@
+vals_model,label,company,release_date,open_weights,vals_slug,list_input,list_cache_read,list_output
+alibaba/qwen3.8-max,Qwen 3.8 Max,Alibaba,2026-08-03,False,alibaba_qwen3.8-max,2.0,0.25,6.0
+anthropic/claude-fable-5,Claude Fable 5,Anthropic,2026-06-09,False,anthropic_claude-fable-5,10.0,1.0,50.0
+anthropic/claude-fable-5-1,Claude Fable 5.1,Anthropic,2026-09-01,False,anthropic_claude-fable-5-1,10.0,0.25,50.0
+anthropic/claude-fable-5-2,Claude Fable 5.2,Anthropic,2026-11-09,False,anthropic_claude-fable-5-2,8.0,0.2,40.0
+anthropic/claude-opus-4-8,Claude Opus 4.8,Anthropic,2026-05-28,False,anthropic_claude-opus-4-8,5.0,0.5,25.0
+anthropic/claude-opus-5,Claude Opus 5,Anthropic,2026-07-22,False,anthropic_claude-opus-5,5.0,0.5,25.0
+anthropic/claude-opus-5-5,Claude Opus 5.5,Anthropic,2026-09-22,False,anthropic_claude-opus-5-5,4.0,0.2,20.0
+anthropic/claude-sonnet-5,Claude Sonnet 5,Anthropic,2026-06-30,False,anthropic_claude-sonnet-5,2.0,0.2,10.0
+anthropic/claude-sonnet-5-5,Claude Sonnet 5.5,Anthropic,2026-09-28,False,anthropic_claude-sonnet-5-5,2.0,0.1,10.0
+deepseek/deepseek-v4-flash-0731,DeepSeek V4 Flash 0731,DeepSeek,2026-07-31,True,deepseek_deepseek-v4-flash-0731,0.3,0.006,1.2
+deepseek/deepseek-v4-pro-0813,DeepSeek V4 Pro 0813,DeepSeek,2026-08-13,True,deepseek_deepseek-v4-pro-0813,1.32,0.044,3.96
+fireworks/ember-1,Ember-1,Fireworks,2026-09-22,False,fireworks_ember-1,3.0,0.3,15.0
+google/cobalt-c-high-1p00,Gemini 4 Neon,Google,2026-11-18,False,google_gemini-4-neon,3.0,0.15,15.0
+google/gemini-3.1-pro-preview,Gemini 3.1 Pro Preview (02/26),Google,2026-02-19,False,google_gemini-3.1-pro-preview,2.0,0.2,12.0
+google/gemini-3.5-flash,Gemini 3.5 Flash,Google,2026-05-19,False,google_gemini-3.5-flash,1.5,0.15,9.0
+google/gemini-3.6-flash,Gemini 3.6 Flash,Google,2026-07-21,False,google_gemini-3.6-flash,0.75,0.075,3.75
+google/gemini-3.7-flash,Gemini 3.7 Flash,Google,2026-08-13,False,google_gemini-3.7-flash,1.5,0.15,7.5
+google/gemini-3.8-flash,Gemini 3.8 Flash,Google,2026-09-02,False,google_gemini-3.8-flash,0.75,0.075,3.75
+google/gemini-4-argon,Gemini 4 Argon,Google,2026-10-13,False,google_gemini-4-argon,2.0,0.1,10.0
+grok/grok-4.6,Grok 4.6,SpaceXAI,2026-08-12,False,grok_grok-4.6,2.0,0.5,6.0
+grok/grok-4.7,Grok 4.7,SpaceXAI,2026-09-21,False,grok_grok-4.7,2.0,0.5,6.0
+kimi/kimi-k3,Kimi K3,Moonshot AI,2026-07-16,True,kimi_kimi-k3,3.0,0.3,15.0
+meta/muse_spark_1_3,Muse Spark 1.3,Meta,2026-09-02,False,meta_muse_spark_1_3,1.25,0.15,4.25
+meta/muse-wonder,Wonder,Meta,2026-10-12,False,meta_muse-wonder,4.0,0.2,20.0
+meta/muse-wonder-full,Wonder Full,Meta,2026-10-12,False,meta_muse-wonder-full,4.0,0.2,20.0
+openai/gpt-5.6-luna,GPT-5.6 Luna,OpenAI,2026-07-09,False,openai_gpt-5.6-luna,0.2,0.020000000000000004,1.2
+openai/gpt-5.6-sol,GPT-5.6 Sol,OpenAI,2026-07-09,False,openai_gpt-5.6-sol,4.0,0.4,20.0
+openai/gpt-5.6-terra,GPT-5.6 Terra,OpenAI,2026-07-09,False,openai_gpt-5.6-terra,2.0,0.2,12.0
+openai/gpt-6-astra,GPT-6 Astra,OpenAI,2026-09-03,False,openai_gpt-6-astra,10.0,1.0,50.0
+openai/gpt-6-luna,GPT-6 Luna,OpenAI,2026-09-22,False,openai_gpt-6-luna,0.1,0.010000000000000002,0.5
+openai/gpt-6-sol,GPT-6 Sol,OpenAI,2026-09-22,False,openai_gpt-6-sol,2.0,0.2,10.0
+openai/gpt-6.1-sol,GPT-6.1 Sol,OpenAI,2026-09-29,False,openai_gpt-6.1-sol,2.0,0.1,10.0
+openai/gpt-6.2-astra,GPT-6.2 Astra,OpenAI,2026-11-17,False,openai_gpt-6.2-astra,8.0,0.4,40.0
+openai/gpt-6.2-sol,GPT-6.2 Sol,OpenAI,2026-11-17,False,openai_gpt-6.2-sol,2.0,0.1,10.0
+reflection/Beam-1.0,Beam 1.0,Reflection,2026-10-16,True,reflection_Beam-1.0,,,
+stepfun/step-5-preview,Step 5 Preview,StepFun,2026-09-28,True,stepfun_step-5-preview,1.0,0.1,2.7
+xiaomi/mimo-v2.6-flash,MiMo V2.6 Flash,Xiaomi,2026-09-21,True,xiaomi_mimo-v2.6-flash,0.14,0.0028,0.28
+xiaomi/mimo-v2.6-pro,MiMo V2.6 Pro,Xiaomi,2026-09-21,True,xiaomi_mimo-v2.6-pro,0.435,0.0036,0.87
+zai/glm-5.3-flash,GLM 5.3 Flash,zAI,2026-08-26,True,zai_glm-5.3-flash,0.15,0.03,0.5

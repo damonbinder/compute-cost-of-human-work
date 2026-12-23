@@ -4,7 +4,9 @@ For a given task, how much compute does an AI system spend on it, and how much
 active time does a human spend on the same task? This repository holds the
 dataset that pairs the two, and the explorer that plots it.
 
-This is the frozen snapshot of 2026-09-17, tagged `v1-2026-09-17`.
+This is version 2.0, the snapshot of 2026-12-23, tagged `v2-2026-12-23`. The first
+release is the tag `v1-2026-09-17`; what changed between the two is listed at the
+end of [`dataset/README.md`](dataset/README.md).
 
 The dataset and the explorer were created with the assistance of ChatGPT and
 Claude.
@@ -13,7 +15,7 @@ Claude.
 
 | Path | What it holds |
 |---|---|
-| `dataset/` | 1,684 rows over 484 tasks, the model registry, the field definitions, and a derivation note per study. Start at [`dataset/README.md`](dataset/README.md). |
+| `dataset/` | 4,947 rows over 586 tasks, the model registry, the field definitions, and a derivation note per study. Start at [`dataset/README.md`](dataset/README.md). |
 | `explorer/` | The scatter plot as a single self-contained HTML page, and the script that builds it from the CSVs. |
 
 ## The explorer

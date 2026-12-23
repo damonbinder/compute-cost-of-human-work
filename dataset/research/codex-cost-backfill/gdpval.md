@@ -1,19 +1,17 @@
-# GDPval cost backfill for the Codex dataset
+# Cost: GDPval rows
 
-*Created 2026-09-13 14:14.*
+## Summary
 
-## TL;DR
-
-All 440 GDPval rows in the Codex `points.csv` are backfilled in `gdpval.csv`: 220 `gpt-5-high` rows at
+All 440 GDPval rows are keyed in `gdpval.csv`: 220 `gpt-5-high` rows at
 **$0.762 per task, basis `reported`**, recovered from the GDPval paper's own stated mean expert cost
 ($361) and stated naive cost improvement (474x); 220 `claude-opus-5-max` rows at **$6.5634 per task,
 basis `list_price`**, from Artificial Analysis's GDPval-AA v2 token counts priced at Anthropic's
 published rates. **`human_cost_usd` is blank and `human_cost_basis` is `not_available` on every
 row**: the paper's $361 is explicitly hours multiplied by a BLS median wage, which the column
-definition bars ("Never derived from time and a wage"), and no expert payment is reported. Two things
-to flag at merge: the GPT-5 cost is **not independent of `compute_flops`** (the Codex note inverts the
-FLOP figure from this same dollar amount), and the two models' costs differ by 8.6x while their
-compute proxies differ by only 1.10x.
+definition bars ("Never derived from time and a wage"), and no expert payment is reported. The GPT-5
+cost is **not independent of `compute_flops`** (the GDPval note inverts the FLOP figure from this same
+dollar amount), and the two models' costs differ by 8.6x while their compute proxies differ by only
+1.10x.
 
 ## Counts by basis
 
@@ -25,11 +23,10 @@ compute proxies differ by only 1.10x.
 
 Human side: 440 rows `not_available`, 0 `reported_payment`, 0 `reported_price`.
 
-Row set: every row in `dataset/points.csv` whose `source_dataset` names GDPval — 218 `GDPval`
+Row set: every row in `points.csv` whose `source_dataset` names GDPval — 218 `GDPval`
 (gpt-5-high), 218 `GDPval / GDPval-AA v2` (claude-opus-5-max), and 4 `GDPval gold subset` (2 of each
 model). 220 distinct task hashes x 2 models = 440 point_ids, all unique, `-gpt5` / `-opus5` suffix
-agreeing with `model_id` on every row. The Codex `dataset/` has no `excluded.csv`, so nothing else is
-in scope.
+agreeing with `model_id` on every row.
 
 ## GPT-5 high: $0.762 per task, `reported`
 
@@ -65,10 +62,10 @@ AA publishes no dollar figure for this model on the GDPval-AA v2 page — the pa
 chart carries only the twenty cheapest models, and Opus 5 is not among them — but it publishes the
 token counts, which is what `list_price` requires.
 
-From the retained record `dataset/sources/gdpval/fetched/aa-opus5-record.json` (AA page fetched
-2026-09-12), `canonicalEvalTokenCounts.gdpval`: input 1,443,328,948; cacheableInput 1,407,667,015;
+From the model's record on the AA GDPval-AA v2 page (fetched 2026-09-12),
+`canonicalEvalTokenCounts.gdpval`: input 1,443,328,948; cacheableInput 1,407,667,015;
 answer 12,091,348; reasoning 9,300,465. Model-level `cacheHitRate` 0.996663404781368. Normalized over
-the evaluation's 220 tasks, on the Codex note's accounting (`input` inclusive of cacheable input;
+the evaluation's 220 tasks, on the GDPval note's accounting (`input` inclusive of cacheable input;
 hits = cacheableInput x rate; creations = cacheableInput x (1 - rate)):
 
 | Counter | Tokens per task | Rate USD/M | USD per task |
@@ -89,7 +86,7 @@ date, since AA does not publish the GDPval-AA v2 run date; the sheet has been in
 2026-07-24, so any date in that window gives the same number.
 
 The compute-counted positions implied by the same decomposition — fresh input + cache creations +
-output = 280,684.368325795 per task — reproduce the Codex note's 280684.3683257959 exactly, so the
+output = 280,684.368325795 per task — reproduce the GDPval note's 280684.3683257959 exactly, so the
 cost is at the same unit and statistic as `compute_flops`. Per the column definition, cache reads are
 included in the cost even though they are excluded from the FLOP term; they are 49% of the dollar
 total and 96% of the billed tokens.
@@ -101,9 +98,8 @@ list, every component matches exactly at N=220 under: cache hits = cacheableInpu
 `cacheHitPrice`; **everything else of `input`** at `cacheWritePrice` (falling back to the input price
 where the provider has none); answer and reasoning at the output price. Applying that formula to Opus
 5 gives **$6.766012** per task, 3.0% above the figure used here. The whole difference is the 162,100
-non-cacheable input tokens per task, which AA bills at the $6.25 write rate and this backfill bills at
-the $5.00 input rate. The house convention is the one that matches Anthropic's actual sheet, so
-$6.5634 stands; AA's own number is recorded here in case a later reader wants the site's figure.
+non-cacheable input tokens per task, which AA bills at the $6.25 write rate and this note bills at
+the $5.00 input rate, which matches Anthropic's actual sheet.
 
 ### Sensitivity to the transferred cache-hit rate
 
@@ -123,15 +119,14 @@ The floor is firm: output alone is $2.4309 per task and does not depend on the c
 
 ## Human cost: `not_available` on all 440 rows
 
-The brief anticipated `reported_payment` from the paper's $361. That does not survive the column
-definition. `human_cost_usd` says "Never derived from time and a wage", and Appendix A.2.4 says HC was
+The paper's $361 is not a payment. `human_cost_usd` says "Never derived from time and a wage", and Appendix A.2.4 says HC was
 built exactly that way: "we multiplied the reported task completion hours per occupation by the median
 hourly wage for each occupation from the U.S. Bureau of Labor Statistics (2025b)". The paper's own
 footnote adds that these wage estimates "likely underestimate their true market cost" for experts
 recruited on experience. $361 is a wage-model output, not a payment and not a price.
 
 Two further reasons it would not apply even if the basis were allowed. The rows' `human_time` values
-are the Codex agent's own per-task professional estimates (1,500 s to 576,000 s across the 440 rows),
+are per-task professional estimates (1,500 s to 576,000 s across the 440 rows),
 not the gold-subset 404-minute mean, so a single collection-mean dollar figure is not at the row's
 unit. And the paper reports no payment figure anywhere — experts "were well compensated for their time
 and experience", with no amount.
@@ -139,14 +134,12 @@ and experience", with no amount.
 ## What was checked and rejected
 
 - No per-task cost or token ledger exists for either system. Confirmed against the HF gold-subset
-  release (12 columns, all task-spec side), the paper, the AA page payload, the AA Data API schema,
-  and `research/external/gdpval/aa_per_task_check.md`, which verified the same thing independently on
-  2026-08-26. The finest public grain is per-model over all 220 tasks, which is what both figures use.
+  release (12 columns, all task-spec side), the paper, the AA page payload and the AA Data API
+  schema. The finest public grain is per-model over all 220 tasks, which is what both figures use.
 - The paper reports no invoiced cost for Claude, Gemini, or Grok ("We were not able to obtain cost
   estimates for Claude, Gemini, and Grok"), so the Opus rows cannot take a `reported` basis from it
   and the AA route is the only one.
-- The 2026-08-26 AA capture (`research/external/gdpval/aa_gdpval_models.csv`) carries the same four
-  GDPval token counts and the same $5/$25 prices as the 2026-09-12 capture used here. Only the Elo
+- A 2026-08-26 AA capture carries the same four GDPval token counts and the same $5/$25 prices as the 2026-09-12 capture used here. Only the Elo
   moved (1831.05 to 1735.09). The token and price inputs are stable across the two retrievals.
 - The 10,000-position helper allowance in both compute figures has no dollar counterpart and none was
   invented. For GPT-5 any helper calls are already inside the invoice; for Opus, AA's counters are the
@@ -154,6 +147,5 @@ and experience", with no amount.
 
 ## Reproducing
 
-The CSV is generated by keying on `model_id` over the GDPval rows of the Codex `points.csv`; the
-arithmetic above is the whole derivation. Nothing in the Codex `dataset/` tree was created or
-modified.
+The CSV is keyed on `model_id` over the GDPval rows of `points.csv`; the arithmetic above is the
+whole derivation.

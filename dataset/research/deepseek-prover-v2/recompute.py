@@ -1,5 +1,9 @@
 """Read original theorem/text sources and reconstruct two whole-proof workloads.
 Requires tokenizers, never runs Lean or a model. Output must be new.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/deepseek-prover-v2/deepseek-prover-v2.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 import argparse,collections,csv,hashlib,json,re,statistics,zipfile
 from pathlib import Path

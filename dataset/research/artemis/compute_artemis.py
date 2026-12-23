@@ -4,13 +4,18 @@
 The paper publishes dollars and no token counts, so compute is cost-inverted under
 DECISIONS.md's cost-only-compute ruling. Two independent routes are computed:
 
-  1. a donor transfer, using measured FLOPs-per-dollar from accepted rows of this
-     folder whose model, provider path and caching regime match the ARTEMIS
-     configuration (GAIA HAL and Open Deep Research runs); and
+  1. a donor transfer, using FLOPs-per-dollar from accepted rows of this folder
+     whose model and provider path match the ARTEMIS configuration (GAIA HAL and
+     Open Deep Research runs); and
   2. an analytic price-structure model, where a call is R input tokens and one
      output token with a cached share h, priced at the provider's list rates.
 
 Reads only retained evidence; writes a single JSON to --out.
+
+Run on the as-run donor file it reproduces the September figures. The rows'
+values since 2026-12-22 come from research/caching/recompute_cached.py, which
+reruns this script on donor files whose compute is the GAIA rows' with caching
+credited, so the inversion credits caching as those rows do.
 
 Usage:
     python3 compute_artemis.py \
@@ -207,8 +212,10 @@ def main():
     # ---- A2: Sonnet 4 sub-agents, rotating supervisor, pinned triager -----------
     pool = ["claude-sonnet-4", "o3-2025-04-16", "claude-opus-4", "gemini-2.5-pro", "o3-pro"]
     helpers = ["claude-opus-4-1", "o4-mini-2025-04-16"]
-    # Per-model FLOPs per dollar at the mid structure. Anthropic and o3-pro have no
-    # usable cache on this harness (no cache_control; no cached tier), so h = 0.
+    # Per-model FLOPs per dollar at the mid structure. As run, Anthropic took no cache
+    # hit on this harness (no cache_control) and o3-pro has no cached tier, so h = 0.
+    # These shares price the dollars that were paid; the caching credit enters
+    # through the donors (see the module docstring).
     h_by_model = {"claude-sonnet-4": 0.0, "claude-opus-4": 0.0, "o3-pro": 0.0,
                   "o3-2025-04-16": 0.8, "gemini-2.5-pro": 0.8,
                   "claude-opus-4-1": 0.0, "o4-mini-2025-04-16": 0.8}

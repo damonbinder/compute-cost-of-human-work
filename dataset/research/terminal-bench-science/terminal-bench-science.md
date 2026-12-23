@@ -1,7 +1,5 @@
 # Terminal-Bench-Science 0.1, per task
 
-*Created 2026-09-14 12:02.*
-
 ## Summary
 
 157 rows, one per task-and-model pair that the model resolved, built on **measured
@@ -9,8 +7,7 @@ per-trial token counts** published by Harbor Hub. The public job pages behind ni
 fourteen official leaderboard entries carry `input_tokens`, `cache_tokens`, `output_tokens`
 and `cost_usd` for each of the 70 tasks in each of the 3 trials — 1,890 trial records whose
 pass counts and token totals reproduce the leaderboard's published per-entry figures
-exactly. So the per-task route the scouting note wanted is open, and no suite-mean
-cost-inverted row is needed.
+exactly, so each row prices one task directly rather than inverting a suite-mean cost.
 
 Every row is `match`: the task author's expert time estimate is the time to **complete** the
 task, and a resolved trial completes it. Human time is that estimate, `source_estimate`, and
@@ -20,20 +17,20 @@ the longest human times on any inference row in the collection.
 
 Median compute is 2.9e17 FLOPs against a median 12 h of expert time, 8.1e12 FLOPs per
 human-second; 68 of the 157 rows sit above the 1e13 brain anchor. 473 task-and-model cells
-where no trial resolved the task are withheld, listed in
-`agent-work/candidates/terminal-bench-science-dispositions.csv`.
+where no trial resolved the task are withheld.
 
 Reproduced by
 
 ```
 python3 research/terminal-bench-science/build_rows.py \
-    --sources agent-work/sources/terminal-bench-science \
+    --sources <source extracts> \
     --models dataset/models.csv \
-    --out agent-work/candidates \
-    --derived agent-work/derived/terminal-bench-science
+    --out <output dir> \
+    --derived <output dir>
 ```
 
-which reads only the retained extracts in `agent-work/sources/terminal-bench-science/`.
+which reads only the extracts of the leaderboard API, the 27 public Harbor Hub job pages and
+the repository tarball described below.
 
 <a id="what-the-sources-publish"></a>
 
@@ -47,8 +44,8 @@ with `metrics.accuracy`, `passes`, `total_tokens`, `total_cost_usd`, a `domain_m
 repeating all of those for each of the five scientific domains, and a `task_matrix` giving,
 for every entry and every one of the 70 tasks, the three trials' solved flag together with
 each trial's UUID and the UUID of the Harbor Hub **job** it ran in. The token figure at every
-one of those levels is a single undecomposed total that includes cache reads, which is why
-the earlier pass built no row from this board.
+one of those levels is a single undecomposed total that includes cache reads, so no row is
+built from the board's token figures alone.
 
 **Harbor Hub job pages.** `https://hub.harborframework.com/jobs/<job_id>` is the run behind a
 leaderboard entry: one job is one pass over all 70 tasks, so an entry's three trials are
@@ -68,9 +65,8 @@ tasks allocate four CPUs, 16 GB and no GPU, and all 70 run the agent for up to 2
 **Nine of fourteen entries have public jobs.** All three jobs are public, or none are. The
 five that are not — Fable 5.1, DeepSeek V4.1 Flash, Gemini 3.8 Flash, Gemini 3.7 Flash and
 DeepSeek V4 Pro — return 404 without a session, including their best entry, Fable 5.1 at
-40.0%. Those five therefore have no per-task compute and are not built. Nothing was
-requested from anyone; the 27 public job pages and one repository tarball are the whole
-retrieval.
+40.0%. Those five therefore have no per-task compute and are not built. The 27 public job
+pages and one repository tarball are the whole retrieval.
 
 <a id="compute"></a>
 
@@ -85,7 +81,7 @@ creation plus output, so
 P = input_tokens - cache_tokens + output_tokens
 ```
 
-per trial, and `tokens_accounting = input_cache_creation_output`.
+per trial.
 
 **The decomposition is confirmed by price.** Pricing each entry's summed `P` components at
 published list rates reproduces the operator's own summed `cost_usd` to within a few per
@@ -108,7 +104,7 @@ rather than 5.00 would add, so the shortfall runs the right way. On all seven th
 per-trial `cost_usd` equals the leaderboard's published total for the entry to the cent, so
 those rows take `ai_cost_basis = reported` with the trial's own start date.
 
-**Kimi K3 and GLM 5.3 carry no cost, and the reason is instructive.** Both were served to
+**Kimi K3 and GLM 5.3 carry no cost.** Both were served to
 Claude Code through Anthropic-compatible endpoints at `api.kimi.ai` and `api.z.ai`, and
 Harbor Hub priced both at **Anthropic's 5.00 / 0.50 / 25.00**: that vector reproduces the
 hub's own per-trial totals to 0.987 and 0.988, and those totals come to 1.667x and 2.489x
@@ -128,16 +124,15 @@ row loses a component.
 
 **FLOPs.** `compute_flops = flops_per_token · P · (1 + attention_ratio)` on the row's model
 record, the standard `params_tokens` recipe with the attention term from
-`research/attention-correction.md`. `compute_evidence = derived_assumed_inputs` on every
-row: the token count is measured, but every one of the nine models carries either an
-estimated active-parameter count or an estimated attention shape.
+`research/attention-correction.md`. The token count is measured, but every one of the nine
+models carries either an estimated active-parameter count or an estimated attention shape.
 
 <a id="attention"></a>
 
 ## The attended context, from the trial's own cache reads
 
-These runs are the first in the collection to publish cache reads per work unit, which pins
-the attended context better than the file's fallback does.
+These runs publish cache reads per work unit, which fixes the attended context better than
+the fallback in `research/attention-correction.md` does.
 
 Cache reads are the sum of the per-call prefixes: on call `i` the harness re-reads
 `prefix_i` tokens from cache and processes `n_i` new ones, so `C = Σ prefix_i` and
@@ -148,8 +143,7 @@ and the mean attended context is
 N̄ = C / (P / n) = (C / P) · n
 ```
 
-`n = 2,800` is the constant `research/attention-correction.md#metr-cache-reads` already
-adopts, the median over the sixteen Terminal-Bench 2.1 official submissions, the only agent
+`n = 2,800` is the constant of `research/compute-range/compute-range.md#the-constant`, the median over the sixteen Terminal-Bench 2.1 official submissions, the only agent
 runs in the collection that publish their three token counters separately. `C / P` runs from
 2.25 to 417 across the 157 rows with a median of 31, so `N̄` runs from 6,306 to the file's
 200,000 cap with a median of 84,800. The cap binds on 21 rows and the append-only bound
@@ -176,7 +170,7 @@ rather than of the token count:
 | GLM 5.3 | 13 | 817153 | 139165 | 3.10 | 2.99e17 |
 | GPT-5.6 Terra | 12 | 299320 | 109778 | 3.10 | 4.66e16 |
 | Grok 4.6 | 11 | 322950 | 34029 | 0.56 | 1.01e17 |
-| Kimi K3 | 11 | 467650 | 55978 | 0.19 | 1.11e17 |
+| Kimi K3 | 11 | 467650 | 55978 | 0.40 | 1.37e17 |
 | GPT-5.6 Luna | 5 | 864321 | 151212 | 5.59 | 5.79e16 |
 
 <a id="human-time"></a>
@@ -188,9 +182,7 @@ tasks carry one. The field is the same one Terminal-Bench 2.1 uses, glossed in
 `terminal-bench-science/CONTRIBUTING.md` as "best-case hours for a focused domain expert",
 and the Terminal-Bench paper states the collection method: task authors were asked to report
 how long they thought a domain expert would require. These are **estimates by the people who
-wrote the tasks**, not timings, which `human_time_evidence = source_estimate` records, with
-`human_time_statistic = point_estimate`, `human_time_subset = not_applicable` and
-`human_attempts = not_applicable`. No human has attempted a Terminal-Bench-Science task
+wrote the tasks**, not timings. No human has attempted a Terminal-Bench-Science task
 under measurement.
 
 Over the 70 tasks: mean 22.19 h, median 12.0 h, geometric mean 10.32 h, range 1.6 h
@@ -199,8 +191,8 @@ the 157 built rows the median is 12 h and the range is 2 h to 600 h. `human_skil
 follows the field's own definition, and each task's `relevant_experience` field corroborates
 it — `onsager-ising-lean` asks for a PhD in mathematics.
 
-Moving from the suite mean to the task's own estimate is the substantive gain over
-`agen-tbsci-gpt6astra-valsai`, which sits at the 79,874 s suite mean. The estimates are
+The task's own estimate replaces the 79,874 s suite mean that
+`agen-tbsci-gpt6astra-valsai` uses. The estimates are
 right-skewed by a factor of 1.85 from mean to median, so a suite-mean row prices every task
 at nearly twice the typical one.
 
@@ -220,9 +212,7 @@ success, not the expected compute of reaching one; on a task resolved 1 in 3, th
 figure is about three times the row's.
 
 **473 cells are withheld**, every task-and-model pair among the nine entries where no trial
-resolved the task, listed with its expert estimate and its 0-of-3 record in
-`agent-work/candidates/terminal-bench-science-dispositions.csv`. These are the
-substantially-below cases the product excludes: the AI did not do the job at all, so the row
+resolved the task. These are the substantially-below cases the product excludes: the AI did not do the job at all, so the row
 would assert nothing about how hard the task is. 14 of the 70 tasks were resolved by none of
 the nine entries and so appear in no row.
 
@@ -230,9 +220,8 @@ the nine entries and so appear in no row.
 row for them. Their only compute evidence is the board's gross `total_tokens` and
 `total_cost_usd`, and a suite-mean row would in any case fail the performance guide: the
 best of the fourteen entries is Fable 5.1 at 40.0% ± 3.4, which is 2.96 standard errors
-below the half-of-human bar that a 100% completion baseline implies. That is the same
-disposition the earlier pass reached for all fourteen, and it is unchanged. The per-task
-route escapes it because a resolved task is a completed task, not 40% of one.
+below the half-of-human bar that a 100% completion baseline implies. The per-task route
+escapes it because a resolved task is a completed task, not 40% of one.
 
 <a id="judgments"></a>
 
@@ -246,18 +235,17 @@ binding skill is domain expertise — which is what the benchmark's own domain a
 against a one-sentence description, and the category would track the output format rather
 than the work.
 
-**Model records are reused unchanged; no new model is needed.** `claude-opus-5-max`,
+**Model records.** `claude-opus-5-max`,
 `claude-opus-4-8`, `claude-fable-5`, `gpt-5-6-sol`, `gpt-5-6-terra`, `gpt-5-6-luna`,
-`kimi-k3`, `glm-5.3` and `grok-4-6` all exist in `models.csv` with the priors the
-Terminal-Bench 2.1 batch established. Opus 5 takes `claude-opus-5-max` rather than
+`kimi-k3`, `glm-5.3` and `grok-4-6` are the `models.csv` records, with the priors derived
+for Terminal-Bench 2.1. Opus 5 takes `claude-opus-5-max` rather than
 `claude-opus-5` because these runs are served at max reasoning effort, matching
 `agen-tbench21-aa-opus5`; the two records carry the same weights, so nothing numerical turns
 on it.
 
 **One work unit per task-and-model pair, not per trial.** Three trials of one task under one
 model are three attempts at the same work, so they make one row at the mean of the resolved
-ones, with `compute_statistic = mean`, `compute_subset = successful` and `ai_attempts` the
-resolved count. Building three rows would triple-weight a task that happens to have been run
+ones, with `ai_attempts` the resolved count. Building three rows would triple-weight a task that happens to have been run
 three times.
 
 **Fable 5's fallback.** Anthropic serves Fable 5 with an Opus 4.8 fallback, so a share of the
@@ -269,3 +257,24 @@ different operator, a different harness, one graded run per task rather than thr
 much higher resolution rate — and the two boards are not mixed in any row here. It is the
 only Terminal-Bench-Science row whose compute is inverted from a dollar figure; these 157
 are measured.
+
+<a id="december-2026"></a>
+
+## Entries added after 2026-09-14
+
+The board (leaderboard API `https://www.terminal-bench-science.ai/api/leaderboard?package=terminal-bench-science%2Fterminal-bench-science&name=v0-1-eval`, retrieved 2026-12-22, `updated_at` 2026-12-08) has 18 entries against the 14 of 2026-09-13, over the same 70 tasks. For the nine entries already built, the metrics and the per-task trial matrix are unchanged. Three new entries have public Harbor Hub jobs and give 128 rows by the recipe above: GPT-6 Astra under Codex (57 rows), Opus 5.5 under Claude Code (54) and Grok 4.7 under Grok Build (17). `build_rows_2026_12.py` builds them and `fetch_hub_trials_2026_12.py` reads the trials. Copilot Fusion's job is not public, and its model is a router with a `not_applicable` record; the five September entries whose jobs needed a session still need one.
+
+Harbor Hub now serves job pages at `https://hub.harborframework.com/orgs/terminal-bench-science/jobs/<job_id>`, and the `.../trials` view carries each trial's `inputTokens` (gross, containing `cachedTokens`), `cachedTokens`, `outputTokens`, `cost`, `rewards` and `error`. Summed over each entry's three jobs, the 630 trials reproduce the board's `total_tokens` and `total_cost_usd` exactly. The `/trials` view leaves `rewards` empty on a trial that ended in an agent error, even where the verifier passed it; the jobs' `/outcomes` view carries the verifier's reward on every trial. Of the 18 errored trials, two Grok 4.7 trials of `frustrated-heisenberg-nqs` (`32e59d36-d08c-5c38-bdd6-dd49e1f08abb` and `7c53a7ee-9152-555c-8591-8c3a38bd67d1`, both `AgentTimeoutError` at the 8-hour limit) have reward 1 on `/outcomes`, as the board's matrix marks them, and count as resolved; with them Grok 4.7's passes come to 30, the board's figure. The other 16 have reward 0.
+
+Compute is as above, on the `gpt-6-astra`, `claude-opus-5-5` and `grok-4-7` records. GPT-6 Astra and Opus 5.5 ran at max reasoning effort and Grok 4.7 at xhigh. Harbor Hub records Grok 4.7's served model as `xai/grok-s1070-0919`; the identification rests on the board's label and its release date. `C / P` runs from 5.6 to 75 with a median of 15, so contexts are shorter than September's. The bar takes the model's parameter range and the context at `C / P` times 1,976 and 19,088, and each row's cache-read multiple is in `../compute-range/cache-alpha.csv`.
+
+| Entry | Rows | Median counted tokens | Median attended context | Median FLOPs | Median FLOPs per human-second |
+|---|---:|---:|---:|---:|---:|
+| GPT-6 Astra | 57 | 358,518 | 40,972 | 2.83e17 | 6.91e12 |
+| Opus 5.5 | 54 | 1,445,850 | 54,609 | 4.35e17 | 1.27e13 |
+| Grok 4.7 | 17 | 730,123 | 36,683 | 2.69e17 | 9.27e12 |
+
+Cost. GPT-6 Astra's summed counters at list rates (10.00 / 1.00 / 50.00) give 0.955 of the reported cost, and a fit over its 210 trials gives every trial within 2%, so its rows carry the Hub's per-trial cost as `reported`. On Opus 5.5 (4.00 / 0.40 / 20.00) and Grok 4.7 (3.00 / 0.75 / 15.00) the counters give 1.26 and 1.43 times the reported cost, with per-trial ratios from 0.76 to 1.69 and 1.29 to 1.79, so no fixed rate sheet produced the figure; those rows carry no cost.
+
+Human time and labels are as above. Five tasks get their first row here (`ankle-mri-findings`, `cell-lineage-reconstruction`, `nanoindentation-property-extraction`, `tamp-skill-planning`, `tess-transit-vetting`), with descriptions in `new-task-descriptions-2026-12.csv`. The 82 task-and-entry cells with no resolved trial have no rows. The input columns are blank on these rows: counting them needs the resolved trials' transcripts, which were not fetched.
+

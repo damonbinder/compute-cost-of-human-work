@@ -67,13 +67,13 @@ gnome-structural-ensemble,not_api_served,,,,,,,not_applicable,,"research or in-p
 dactyl-adr-xxl-vision,not_api_served,,,,,,,not_applicable,,"robotics research system, never API-served",not_applicable,2026-09-13
 glm-5,zai,2026-02-11,,1.00,0.20,,3.20,output,none,cached-input storage is free; no batch rate published,https://docs.z.ai/guides/overview/pricing,2026-09-13
 glm-4.7,zai,2025-12-22,,0.60,0.11,,2.20,output,none,cached-input storage is free; no batch rate published,https://docs.z.ai/guides/overview/pricing,2026-09-13
-kimi-k2.5,moonshot,2026-01-27,2026-08-31,0.60,0.10,,3.00,output,none,retired from the Moonshot API 2026-08-31. Epoch's runs used the Fireworks endpoint instead,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+kimi-k2.5,moonshot,2026-01-27,2026-08-31,0.60,0.10,,3.00,output,none,retired from the Moonshot API 2026-08-31. Epoch's runs used the Fireworks endpoint instead,secondary price records; no provider price page retained,2026-09-13
 rt2-pali-x-55b,not_api_served,,,,,,,not_applicable,,"research or in-product model, never sold through a per-token API",not_applicable,2026-09-13
 helix-s1-logistics-60h,not_api_served,,,,,,,not_applicable,,"task-specific or research model, never sold through a per-token API",not_applicable,2026-09-13
 mistral-large-2407,mistral,2024-07-24,,2.00,,,6.00,no_reasoning_tokens,0.5,2411 replaced 2407 in place at the same rate,https://web.archive.org/web/20241101/https://mistral.ai/technology/,2026-09-13
 mistral-large-2411,mistral,2024-07-24,,2.00,,,6.00,no_reasoning_tokens,0.5,2411 replaced 2407 in place at the same rate,https://web.archive.org/web/20241101/https://mistral.ai/technology/,2026-09-13
-mistral-small-2501,mistral,2025-01-30,,0.10,,,0.30,no_reasoning_tokens,0.5,"Mistral Small 3 rate, carried unchanged by 3.1 (2503)",agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
-mistral-small-2503,mistral,2025-01-30,,0.10,,,0.30,no_reasoning_tokens,0.5,"Mistral Small 3 rate, carried unchanged by 3.1 (2503)",agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+mistral-small-2501,mistral,2025-01-30,,0.10,,,0.30,no_reasoning_tokens,0.5,"Mistral Small 3 rate, carried unchanged by 3.1 (2503)",secondary price records; no provider price page retained,2026-09-13
+mistral-small-2503,mistral,2025-01-30,,0.10,,,0.30,no_reasoning_tokens,0.5,"Mistral Small 3 rate, carried unchanged by 3.1 (2503)",secondary price records; no provider price page retained,2026-09-13
 ministral-3b-2410,mistral,2024-10-16,,0.04,,,0.04,no_reasoning_tokens,0.5,none,https://web.archive.org/web/20241101/https://mistral.ai/technology/,2026-09-13
 ministral-8b-2410,mistral,2024-10-16,,0.10,,,0.10,no_reasoning_tokens,0.5,none,https://web.archive.org/web/20241101/https://mistral.ai/technology/,2026-09-13
 mistral-nemo-2407,mistral,2024-07-18,,0.15,,,0.15,no_reasoning_tokens,0.5,"open weights (Apache 2.0), also served first-party as open-mistral-nemo",https://web.archive.org/web/20241101/https://mistral.ai/technology/,2026-09-13
@@ -124,7 +124,7 @@ o1-2024-12-17,openai,2024-12-05,,15.00,7.50,,60.00,output,0.5,none,https://web.a
 o1-preview-2024-09-12,openai,2024-09-12,2024-09-30,15.00,,,60.00,output,0.5,none,https://web.archive.org/web/20241220/https://openai.com/api/pricing/,2026-09-13
 o1-preview-2024-09-12,openai,2024-10-01,,15.00,7.50,,60.00,output,0.5,none,https://web.archive.org/web/20241220/https://openai.com/api/pricing/,2026-09-13
 o1-mini-2024-09-12,openai,2024-09-12,2025-01-30,3.00,1.50,,12.00,output,0.5,none,https://web.archive.org/web/20241220/https://openai.com/api/pricing/,2026-09-13
-o1-mini-2024-09-12,openai,2025-01-31,,1.10,0.55,,4.40,output,0.5,aligned to the o3-mini tier when o3-mini launched,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+o1-mini-2024-09-12,openai,2025-01-31,,1.10,0.55,,4.40,output,0.5,aligned to the o3-mini tier when o3-mini launched,secondary price records; no provider price page retained,2026-09-13
 o3-mini-2025-01-31,openai,2025-01-31,,1.10,0.55,,4.40,output,0.5,none,https://web.archive.org/web/20250320/https://openai.com/api/pricing/,2026-09-13
 o4-mini-2025-04-16,openai,2025-04-16,,1.10,0.275,,4.40,output,0.5,none,https://web.archive.org/web/20250425/https://openai.com/api/pricing/,2026-09-13
 qwq-plus,alibaba,2025-03-06,,0.80,,,2.40,output,none,no batch or cache rate published for qwq-plus,https://web.archive.org/web/20250401/https://www.alibabacloud.com/help/en/model-studio/models,2026-09-13
@@ -151,7 +151,7 @@ gpt-4.1-mini-2025-04-14,openai,2025-04-14,,0.40,0.10,,1.60,no_reasoning_tokens,0
 gpt-4.1-nano-2025-04-14,openai,2025-04-14,,0.10,0.025,,0.40,no_reasoning_tokens,0.5,none,https://web.archive.org/web/20250425/https://openai.com/api/pricing/,2026-09-13
 gpt-4o-mini-2024-07-18,openai,2024-07-18,2024-09-30,0.15,,,0.60,no_reasoning_tokens,0.5,none,https://web.archive.org/web/20240519124245/https://openai.com/api/pricing/,2026-09-13
 gpt-4o-mini-2024-07-18,openai,2024-10-01,,0.15,0.075,,0.60,no_reasoning_tokens,0.5,none,https://web.archive.org/web/20241220/https://openai.com/api/pricing/,2026-09-13
-mistral-large-2402,mistral,2024-02-26,2024-07-23,8.00,,,24.00,no_reasoning_tokens,none,launch price on La Plateforme,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+mistral-large-2402,mistral,2024-02-26,2024-07-23,8.00,,,24.00,no_reasoning_tokens,none,launch price on La Plateforme,secondary price records; no provider price page retained,2026-09-13
 open-mistral-7b,mistral,2023-09-27,,0.25,,,0.25,no_reasoning_tokens,0.5,"open weights, also served first-party as open-mistral-7b",https://web.archive.org/web/20241101/https://mistral.ai/technology/,2026-09-13
 gemini-1.5-flash-8b-001,google,2024-10-03,,0.0375,0.01,,0.15,no_reasoning_tokens,0.5,">128k prompt: input 0.075, output 0.30, cache 0.02",https://web.archive.org/web/20241201/https://ai.google.dev/pricing,2026-09-13
 birdnet-v2.4,not_api_served,,,,,,,not_applicable,,"task-specific or research model, never sold through a per-token API",not_applicable,2026-09-13
@@ -187,8 +187,8 @@ gulshan-dr-inception-v3-ensemble,not_api_served,,,,,,,not_applicable,,"research 
 mckinney-mammography-ensemble-2020,not_api_served,,,,,,,not_applicable,,"research or in-product model, never sold through a per-token API",not_applicable,2026-09-13
 gpt-4.5-preview-2025-02-27,openai,2025-02-27,2025-07-14,75.00,37.50,,150.00,no_reasoning_tokens,0.5,API access withdrawn 2025-07-14,https://web.archive.org/web/20250320/https://openai.com/api/pricing/,2026-09-13
 grok-2-1212,xai,2024-12-12,,2.00,,,10.00,no_reasoning_tokens,none,no cached-input rate published at launch,https://x.com/xai/status/1868045132760842734,2026-09-13
-grok-3-beta,xai,2025-04-09,,3.00,,,15.00,no_reasoning_tokens,none,none,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
-grok-3-mini-beta,xai,2025-04-09,,0.30,,,0.50,output,none,none,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+grok-3-beta,xai,2025-04-09,,3.00,,,15.00,no_reasoning_tokens,none,none,secondary price records; no provider price page retained,2026-09-13
+grok-3-mini-beta,xai,2025-04-09,,0.30,,,0.50,output,none,none,secondary price records; no provider price page retained,2026-09-13
 yolov8n-coco,not_api_served,,,,,,,not_applicable,,"task-specific or research model, never sold through a per-token API",not_applicable,2026-09-13
 yolov8s-coco,not_api_served,,,,,,,not_applicable,,"task-specific or research model, never sold through a per-token API",not_applicable,2026-09-13
 yolov8m-coco,not_api_served,,,,,,,not_applicable,,"task-specific or research model, never sold through a per-token API",not_applicable,2026-09-13
@@ -235,7 +235,7 @@ gpt-4o-arc-alias,openai,2024-08-06,2024-09-30,2.50,,,10.00,no_reasoning_tokens,0
 gpt-4o-arc-alias,openai,2024-10-01,,2.50,1.25,,10.00,no_reasoning_tokens,0.5,gpt-4o alias rate; cached input 0.5x on the 4o family,https://web.archive.org/web/20241220/https://openai.com/api/pricing/,2026-09-13
 qwen3-235b-a22b-instruct-2507,fireworks,2025-07-21,,1.20,,,1.20,output,none,open weights; Fireworks MoE 56.1B-176B bucket is 1.20 flat. No registry row names a host,https://docs.fireworks.ai/serverless/pricing,2026-09-13
 pegasus-xsum-hf,not_api_served,,,,,,,not_applicable,,"research or in-product model, never sold through a per-token API",not_applicable,2026-09-13
-gpt-5-codex,openai,2025-09-15,,1.25,0.125,,10.00,output,0.5,priced at the GPT-5 rate; no separate Codex line on the price sheet,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+gpt-5-codex,openai,2025-09-15,,1.25,0.125,,10.00,output,0.5,priced at the GPT-5 rate; no separate Codex line on the price sheet,secondary price records; no provider price page retained,2026-09-13
 openai-five-finals-2019,not_api_served,,,,,,,not_applicable,,"task-specific or research model, never sold through a per-token API",not_applicable,2026-09-13
 qwen1.5-32b-chat,self_hosted,,,,,,,not_applicable,,"open weights, no hosted endpoint named by any registry row",not_applicable,2026-09-13
 qwen1.5-72b-chat,self_hosted,,,,,,,not_applicable,,"open weights, no hosted endpoint named by any registry row",not_applicable,2026-09-13
@@ -268,12 +268,12 @@ gemini-2.5-pro-preview-06-05,google,2025-04-04,,1.25,0.125,,10.00,output,0.5,">2
 gpt-3.5-turbo-instruct,openai,2023-09-18,,1.50,,,2.00,no_reasoning_tokens,0.5,none,https://web.archive.org/web/20240519124245/https://openai.com/api/pricing/,2026-09-13
 openvla-7b,self_hosted,,,,,,,not_applicable,,"open-weight research checkpoint, no hosted per-token endpoint",not_applicable,2026-09-13
 gpt-5,openai,2025-08-07,,1.25,0.125,,10.00,output,0.5,none,https://developers.openai.com/api/docs/pricing,2026-09-13
-grok-4,xai,2025-07-09,,3.00,,,15.00,output,none,256k context; xAI published no separate cached rate for Grok 4,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+grok-4,xai,2025-07-09,,3.00,,,15.00,output,none,256k context; xAI published no separate cached rate for Grok 4,secondary price records; no provider price page retained,2026-09-13
 swallow-70b-base,self_hosted,,,,,,,not_applicable,,"open-weight research checkpoint, no hosted per-token endpoint",not_applicable,2026-09-13
 gpt-5-chat,openai,2025-08-07,,1.25,0.125,,10.00,output,0.5,none,https://developers.openai.com/api/docs/pricing,2026-09-13
 gpt-5-nano,openai,2025-08-07,,0.05,0.005,,0.40,output,0.5,none,https://developers.openai.com/api/docs/pricing,2026-09-13
 gemini-2.5-flash,google,2025-06-17,,0.30,0.03,,2.50,output,0.5,audio input 1.00; single output rate covers thinking from GA; deprecation scheduled 2026-10-16,https://ai.google.dev/gemini-api/docs/pricing,2026-09-13
-kimi-k2-instruct,moonshot,2025-07-11,,0.60,0.15,,2.50,no_reasoning_tokens,none,cache-hit input is a separate lower rate; no cache-write fee,agent-work/sources/cost/live/secondary-price-points-2026-09-13.md,2026-09-13
+kimi-k2-instruct,moonshot,2025-07-11,,0.60,0.15,,2.50,no_reasoning_tokens,none,cache-hit input is a separate lower rate; no cache-write fee,secondary price records; no provider price page retained,2026-09-13
 gpt-oss-20b,together,2025-08-05,,0.05,,,0.20,output,none,open weights; Together serverless small-model rate,https://www.together.ai/pricing,2026-09-13
 minerva-62b,not_api_served,,,,,,,not_applicable,,"research or in-product model, never sold through a per-token API",not_applicable,2026-09-13
 deepseek-prover-v2-671b,self_hosted,,,,,,,output,,"open weights, no first-party API endpoint; DeepSeek never listed deepseek-prover on its price sheet",,2026-09-13

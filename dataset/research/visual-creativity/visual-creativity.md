@@ -13,22 +13,22 @@ The [published procedure, sections 5.2–5.3](https://doi.org/10.1002/advs.20252
 | Draw the selected idea | 75 | Judgment from the simple line drawings; below the two-minute cap |
 | Total | 135 | Sum |
 
-A faster case uses 5 seconds listing and 45 drawing, giving 95 seconds overall. A slower case uses 30 seconds listing and the full 120 drawing, giving 195 seconds. These are scenarios, not measured quantiles. The central is `llm_estimate_judgment`: the prescribed ideation interval is one input, but the full work unit does not fix its duration. No human timing observations feed it, so attempts and subset are `not_applicable`. The 26 nonartists and 265 retained drawings are performance evidence, not timing samples. The human target is the observed nonartist quality, not a constructed match to AI quality.
+A faster case uses 5 seconds listing and 45 drawing, giving 95 seconds overall. A slower case uses 30 seconds listing and the full 120 drawing, giving 195 seconds. These are scenarios, not measured quantiles. The prescribed ideation interval is one input, but the full work unit does not fix its duration, and no human timing observations feed the central. The 26 nonartists and 265 retained drawings are performance evidence, not timing samples. The human target is the observed nonartist quality, not a constructed match to AI quality.
 
 ## Performance
 
-The authors' [public analysis](https://osf.io/bs3k9/overview?view_only=0206a9899d0c48eaba49ced3a4ea4773), retained as `visual-creativity-analysis.html` and `.Rmd`, reports estimated marginal means from the creativity-by-category-by-rater model. The human-rater cells are used; GPT ratings are excluded from this comparison.
+The authors' [public analysis](https://osf.io/bs3k9/overview?view_only=0206a9899d0c48eaba49ced3a4ea4773) reports estimated marginal means from the creativity-by-category-by-rater model. The human-rater cells are used; GPT ratings are excluded from this comparison.
 
 | Drawing group | Human-rater estimated marginal mean | Retained drawings |
 |---|---:|---:|
 | Nonartists | 3.22 | 265 |
 | Self-Guided AI | 2.75 | 222 |
 
-The factor score combines liking, vividness, originality, aesthetics, and curiosity/interest. The analysis linearly transforms the factor predictions to a 1–7 scale. These numbers are neither success probabilities nor a percentage of human capability. The paper also finds the Self-Guided condition worse than nonartists in the human-only analysis. `below` is appropriate: the example drawings perform the requested job, but human judges find them less creative. Even subtracting the scale minimum as a rough check gives (2.75−1)/(3.22−1) = 0.79, comfortably above the current half-score exclusion guide; the actual classification rests on the drawings and ratings, not that ratio.
+The factor score combines liking, vividness, originality, aesthetics, and curiosity/interest. The analysis linearly transforms the factor predictions to a 1–7 scale. These numbers are neither success probabilities nor a percentage of human capability. The paper also finds the Self-Guided condition worse than nonartists in the human-only analysis. `below` is appropriate: the example drawings perform the requested job, but human judges find them less creative. Subtracting the scale minimum gives (2.75−1)/(3.22−1) = 0.79, above the half-score exclusion threshold; the classification rests on the drawings and ratings, not that ratio.
 
-Images containing text, pseudo-text or colours were removed before rating. The total AI generation count before this filter is not reported consistently: the supplement calls the retained counts generated counts. The compute recipe covers one unselected execution, while the quality evidence covers retained images. `different_attempt_selection` records this. The human removal rate is not borrowed to estimate AI retries. The human sample count has its own source inconsistency: the methods say 660 images, although 324 artist plus 312 nonartist images total 636. This discrepancy does not determine either axis here.
+Images containing text, pseudo-text or colors were removed before rating. The total AI generation count before this filter is not reported consistently: the supplement calls the retained counts generated counts. The compute recipe covers one unselected execution, while the quality evidence covers retained images. The human removal rate is not borrowed to estimate AI retries. The human sample count has its own source inconsistency: the methods say 660 images, although 324 artist plus 312 nonartist images total 636. This discrepancy does not determine either axis here.
 
-The Self-Guided AI prompt is “Children monochromatic drawing”; it receives the supplied shape through Canny ControlNet. Humans mentally generate, list and select ideas, then draw on paper, without being told the creativity purpose. This tool/prompt difference is recorded. The AI fine-tuning set includes drawings from the human comparison cohort, so this is not a held-out test of general creativity.
+The Self-Guided AI prompt is “Children monochromatic drawing”; it receives the supplied shape through Canny ControlNet. Humans mentally generate, list and select ideas, then draw on paper, without being told the creativity purpose. The AI fine-tuning set includes drawings from the human comparison cohort, so this is not a held-out test of general creativity.
 
 ## Compute
 
@@ -57,11 +57,11 @@ The text-token field is 308 processed encoder positions: two encoders × two CFG
 | 1024 resolution, small ControlNet, end 0.3 | 428,495,880,262,960 |
 | 1024 resolution, full ControlNet, end 0.3 | 477,758,340,218,160 |
 
-The point has no numeric low/high bars: current COLUMNS limits them to shared active-parameter priors and the cache-derived context constant, neither of which applies here. The substantial resolution and checkpoint uncertainties remain in this recipe. `derived_assumed_inputs` describes them. No discard correction is applied to one generation. The calculator separately shows hypothetical cost per retained image as F/(1−d) for stated discard fractions; those are not observed costs or the CSV's work unit.
+The point has no numeric low/high bars, because neither a shared active-parameter prior nor the cache-derived context constant applies here; the resolution and checkpoint scenarios above carry the uncertainty. No discard correction is applied to one generation. The calculator separately shows hypothetical cost per retained image as F/(1−d) for stated discard fractions; those are not observed costs or the CSV's work unit.
 
 ## Model
 
-The model is the TCIA-adapted SDXL, not the publicly released base alone. The adapted weights were not released. Its registry date is 2025-11-20, the [first public preprint](https://arxiv.org/abs/2511.16814v1), under the current announcement-date convention.
+The model is the TCIA-adapted SDXL, not the publicly released base alone. The adapted weights were not released. Its date is 2025-11-20, the [first public preprint](https://arxiv.org/abs/2511.16814v1), under the announcement-date convention.
 
 | Architecture source | Revision |
 |---|---|
@@ -73,10 +73,10 @@ The two text encoders contain 123,060,480 and 694,659,840 parameters, totaling 8
 
 ## Reproduce
 
-The required public configuration JSONs are included in `visual-creativity-inputs/`; the script does not require the large retained source archive or any downloaded weights. Install torch 2.8.0, diffusers 0.35.1, transformers 4.56.1 and accelerate 1.10.1 in a temporary environment. From the study's research directory:
+The required public configuration JSONs are included in `visual-creativity-inputs/`; the script needs no downloaded weights. Install torch 2.8.0, diffusers 0.35.1, transformers 4.56.1 and accelerate 1.10.1 in a temporary environment. From the study's research directory:
 
 ```sh
-python visual-creativity-count.py --sources visual-creativity-inputs --assumptions visual-creativity-assumptions.json --output /tmp/visual-creativity-new.json
+python visual-creativity-count.py --sources visual-creativity-inputs --assumptions visual-creativity-assumptions.json --output NEW_OUTPUT.json
 ```
 
-The output must not exist. Original PDFs, source code and authors' analysis files are retained separately under `agent-work/sources/visual-creativity/`. They are provenance; published config inputs and links above support reproduction independently of that directory. No dollar amounts for this work unit were reported, so both cost bases are `not_available`.
+The output must not exist. No dollar amounts for this work unit were reported.

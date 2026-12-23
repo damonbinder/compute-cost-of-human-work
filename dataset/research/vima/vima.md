@@ -14,7 +14,7 @@ The public 650K training trajectories are successful **scripted oracle** demonst
 
 ## Workload estimate
 
-One correct pick/place macro-action suffices. Central computation gives 75% weight to one-call cost and 25% to two-call cost: an explicit **1.25-call correction allowance**, not an observed distribution or a deduction from 100% success. This permits occasional correction while treating a simple one-object task with perfect reported episode success as usually solved without repeated rearrangement. One call and the full five-call released-demo budget are alternatives. The source does not calibrate the correction frequency; recovering evaluation trajectories would improve this part of the point.
+One correct pick/place macro-action suffices. Central computation gives 75% weight to one-call cost and 25% to two-call cost: an explicit **1.25-call correction allowance**, not an observed distribution or a deduction from 100% success. This permits occasional correction while treating a simple one-object task with perfect reported episode success as usually solved without repeated rearrangement. One call and the full five-call released-demo budget are alternatives. The source does not calibrate the correction frequency.
 
 There are two camera views (128×256 each) and three physical objects. Central uses three detected objects per view. Occlusion/false detections could change that count. The prompt has two single-object assets, each encoded in both views. Original tokenization gives seven text tokens including EOS, plus four visual object tokens: eleven T5 positions. Prompt encoding is performed once. Cached prior object/action embeddings are retained, but the policy reruns the history transformer and cross-attention at each action. At action k the sequence length is 6k+k−1.
 
@@ -33,7 +33,7 @@ The paper does not retain its actual evaluation detector resizing override or pr
 
 The default1000post-NMS RPN proposal limit is assumed filled for box scoring. This is a processing assumption, not a reported count. Three post-box detections receive mask processing. Original COCO80classes are retained as a small output-head proxy because VIMA's fine-tuned class-head dimensions are unavailable; original paper says predicted names are unused. Alternatives use100proposals and10mask detections. Their effect is modest compared with image resizing. The native128×256alternative falls to **1.1870e11 FLOPs**, about7.7×below central; this preprocessing uncertainty must remain visible. There is no evidence that the original evaluation definitely used native resolution or the default resize.
 
-The one-call cost is7.31876e11F and five-call cost3.67449e12F. `calculations.json` preserves component counts. The default detector dominates; this is an architecture-and-workload estimate with assumed inputs, not measured inference telemetry.
+The one-call cost is7.31876e11F and five-call cost3.67449e12F. `recompute.py` writes the component counts. The default detector dominates; this is an architecture-and-workload estimate with assumed inputs, not measured inference telemetry.
 
 ## Human estimate
 
@@ -45,4 +45,4 @@ The [original model card](https://github.com/vimalabs/VIMA/blob/8449837aa453f8ec
 
 ## Reproduction
 
-`python research/recompute.py --sources SOURCE_DIR --output NEW_JSON` requires the `tokenizers` package. It reads retained source files and the actual prompt tokenizer, never executes model or simulator code, and rejects existing/source outputs. `download-urls.json` maps retained originals to URLs; calculation output hashes all source files. The assumptions are in the script and explained above. One bounded point is proposed; no near-identical language/object variants are added.
+`python recompute.py --sources SOURCE_DIR --output NEW_JSON` requires the `tokenizers` package. It reads source files downloaded from the URLs above and the actual prompt tokenizer, never executes model or simulator code, and rejects existing/source outputs. The output hashes all source files. The assumptions are in the script and explained above.

@@ -23,8 +23,8 @@ from pathlib import Path
 
 # Per-call new tokens assumed when turning a trial's cache-read total into a
 # mean attended context. 2,800 is the median over the sixteen Terminal-Bench
-# 2.1 official leaderboard submissions, the constant
-# research/attention-correction.md#metr-cache-reads already adopts.
+# 2.1 official leaderboard submissions; see
+# research/compute-range/compute-range.md#the-constant.
 N_NEW_PER_CALL = 2800.0
 CONTEXT_CAP = 200000.0
 

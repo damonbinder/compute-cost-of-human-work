@@ -1,28 +1,21 @@
-# Cost backfill: Epoch AI and Cost-of-Pass blocks of the Codex dataset
+# Cost: Epoch AI and Cost-of-Pass rows
 
-*Created 2026-09-13 14:37.*
+## Summary
 
-## TL;DR
-
-All 323 rows in the Codex `points.csv` whose `source_dataset` names Epoch AI (293) or Cost-of-Pass
-(30) are keyed in `epoch-costofpass.csv`: **30 `reported`, 274 `list_price`, 19 `not_available`** for
+The 323 rows whose `source_dataset` names Epoch AI (293) or Cost-of-Pass (30) are keyed in
+`epoch-costofpass.csv`: **30 `reported`, 274 `list_price`, 19 `not_available`** for
 `ai_cost_usd`, and **110 `reported_payment`, 213 `not_available`** for `human_cost_usd`. **Epoch's
-benchmarking hub publishes no dollar cost for any of the five benchmarks in scope**, contrary to the
-brief's premise: the `benchmark_data.zip` download carries a cost column on many *external*
-leaderboards but the five internal-run files (GPQA Diamond, MATH level 5, OTIS Mock AIME,
-SWE-bench Verified, SimpleQA Verified) have thirteen columns and none of them is cost, and the
-retained Inspect `.eval` headers carry no cost field either — so every Epoch row is priced at list.
-Cost-of-Pass is the opposite case and better than expected: the retained per-record parquet files
+benchmarking hub publishes no dollar cost for any of the five benchmarks in scope**: the
+`benchmark_data.zip` download carries a cost column on many *external* leaderboards but the five
+internal-run files (GPQA Diamond, MATH level 5, OTIS Mock AIME, SWE-bench Verified, SimpleQA
+Verified) have thirteen columns and none of them is cost, and the Inspect `.eval` headers carry no
+cost field either, so every Epoch row is priced at list. Cost-of-Pass's per-record parquet files
 carry `cost_per_prompt_token` and `cost_per_completion_token` alongside the token counts, so the
 reported dollar figure is recoverable at full precision rather than at Table 6's one or two
-significant figures. **That gave a clean 30-row test of `list-prices.csv`, which it passed 24/30
-exactly and failed twice for reasons that are findings about the price table, not about the
-backfill** (see "Cross-check" below). The one judgment call worth a second opinion is treating the
-235 Epoch output-length rows as `list_price` when Epoch reports only the output token count and the
-input is a reconstruction: the reconstructed input is a median 8% of each row's cost, so the call
-barely moves the numbers, but it is a call.
-
-Nothing outside this folder was written. The Codex dataset was read only.
+significant figures. That gives a 30-row test of `list-prices.csv`, which agrees on 24 of 30 rows
+exactly (see "Cross-check" below). The 235 Epoch output-length rows are treated as `list_price`
+although Epoch reports only the output token count and the input is a reconstruction; the
+reconstructed input is a median 8% of each row's cost.
 
 ## Counts by basis
 
@@ -68,15 +61,14 @@ Resulting cost per work unit, in USD:
 The nineteen `not_available` rows are nine models with no published per-token price anywhere:
 `gemma-2-9b-it`, `gemma-2-27b-it`, `gemma-3-27b-it` (three rows each), `phi-4` (three),
 `gemini-2.0-pro-exp-02-05` (two), `phi-3-medium-128k-instruct` (two), `eurus-2-7b-prime`,
-`qwen1.5-32b-chat`, and `qwen1.5-72b-chat` (one each). `list-prices.md` deliberately declines to
-promote a third-party size-bucket rate into the price columns for these, and I did not promote one
-either.
+`qwen1.5-32b-chat`, and `qwen1.5-72b-chat` (one each). No third-party size-bucket rate is used
+for these, as in `list-prices.md`.
 
 ## Cross-check: reported cost against list-price reconstruction
 
 Epoch publishes no cost, so the only reported dollar figures anywhere in scope are Cost-of-Pass's.
-I ran the check on all 30 rather than a sample. Each row's reported figure is the mean over 1,024
-attempts of the retained record's own `num_prompt_tokens x cost_per_prompt_token +
+The check covers all 30. Each row's reported figure is the mean over 1,024 attempts of the
+record's own `num_prompt_tokens x cost_per_prompt_token +
 num_completion_tokens x cost_per_completion_token`; the reconstruction reprices the same mean token
 counts at `list-prices.csv` rates for the run date (2025-03-24 to 2025-03-28).
 
@@ -87,44 +79,39 @@ Twenty-four of thirty agree to machine precision. The six that do not fall into 
 | o1-mini | 3 | 2.727 | The harness recorded $3.00/$12.00; `list-prices.csv` has $1.10/$4.40 from 2025-01-31 |
 | DeepSeek-R1 on Together | 3 | 0.831, 0.893, 0.899 | The harness recorded $3.00/$7.00; `list-prices.csv` has $7.00/$7.00 flat until 2025-05-31 |
 
-Both are findings about `list-prices.csv`, and both contradict a specific claim in `list-prices.md`:
+Both bear on `list-prices.csv`:
 
-- **The o1-mini corroboration in `list-prices.md` is not real.** That file's "What is weakest here"
-  section says the inferred 2025-01-31 reprice date is "corroborated by Cost-of-Pass Table 4 using
-  $1.10/$4.40 for both". Table 4 does say that, but the experiment's own retained records price
-  o1-mini at $3.00/$12.00 while pricing o3-mini at $1.10/$4.40 in the same March 2025 runs, and
-  Table 6 is built from those records. So Cost-of-Pass supports the o3-mini tier and not the
-  o1-mini alignment. The most likely reading is a stale hardcoded o1-mini rate in their config
-  rather than evidence that o1-mini was still $3/$12 in March 2025, but either way the
-  corroboration should come out of `list-prices.md`. This does not change any row here: the
-  Cost-of-Pass rows are `reported`, and the three Epoch o1-mini rows ran 2025-02-13 and 2025-03-06,
-  after the reprice, so they take $1.10/$4.40 whichever way the question is settled.
+- **o1-mini.** Cost-of-Pass Table 4 lists $1.10/$4.40 for both o1-mini and o3-mini, but the
+  experiment's own records price o1-mini at $3.00/$12.00 while pricing o3-mini at $1.10/$4.40 in
+  the same March 2025 runs, and Table 6 is built from those records. So Cost-of-Pass supports the
+  o3-mini tier and not the o1-mini 2025-01-31 reprice date. The most likely reading is a stale
+  hardcoded o1-mini rate in their config rather than evidence that o1-mini was still $3/$12 in
+  March 2025. No row here depends on it: the Cost-of-Pass rows are `reported`, and the three Epoch
+  o1-mini rows ran 2025-02-13 and 2025-03-06, after the reprice, so they take $1.10/$4.40 either
+  way.
 - **Together's DeepSeek-R1 split rate was already in force by 2025-03-26.** `list-prices.md` places
-  the move from $7.00 flat to $3.00/$7.00 "between the 2025-02 and 2025-06 captures" and dates the
-  row 2025-06-01. The Cost-of-Pass records narrow that to on or before 2025-03-26. This is a
-  refinement of an acknowledged gap, not a contradiction, but the `price_sheet_start` on that row
-  should move.
+  the move from $7.00 flat to $3.00/$7.00 "between the 2025-02 and 2025-06 captures". The
+  Cost-of-Pass records narrow that to on or before 2025-03-26.
 
-Two further checks in the same pass, both confirming `list-prices.csv` against the experiment's own
-recorded rates:
+Two further checks confirm `list-prices.csv` against the experiment's own recorded rates:
 
 - **GPT-4o at $5.00/$15.00.** Cost-of-Pass Table 4 lists GPT-4o at $2.50/$10.00, but the endpoint is
   the `gpt-4o-2024-05-13` snapshot and the records price it at $5.00/$15.00. `list-prices.md`'s
   warning that "a dated snapshot is not the alias" is confirmed by an independent run.
 - **o3's 2025-06-10 cut.** The three Epoch o3 rows started 2025-04-16, so they take $10.00/$40.00
-  rather than the current $2.00/$8.00 — five times the cost the live sheet implies. Handled.
+  rather than the current $2.00/$8.00, five times the cost the live sheet implies.
 
 ## Method
 
 ### Epoch, Inspect-log rows (58)
 
 SWE-bench Verified (25), SimpleQA-Verified (13), and the GPQA and OTIS runs Epoch published as
-`.eval` logs (10 each). Per-sample usage was summed from the retained `summaries.json` under
-`dataset/sources/epoch/<point_id>/`, not from `header.json`: for several SWE-bench runs the header
-covers only the final execution segment (for `agen-epoch-swebench-gemini3pro`, 203 of 484 issues),
-which the Codex `swebench.md` note also establishes. My summed counters reproduce the "Native
-counters" and "Counters" lines in `research/epoch/swebench.md` and
-`research/epoch/epoch-native-final.md` exactly wherever those notes state them.
+`.eval` logs (10 each). Per-sample usage was summed from each log's `summaries.json`, not from
+`header.json`: for several SWE-bench runs the header covers only the final execution segment (for
+`agen-epoch-swebench-gemini3pro`, 203 of 484 issues), as `research/epoch/swebench.md` also
+establishes. The summed counters reproduce the "Native counters" and "Counters" lines in
+`research/epoch/swebench.md` and `research/epoch/epoch-native-final.md` exactly wherever those notes
+state them.
 
 Whether the `input_tokens` counter is gross (cache reads included) or net, and whether
 `reasoning_tokens` is additional to `output_tokens` or already inside it, was determined per run from
@@ -144,10 +131,9 @@ own `tokens` value uses.
 GPQA Diamond, MATH level 5, and OTIS Mock AIME rows sourced from
 `https://epoch.ai/data-insights/output-length`. Epoch reports "Output tokens per question" and
 nothing about input. The row's own `tokens` value minus that reported output gives the input the
-Codex row counted, which the notes describe as the benchmark question texts tokenized with the
-model's own tokenizer plus an assumed chat wrapper of 12 positions (GPQA, OTIS) or 50 (MATH). All
-235 rows join to the retained `agent-work/sources/epoch/scatter_data.csv` on `Identifier` and `Benchmark` with
-no misses. Input is priced at the input rate and output at the output rate; Epoch's output figure
+row counted, which the notes describe as the benchmark question texts tokenized with the model's
+own tokenizer plus an assumed chat wrapper of 12 positions (GPQA, OTIS) or 50 (MATH). All 235 rows
+join to that page's `scatter_data.csv` on `Identifier` and `Benchmark` with no misses. Input is priced at the input rate and output at the output rate; Epoch's output figure
 already includes reasoning, and every model in this block bills reasoning at the ordinary output
 rate (the two `separate_thinking_rate` models in scope, `qwen-plus-2025-01-25` and
 `qwen-turbo-2024-11-01`, are flagged `Reasoning model? = N` in the scatter file, so the non-thinking
@@ -160,16 +146,15 @@ scorers)` to full precision, which identifies the hub row as the same run. The s
 `reas-epoch-otis-gemma3-27b`, `reas-epoch-gpqa-grok3mini`, `reas-epoch-gpqa-llama31-8b`) have been
 re-run on the hub since, so their original run date is unknown and `ai_cost_date` carries the
 applicable price-sheet date instead; two of the six are `gemma-3-27b-it` and are `not_available`
-anyway. Three further models (`gpt-4-0613`, `mistral-large-2402`) were run after the last retained
-sheet that lists them, so those five rows also carry the price-sheet date.
+anyway. Three further models (`gpt-4-0613`, `mistral-large-2402`) were run after the last captured
+price sheet that lists them, so those five rows also carry the price-sheet date.
 
 ### Cost-of-Pass (30)
 
-Two-digit addition, GSM8K, and BBQ, ten models each. The brief says the Codex compute was inverted
-from the paper's cost; **it was not**. `research/cost-of-pass/cost-of-pass.md` establishes compute
-from `response.usage.prompt_tokens` and `completion_tokens` in the retained HuggingFace
-`full_records` parquet, and none of the thirty rows' `notes` mentions a cost inversion. The cost is
-still `reported`, for a better reason: those same parquet files carry `cost_per_prompt_token` and
+Two-digit addition, GSM8K, and BBQ, ten models each. The compute is not inverted from cost:
+`research/cost-of-pass/cost-of-pass.md` establishes it from `response.usage.prompt_tokens` and
+`completion_tokens` in the HuggingFace `full_records` parquet. The cost is `reported` because those
+same parquet files carry `cost_per_prompt_token` and
 `cost_per_completion_token` per record, so the paper's own cost function can be evaluated at full
 precision instead of read off Table 6 at one or two significant figures. Every value here reproduces
 its Table 6 entry within that table's rounding, including o1's coarse 0.02/0.03/0.04.
@@ -184,10 +169,9 @@ duration and a wage.
 
 - **GPQA Diamond, 100 rows, $16.6162, `reported_payment`.** The GPQA paper's Appendix A.4 states the
   non-expert validation schedule: $10 base payment per question validated plus a $30 bonus for each
-  question answered correctly. The retained `agent-work/sources/epoch/gpqa_diamond.csv` gives 131 of 594
-  non-expert attempts correct on the Diamond set, and those are the same 594 attempts whose mean
-  self-reported duration is the rows' `human_time` of 2,105.05 seconds, which I recomputed from the
-  same file. Mean payment per attempt is therefore 10 + 30 x 131/594 = 16.6162. The paper's $95 per
+  question answered correctly. The GPQA release's `gpqa_diamond.csv` gives 131 of 594 non-expert
+  attempts correct on the Diamond set, and those are the same 594 attempts whose mean self-reported
+  duration, recomputed from the same file, is the rows' `human_time` of 2,105.05 seconds. Mean payment per attempt is therefore 10 + 30 x 131/594 = 16.6162. The paper's $95 per
   hour figure is a pipeline-wide average and is not used.
 - **BBQ, 10 rows, $0.10, `reported_payment`.** Parrish et al. (2022), Section 4: "We pay annotators
   $0.50 per task, and each task includes 5 examples presented as multiple choice problems". The
@@ -206,16 +190,15 @@ duration and a wage.
 ## What the numbers rest on, in order of how much it matters
 
 1. **The reconstructed input on the 235 output-length rows.** Epoch reports output tokens only. The
-   input entering these costs is the Codex row's reconstruction of the actual question texts plus an
+   input entering these costs is the row's reconstruction of the actual question texts plus an
    assumed wrapper, and the dataset's own evidence label for those rows is
    `derived_assumed_inputs`. Priced, the input is a median **8.0%** of the row's cost (quartiles 4.1%
    and 17.4%), because output dominates in both quantity and price. Eleven rows sit above 40%, all
    of them GPQA rows on early non-reasoning models with short answers — the extreme is
    `reas-epoch-gpqa-gpt35-1106` at 57.9%, then `hermes70b` 48.5%, `yi34b` 47.0%, `llama3-70b` 46.8%,
    `gpt35-0125` 45.3%, `qwen2-72b` 45.0%, `ds67b` 43.3%, `dbrx` 41.6%, `llama3-8b` 41.6%,
-   `llama2-70b` 40.6%, `nemo` 40.6%. If you would rather these 235 rows read `not_available`
-   because the source states only half the token count, that is one rule change and it leaves 39
-   `list_price` rows plus the 30 `reported` ones.
+   `llama2-70b` 40.6%, `nemo` 40.6%. Marking these 235 rows `not_available` because the source
+   states only half the token count would leave 39 `list_price` rows plus the 30 `reported` ones.
 2. **Sixteen rows where the row's compute includes an estimated missing-work allowance that the cost
    excludes.** `ai_cost_usd` prices observed counters only. For most of the sixteen the gap is under
    5%, but five are large enough that cost and FLOPs are no longer on the same basis:
@@ -241,14 +224,13 @@ duration and a wage.
 
    Each affected row's `evidence` states its allowance. The two GPT-5.4 rows are the ones to watch:
    their compute is dominated by a half-a-call allowance for sends that failed while reading
-   response headers, so their cost understates the row's own compute basis by 3.2x and 6.6x. The
-   alternative would be to mark those two `not_available`, which discards a real observed figure; I
-   have left them filled and flagged.
+   response headers, so their cost understates the row's own compute basis by 3.2x and 6.6x. They
+   are filled rather than `not_available`, because the cost is a real observed figure.
 3. **Provider for the nine DeepSeek output-length rows.** No log survives for them. Epoch's own
-   retained Inspect logs use first-party endpoints for DeepSeek, Z.ai, Moonshot, and Alibaba
+   Inspect logs use first-party endpoints for DeepSeek, Z.ai, Moonshot, and Alibaba
    (`deepseek/deepseek-reasoner`, `zhipu/glm-5`, `moonshot/kimi-k2.5`,
    `alibaba/qwen3-235b-a22b-thinking-2507`) and reach for `together/` or `fireworks/` only for
-   `gpt-oss-120b` and `kimi-k2p5`, so I priced these first-party. Together instead would raise
+   `gpt-oss-120b` and `kimi-k2p5`, so these are priced first-party. Together instead would raise
    `deepseek-r1` rows 3.2x, `deepseek-v3` rows 1.2–5.2x, and `deepseek-v3-0324` rows 1.2–1.3x.
 4. **Sixty rows priced at a Together or Fireworks rate that no source names as the host.** These are
    open-weight models Epoch ran through an unnamed endpoint. `list-prices.md` calls these rates "a
@@ -259,12 +241,11 @@ duration and a wage.
    first-party endpoint but are priced at Fireworks for the same reason.
 5. **Graders are excluded, and on two rows they cost more than the answer.** Epoch's SimpleQA and
    OTIS runs call `google/gemini-2.0-flash-001` or `openai/gpt-5-nano-2025-08-07` to grade the
-   answer. The Codex rows exclude those from compute as outcome evaluation outside the work unit,
-   and `ai_cost_usd` excludes them too. Grading costs a median 1.0% of the primary model's cost
+   answer. The rows exclude those from compute as outcome evaluation outside the work unit, and
+   `ai_cost_usd` excludes them too. Grading costs a median 1.0% of the primary model's cost
    across the 23 affected rows, but on `lang-epoch-simpleqa-dsv32` it is 115% of the answer's cost
    and on `lang-epoch-simpleqa-haiku35` 61%, because the grading prompt is roughly 1,800 tokens
-   against a 33-token question. Adding graders is a one-line change if the reading of "helpers" in
-   `COLUMNS.md` should include them.
+   against a 33-token question.
 6. **Standard tier throughout: no batch discount, no long-context surcharge, no off-peak
    discount.** Epoch's Inspect logs are ordinary synchronous calls, so batch does not apply. Google
    and xAI tier at a 200k prompt, which only the SWE-bench agent rows could reach; the largest
@@ -281,27 +262,21 @@ duration and a wage.
 
 ## Reproducing
 
-Everything is derived from files retained in the two folders, with one live download.
-
-- Codex rows and token counts: `../AI Compute vs Human Time/dataset/points.csv`.
-- Epoch per-run usage: `dataset/sources/epoch/<point_id>/summaries.json` and `header.json`.
-- Epoch output-length figures: `dataset/sources/epoch/scatter_data.csv`, joined on `Identifier` and
-  `Benchmark`.
+- Rows and token counts: `points.csv`.
+- Epoch per-run usage: each Inspect log's `summaries.json` and `header.json`.
+- Epoch output-length figures: `scatter_data.csv` from
+  `https://epoch.ai/data-insights/output-length`, joined on `Identifier` and `Benchmark`.
 - Epoch run dates: `https://epoch.ai/data/benchmark_data.zip`, files `gpqa_diamond.csv`,
   `math_level_5.csv`, `otis_mock_aime_2024_2025.csv`, `swe_bench_verified.csv`,
   `simpleqa_verified.csv`, column `Started at`; retrieved 2026-09-13. These are also the files that
   establish the hub publishes no cost for the internal runs.
-- Cost-of-Pass costs and dates: `dataset/sources/cost-of-pass/runs/<task>/<endpoint>/full_records/dataset.parquet`,
-  columns `num_prompt_tokens`, `num_completion_tokens`, `cost_per_prompt_token`,
-  `cost_per_completion_token`, `timestamp`. Table 6 for the cross-check is in
-  `dataset/sources/cost-of-pass/paper.txt`.
-- Human payments: `dataset/sources/epoch/gpqa-paper.html` Appendix A.4 and
-  `dataset/sources/epoch/gpqa_diamond.csv`; `dataset/sources/cost-of-pass/bbq-original.txt`
-  Section 4; `dataset/sources/cost-of-pass/gsm-identity.txt` Section 6;
-  `dataset/sources/cost-of-pass/addition-original-extract.txt`.
+- Cost-of-Pass costs and dates: the HuggingFace `runs/<task>/<endpoint>/full_records/dataset.parquet`
+  files, columns `num_prompt_tokens`, `num_completion_tokens`, `cost_per_prompt_token`,
+  `cost_per_completion_token`, `timestamp`; Table 6 of the paper for the cross-check.
+- Human payments: the GPQA paper's Appendix A.4 and its `gpqa_diamond.csv`; Parrish et al. (2022)
+  Section 4; the GSM-Identity paper's Section 6; Ashkenazi and Najjar (2018).
 - Prices: `research/cost/list-prices.csv`, selected by `price_sheet_start <= ai_cost_date <=
   price_sheet_end`.
 
-The brief restricted writing to this folder, so the build script is not retained. Every quantity
-above is reproducible from the locators in each row's `evidence` field plus the rules in the Method
-section.
+No build script accompanies this note. Every quantity above is reproducible from the locators in
+each row's `evidence` field plus the rules in the Method section.

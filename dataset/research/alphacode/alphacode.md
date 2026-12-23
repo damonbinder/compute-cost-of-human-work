@@ -4,9 +4,7 @@
 
 The point estimates **2.90 × 10¹⁹ FLOPs and 2,100 human active seconds per problem**, averaged over the original 117 CodeContests validation problems. The AI uses 500,000 samples from AlphaCode 41B and 500,000 from AlphaCode 9B, then example-test filtering and clustering to select at most ten submissions. Its reported solve rate is **35.5%**. The human baseline is an experienced competitive programmer, roughly Codeforces 1900–2100, attempting each unfamiliar problem for at most one active hour. **Below** is an estimated comparison with this stronger population; there is no measured human score on the 117-problem set.
 
-Both coordinates are estimates. The sample count, model dimensions and validation result are reported. Large-model sample lengths and physical padding/reuse behavior are not published. Human duration comes from task inspection, with unsuccessful work included.
-
-`compute_evidence=derived_assumed_inputs`: the million-sample workload and 117-problem cohort belong to this observation; 400 decoder steps is an assumed input calibrated from the smaller-model subset, not a borrowed complete task-compute total or a native large-model count.
+The sample count, model dimensions and validation result are reported. Large-model sample lengths and physical padding/reuse behavior are not published; 400 decoder steps is an assumed input calibrated from the smaller-model subset. Human duration comes from task inspection, with unsuccessful work included.
 
 ## Source and work unit
 
@@ -14,11 +12,11 @@ Li et al., [Competition-Level Code Generation with AlphaCode](https://arxiv.org/
 
 The [author-organization CodeContests dataset](https://huggingface.co/datasets/deepmind/code_contests/tree/802411c3010cb00d1b05bad57ca77365a3c699d6) contains the original descriptions, public tests, hidden/generated tests and human programs. `valid.parquet` contains 117 records. Their seven rating-bucket counts exactly match Table A8: 29, 18, 20, 19, 15, 8 and 8. The source split spans July 15–September 20, 2021. All 117 are retained; the point is not conditioned on model success.
 
-The source's separate December 2021 Codeforces competition experiment does **not** establish this point's compute. Appendix D.1 assigns hypothetical 3,750 TPUv4 plus 3,750 TPUv4i resources for two-hour simulated contest timing; this is not measured accelerator work. Appendix D.2 reuses the first generated pool for three evaluations. The exact pool size for that contest simulation was not recovered. We therefore do not multiply peak throughput by two hours or count only ten selected programs, and do not relabel this validation configuration as a native contest result. The original lead `reas-cf-alphacode` is related to this documented configuration, with that distinction retained.
+The source's separate December 2021 Codeforces competition experiment does **not** establish this point's compute. Appendix D.1 assigns hypothetical 3,750 TPUv4 plus 3,750 TPUv4i resources for two-hour simulated contest timing; this is not measured accelerator work. Appendix D.2 reuses the first generated pool for three evaluations. The exact pool size for that contest simulation was not recovered. We therefore do not multiply peak throughput by two hours or count only ten selected programs, and do not relabel this validation configuration as a native contest result.
 
 ## Generation length: original tokens, limited transfer
 
-The authors' [Zenodo release](https://zenodo.org/records/6975437) contains the original visualization website. We retained its unchanged index, vocabulary and 141 `data.json` files. The 833 MB nested archive, including attention tensors, stays in `source-archive/` outside publication. The member CRC32 and hash are recorded in `agent-work/sources/alphacode/acquisition.json`.
+The authors' [Zenodo release](https://zenodo.org/records/6975437) contains the original visualization website. The calculation reads its unchanged index, vocabulary and 141 `data.json` files, extracted from an 833 MB nested archive that also holds attention tensors; the archive itself is not needed.
 
 The website says its regular examples were randomly selected, keeping at most one passing and one failing program per problem and language. Seven additional examples have editorial commentary. Every record has 30 decoder layers and 11 heads, identifying **AlphaCode 1B**, not either large model. Each prompt array has 1,535 displayed positions and decoder arrays have 767, one short of their model sequence dimensions. Blank positions at the ends include padding and suppressed special tokens. We count through the last nonblank code token and allow one additional end-of-code step, capped at 768. The blank rendering does not recover the actual EOS token ID, so that one-position allowance remains an assumption.
 
@@ -67,7 +65,7 @@ The human receives the same plain-text task statement and examples, with a norma
 
 The one-hour cap is an explicit standalone practice-attempt assumption, not a source measurement. It permits substantial work on a difficult individual problem within the scale of the source's multi-hour contests, while avoiding an assumption that a 1900–2100 competitor eventually solves a 3300-rated problem. Unsuccessful hard attempts count at that cap. The source's two-hour contest simulation is context for this choice, not a conversion to a recorded 35-minute human time.
 
-Two problems were selected from each published rating bucket using `random.Random(1172022 + bucket_lower)` on name-sorted records, without looking at model outcomes. All fourteen descriptions, tests, a source human program, timing judgments and reasons are retained in `human-assumptions.json`. The problems require distinct work, rather than merely typing their final code:
+Two problems were selected from each published rating bucket using `random.Random(1172022 + bucket_lower)` on name-sorted records, without looking at model outcomes. All fourteen descriptions, tests, a source human program, timing judgments and reasons are in `human-assumptions.json`. The problems require distinct work, rather than merely typing their final code:
 
 | Bucket; population count | Inspected work | Estimated active minutes for the two examples |
 |---|---|---:|
@@ -79,11 +77,11 @@ Two problems were selected from each published rating bucket using `random.Rando
 | 2800–3100; 8 | Palindromic Hamiltonian Path: path/color-state enumeration. Bridge Club: weighted hypercube pairing. | 60, 60 |
 | 3200–3500; 8 | Stations: advanced interval updates. Gates to Another World: compressed hypercube connectivity. | 60, 60 |
 
-Weighting the two-example bucket means by the full population counts gives **35.4487 minutes**, rounded to **35 minutes / 2,100 seconds** in the CSV. The scenarios in the assumption file give roughly **24–44 minutes**. Allowing 90 minutes instead of 60 on the 31 highest-rated problems gives about **43 minutes**. These ranges describe alternative judgments, not confidence intervals. There are no recorded human attempts behind this estimate, so human_attempts is not_applicable.
+Weighting the two-example bucket means by the full population counts gives **35.4487 minutes**, rounded to **35 minutes / 2,100 seconds** in the CSV. The scenarios in the assumption file give roughly **24–44 minutes**. Allowing 90 minutes instead of 60 on the 31 highest-rated problems gives about **43 minutes**. These ranges describe alternative judgments, not confidence intervals.
 
 The original AlphaCode ensemble's separate contest assessment gives estimated rating 1238 and a mean placement around the middle of participants (§5.1). A 1900–2100 competitor is a substantially stronger algorithmic programmer. A [contemporary contest coach's account](https://codeforces.com/blog/entry/68288) supports that skill distinction, but supplies no task timings or score for these 117 problems; its Elo-MMR table is not silently substituted for Codeforces ratings. Together with the inspected 47 relatively accessible problems at ratings up to 1500 and another 20 at 1600–1900, this supports a **directional below** estimate for the 35.5% AI result. It does not establish a particular human percentage. The larger AI pool and the validation distribution limit transfer from its original contest rating.
 
-Passing CodeContests tests is not proof of complete Codeforces correctness. The source's separate 50-solution audit found false positives and algorithmically slow accepted programs; those percentages concern a selected 1B audit and are not applied numerically to this ensemble. The estimated human target uses the same test-based endpoint. Missing direct human observations and the contest-rating transfer are evidence limitations, not known differences in the assumed assessment; comparison_issues is none_identified.
+Passing CodeContests tests is not proof of complete Codeforces correctness. The source's separate 50-solution audit found false positives and algorithmically slow accepted programs; those percentages concern a selected 1B audit and are not applied numerically to this ensemble. The estimated human target uses the same test-based endpoint.
 
 ## Sensitivities and replay
 
@@ -99,13 +97,11 @@ Passing CodeContests tests is not proof of complete Codeforces correctness. The 
 
 The length, padding and sharing assumptions have much greater numerical importance than the test-input helper. They are alternatives, not a fitted probability distribution.
 
-`recompute.py` requires Python 3 and `pyarrow` (tested with version 25.0.1). It checks every retained source hash, rereads the 117 records and native token arrays, verifies the seeded human selection and produces a new JSON output. It does not call a model or change source evidence. From any working directory:
+`recompute.py` requires Python 3 and `pyarrow` (tested with version 25.0.1). It checks every source file hash, rereads the 117 records and native token arrays, verifies the seeded human selection and writes a new JSON file containing per-model terms, all native example locators, bucket weights and scenario totals. It does not call a model.
 
 ```sh
-python /absolute/path/research/recompute.py \
-  --sources /absolute/path/sources \
-  --human-assumptions /absolute/path/research/human-assumptions.json \
-  --output /new/path/alphacode-calculations.json
+python recompute.py \
+  --sources <source folder> \
+  --human-assumptions human-assumptions.json \
+  --output <new calculations file>
 ```
-
-The retained `calculations.json` contains per-model terms, all native example locators, bucket weights and scenario totals. The original large archive is not needed to replay the calculation.

@@ -26,6 +26,10 @@ Usage:
 
 The published outputs were produced with --points-out candidates/balrog/points.csv and
 --calc-out research/balrog/balrog-crafter-calculations.json.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's rows credit the caching a
+sensibly run version of the task would use (research/balrog.md), applied by
+research/caching/recompute_cached.py and research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the rows it changed.
 """
 import argparse
 import csv

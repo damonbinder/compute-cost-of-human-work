@@ -11,7 +11,7 @@ The public replay's own Javascript identifies these read-only endpoints:
 - `/village/api/events?villageId=00ebc425-074c-466f-ab2d-5aa2efa445aa&page=1&date=2025-10-13`
 - `/village/api/computer-use-sessions?villageId=00ebc425-074c-466f-ab2d-5aa2efa445aa&date=2025-10-13`
 
-Retained JSON includes the original messages, commands, tool outputs, session IDs and native Anthropic usage. `selection.json` names every included session and cutoff. The unfiltered downloads are preserved outside the publication sources in `source-archive/`; publication copies select eight sessions and the two agents' events plus human messages, without changing retained record values. The API includes some old sessions despite the date filter, so selection is by actual timestamps and session IDs.
+Their JSON includes the original messages, commands, tool outputs, session IDs and native Anthropic usage. `selection.json` names every included session and cutoff: eight sessions, and the two agents' events plus human messages. The API includes some old sessions despite the date filter, so selection is by actual timestamps and session IDs.
 
 The [publisher's data card](https://huggingface.co/datasets/aidigestorg/ai-village) distinguishes original turns from generated recaps, warns that agents can misreport, and says exact LLM-call prompts are not exported. Its full download requires reviewed access; this collection uses the independently public replay. Its website-goal recap is a source lead, not the evidence for the delivered code.
 
@@ -49,7 +49,7 @@ Sonnet's first deployment was `resonant-gecko-15152c.netlify.app`. A human admin
 | Estimated consolidation input plus output |114,125|187,170|
 | GPT-5-Codex fresh text tokens |4,950|62,064|
 
-Computer-call counts exclude synthetic initial mouse moves with zero usage. They retain failed actions and all paid native outputs. Native message IDs are unique in the selected calls. Some computer turns also create an `AGENT_TALK` event with the same content and counters; those are removed from the event sum. A controller call can produce both a start-session event and a chat event, which are also deduplicated using identical counters within one second. The calculator retains the pairwise match audit.
+Computer-call counts exclude synthetic initial mouse moves with zero usage. They retain failed actions and all paid native outputs. Native message IDs are unique in the selected calls. Some computer turns also create an `AGENT_TALK` event with the same content and counters; those are removed from the event sum. A controller call can produce both a start-session event and a chat event, which are also deduplicated using identical counters within one second. `recompute.py` writes the pairwise match audit.
 
 Native Anthropic input and output counters have their provider meanings: add ordinary input, cache creation and output; do not add known cache reads to the parameter-multiplication term. Output already includes thinking. The scalar controller events do not retain cache creation/read fields. Their reported input plus output is the central contribution, assuming no omitted cache creation. The sensitivity adding another complete observed controller-input total shows the effect of missing creation. A small reported scalar input is not evidence of zero cache activity.
 
@@ -61,7 +61,7 @@ The actual stderr identifies OpenAI Codex CLI 0.46.0, `gpt-5-codex`, and the dis
 
 Opus has one completed invocation reporting 4,950 fresh tokens. Sonnet has six completed invocations totaling 52,064, plus one 180-second timeout. The later read of the file shows that this first timeout had produced a substantial page before the next command replaced it. Central timeout allowance: 10,000 fresh helper tokens; scenarios 4,000–40,000. This is inferred work, not a throughput calculation from 180 seconds. All helper work, including this discarded page, is included.
 
-[OpenAI's release](https://openai.com/index/introducing-upgrades-to-codex/) establishes GPT-5-Codex as a GPT-5 derivative first available in Codex on 15 September 2025; API-key availability followed 23 September. The alias was updated over time, so the exact October snapshot is unresolved. Its 100B active-parameter prior transfers the shared assumed GPT-5 registry value; OpenAI does not disclose its size. The two primary model rows are unchanged registry copies: 180B for Opus 4.1 and 100B for Sonnet 4.5. The calculator varies all active-size priors by 0.5–2.
+[OpenAI's release](https://openai.com/index/introducing-upgrades-to-codex/) establishes GPT-5-Codex as a GPT-5 derivative first available in Codex on 15 September 2025; API-key availability followed 23 September. The alias was updated over time, so the exact October snapshot is unresolved. Its 100B active-parameter prior transfers the shared assumed GPT-5 registry value; OpenAI does not disclose its size. The two primary models use the registry priors: 180B for Opus 4.1 and 100B for Sonnet 4.5. The calculator varies all active-size priors by 0.5–2.
 
 ## Screenshot and text separation
 
@@ -75,7 +75,7 @@ The backbone term applies 2 × active parameters to all fresh combined positions
 
 ## Result and replay
 
-Total central compute is 3.378203104093907e17 FLOPs for Opus and 2.4034310967388045e17 for Sonnet. Use `operation_count` and `derived_assumed_inputs`: model sizes, missing consolidation, screenshot split/frontend and the Sonnet timeout are estimated. Full native-prefix alternatives, retaining known cache reads, are in `calculations.json` for comparison only.
+Total central compute is 3.378203104093907e17 FLOPs for Opus and 2.4034310967388045e17 for Sonnet. Model sizes, missing consolidation, screenshot split/frontend and the Sonnet timeout are estimated. The script also writes full native-prefix alternatives, retaining known cache reads, for comparison only.
 
 Run from any working directory:
 
@@ -83,4 +83,4 @@ Run from any working directory:
 python3 /absolute/path/research/recompute.py --source-dir /absolute/path/sources --selection /absolute/path/research/selection.json --output-dir /absolute/path/replay-output
 ```
 
-The dependency is `tiktoken` with `cl100k_base`; it only tokenizes the retained summaries. The script checks usage mirrors, message IDs, source diffs and original artifact hashes. `calculations.json` retains each included native counter, helper value, controller record and sensitivity. The reported precision preserves arithmetic, not measurement accuracy.
+The source directory holds the JSON downloaded from the two endpoints above. The dependency is `tiktoken` with `cl100k_base`; it only tokenizes the session summaries. The script checks usage mirrors, message IDs, source diffs and original artifact hashes, and writes `calculations.json` with each included native counter, helper value, controller record and sensitivity. The reported precision preserves arithmetic, not measurement accuracy.

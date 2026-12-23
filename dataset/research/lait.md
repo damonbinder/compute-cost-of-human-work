@@ -1,50 +1,25 @@
 # LAIT — agentic literary translation of novel openings (arXiv 2606.26040)
 
-*Created 2026-09-13 12:00.*
-*Last revised 2026-09-13 12:58 — Revision 1, applying the three required corrections in
-`reviews/lait-independent.md`; see `candidates/lait/REVISION.md`.*
-
 ## Summary
 
-**One candidate row, `lang-lait-novel-opening-gpt54`: 3.47e17 FLOPs against 72,744 human
-active seconds (20.2 hours), i.e. 4.8e12 FLOPs per human-second, labelled `below`.** The
+**One row, `lang-lait-novel-opening-gpt54`: 3.81e17 FLOPs against 72,744 human
+active seconds (20.2 hours), i.e. 5.2e12 FLOPs per human-second, labelled `below`.** The
+compute is the 3.47e17 weight term derived below plus the attention term, a further 9.6%. The
 work unit is one ~7,600-word opening excerpt of a recently published novel translated
 from French, Polish or Japanese into publishable English; the aggregate row stands for
 all 15 evaluation books, which is the only unit the evidence supports (see
 [One row or fifteen](#one-row-or-fifteen)). The pipeline's *workload structure* is
 measured — 217 source chunks and 1,449 agent jobs across the 15 evaluation runs, recovered
 from the repository's own withheld-file manifest — but the *tokens per job* are modelled,
-so the honest range is **1.9e17 to 5.9e17**. Human time is a transfer of Toral, Wieling &
+and sweeping those token assumptions moves the weight term over **1.9e17 to 5.9e17**. The
+row's `compute_flops_low` and `compute_flops_high`, 1.57e17 and 9.29e17, are instead the
+dataset-wide active-parameter range of
+[the compute_flops range](compute-range/compute-range.md). Human time is a transfer of Toral, Wieling &
 Way's (2018) keystroke-logged 503 words per hour for professional literary translation
 from scratch, with revision scenarios reaching 22.7 hours.
 
-**TransLaw (arXiv 2507.00875v2) gets no row.** Its US$0.35 API figure cannot be converted
-to tokens: no snapshot, no price date, no input/output split, and the figure is smaller
-than the arithmetic floor for the deliverable it claims to have produced. See
-[TransLaw disposition](#translaw-disposition).
-
-Three things a reviewer should look at first:
-
-1. **The compute estimate is mostly a model of agent-harness overhead, not of
-   translation.** A `translate` job carries about 1,350 tokens of actual task content —
-   the source chunk plus two boundary contexts — inside a modelled 6,800-token prefix.
-   Harness prefix size and reasoning volume move the answer 1.44x and 1.65x across their
-   declared bands and are the two assumptions worth arguing about. Everything structural
-   is now measured.
-2. **The scout's note was wrong about the usage counters, and the repository proves it
-   twice.** `agents_pipeline/core/executor.py` writes `input_tokens`, `output_tokens`,
-   `cached_input_tokens` and `total_cost_usd` per job into
-   `<run_dir>/metrics/run_summary.json`, and `docs/release/withheld-files.tsv` lists
-   exactly 31 such files as withheld — the same 31 the paper says have job metrics. The
-   measurement exists and one email would replace this whole derivation.
-3. **`below` versus `match` is a real call.** Readers could not tell MT from HT (17/30,
-   p=.585) and split 19–11 at excerpt level (p=.148), but preferred HT 522–250 at chunk
-   level (p=.011) with 4.0x odds on acceptability as a published translation (p=.0069).
-   The reasoning is in [Performance](#performance).
-
-Point ID: `lang-lait-novel-opening-gpt54`. No new model records: `claude-opus-4-6` and
-`gpt-5.4-2026-03-05` both already exist in `../AI Compute vs Human Time/dataset/models.csv`
-at 2.0e11 FLOPs per token, and `candidates/lait/models.csv` is headers only.
+The two models, `claude-opus-4-6` and `gpt-5.4-2026-03-05`, both take 2.0e11 FLOPs per
+token from `models.csv`.
 
 ---
 
@@ -53,11 +28,7 @@ at 2.0e11 FLOPs per token, and `candidates/lait/models.csv` is headers only.
 Ferstler Y, Podoxin A, Brassington T, Grundkiewicz R, Taboada M, Karpinska M. *AI
 translation of literary texts is 'fine', but readers still prefer human translations.*
 arXiv:2606.26040v1 [cs.CL], 24 June 2026. Code and artifacts at
-`https://github.com/Yves575/lait`. Retained text at
-`agent-work/sources/lait/lait-2606.26040v1-text.txt`, key passages and tables at
-`agent-work/sources/lait/lait-paper-extracts.md`, every value used transcribed into
-`agent-work/sources/lait/lait-source-values.json`, and provenance for all retained files in
-`agent-work/sources/lait/MANIFEST.md`.
+`https://github.com/Yves575/lait`.
 
 Reported, and used here:
 
@@ -65,8 +36,7 @@ Reported, and used here:
   and machine-translation token counts (`tiktoken` `o200k_base`) and whitespace word
   counts.
 - **Table 7** — per-book word and token counts of each of the five candidate pipelines'
-  output over the 16 development books. Context only: nothing in the row depends on it now
-  that the run inventory is measured.
+  output over the 16 development books. Context only: nothing in the row depends on it.
 - **Tables 8 and 9** — run counts by group, language and gate verdict; 35 completed runs,
   441 source chunks, 1,059 chunk-cycle artifacts, 31 runs with job-metric logs, 2,930
   logged agent jobs including 19 failures, 74 final-gate flagged chunks.
@@ -93,10 +63,7 @@ Not reported, and therefore modelled here:
 
 ### The measurement exists and is withheld
 
-The scouting note (`research/scouting/book-length-text.md`) concluded that `runner.py`
-records only `duration_seconds` and that the withheld run workspaces "almost certainly
-hold wall-clock, not tokens". That is wrong. `agents_pipeline/core/executor.py`, retained
-at `agent-work/sources/lait/repo/agents_pipeline-core-executor.py`, builds a per-job metric record
+`agents_pipeline/core/executor.py` builds a per-job metric record
 containing `input_tokens`, `output_tokens`, `cached_input_tokens` and `total_cost_usd`
 (lines 111–135), populated by `_extract_usage_summary` from the Claude `result` event and
 the Codex `turn.completed` event (lines 773–809), and appends it to
@@ -107,9 +74,8 @@ out of that file, which is why grepping the runner alone misses it.
 paths matching `runs/*/metrics/run_summary.json`, one per run, against Table 9's *"Runs
 with job-metric logs 31"*.
 
-Per `DECISIONS.md` no outreach is made at this stage. The row is
-`derived_assumed_inputs` reconstructing a quantity that was measured, not one that was
-never recorded.
+The row therefore reconstructs a quantity that was measured but not published, not one
+that was never recorded.
 
 ### The README contradicts the config, and the config wins
 
@@ -199,11 +165,11 @@ against building fifteen rows is entirely about the other axis and the labels:
 
 So: one row, work unit "one excerpt", `compute_statistic = mean` over the 15 evaluation
 runs, `ai_attempts = 15`. The aggregate over all 15 books, if it is ever wanted, is
-5.21e18 FLOPs against 818,374 human seconds; it is in
-`agent-work/derived/lait/lait-calculations.json` under `aggregate_15_books` and is not a row.
+5.21e18 FLOPs against 818,374 human seconds; `compute_lait.py` reports it as
+`aggregate_15_books`, and it is not a row.
 
 The four multilingual case-study runs (Japanese→French/Polish/Spanish and
-Polish→Japanese) are **not drafted**. Same pipeline, but one reader each, no aligned close
+Polish→Japanese) are **not rows**. Same pipeline, but one reader each, no aligned close
 reading, and a result different in kind: 4 of 5 readers identified the MT correctly with
 mean confidence 4.4/5, and HT was strongly preferred. They would need their own
 performance treatment and their own output geometry, and neither is supported by what the
@@ -215,7 +181,7 @@ paper publishes about them.
 
 ### The stage graph
 
-From `agents_pipeline/README.md` and `runner.py`, retained under `agent-work/sources/lait/repo/`:
+From `agents_pipeline/README.md` and `runner.py`:
 
 1. **`style_analysis`** — once per run. Reads the full source excerpt, writes
    `outputs/style_bible.json`.
@@ -246,9 +212,7 @@ families are directly countable:
   the filename.
 
 So the workload structure does not have to be inferred. `research/lait/compute_lait.py`
-counts it from the retained copy at
-`agent-work/sources/lait/repo/docs-release-withheld-files.tsv`, and the corpus totals reproduce
-Table 9 exactly:
+counts it from that manifest, and the corpus totals reproduce Table 9 exactly:
 
 | Check | From the manifest | Published |
 |---|---:|---:|
@@ -310,12 +274,10 @@ they cannot be part of the 207 excess records. Nothing in this row depends on th
 
 ## Compute
 
-`compute_method` is `params_tokens`: tokens times each model's `flops_per_token`, with the
-per-model split in `compute_source`. `compute_evidence` is `derived_assumed_inputs` —
-structure measured, tokens per job modelled. The full derivation is
-`research/lait/compute_lait.py`, whose output is `agent-work/derived/lait/lait-calculations.json`;
-it takes explicit source, prompt, model-CSV, withheld-manifest and output paths and reads
-nothing else.
+Compute is tokens times each model's `flops_per_token`, with the per-model split in
+`compute_source`: structure measured, tokens per job modelled. The full derivation is
+`research/lait/compute_lait.py`; it takes explicit source, prompt, model-CSV,
+withheld-manifest and output paths and reads nothing else.
 
 ### What an agent job costs
 
@@ -332,7 +294,7 @@ Four components per job, three of them modelled:
 | Component | Basis |
 |---|---|
 | Harness prefix (system prompt plus tool schemas) | Assumed, 3,500 tokens central, 1,500–8,000 |
-| Prompt template | **Measured** from the retained prompt files with `o200k_base` |
+| Prompt template | **Measured** from the repository's prompt files with `o200k_base` |
 | Substituted content and file reads | Derived from Table 1 quantities and the prompt and runner code |
 | Reasoning and written output | Assumed per stage, swept 0.5x to 2x |
 
@@ -353,8 +315,7 @@ the conversation is written to cache about once and read many times; the dataset
 fresh input and cache creation and excludes cache reads. Counted tokens per job are
 therefore the distinct conversation content once on the input side, plus the generated
 tokens twice — once as generation and once as the re-entry of the assistant's own output
-into the next turn's prefix, which is `DECISIONS.md`'s rule and the accepted Portal
-convention. `tokens_accounting` is `input_cache_creation_output`.
+into the next turn's prefix, the dataset's rule for re-entered output.
 
 ### Result
 
@@ -428,9 +389,10 @@ Named scenarios outside the grid:
 | 30B active parameters instead of 100B | 1.04e17 | 0.30 |
 | 300B active parameters instead of 100B | 1.04e18 | 3.00 |
 
-The no-caching scenario sits just above the grid's upper end, so the stated range **1.9e17
-to 5.9e17** is a parameter range and the no-caching case is 1.3% outside it. The active-parameter prior is a dataset-wide assumption under separate
-review and is not folded into the range.
+The no-caching scenario sits just above the grid's upper end, so the grid's **1.9e17
+to 5.9e17** spans the token assumptions and the no-caching case is 1.3% outside it. The
+active-parameter prior is a dataset-wide assumption and is not folded into that grid; it is
+what sets the row's `compute_flops_low` and `compute_flops_high`.
 
 **Cached-context attention.** The parameter term stays on the `2 x active_parameters`
 convention and the attention term, since folded into `compute_flops` by
@@ -445,24 +407,27 @@ each job's own conversation, with a token-weighted mean context of 15,852:
 | L=96, d_model=12288 | 5.06e16 | 0.146 |
 
 A 6.5–15% one-sided understatement, far smaller than the Portal row's 1.4–3.1x, because
-LAIT's jobs are 97 short conversations rather than one long one. It does not change the
-row.
+LAIT's jobs are 97 short conversations rather than one long one. The row itself takes the
+dataset-wide recipe of [the attention correction](attention-correction.md): the GPT-5.4
+record's shape (52 layers, width 10,240) and a mean context of 9,000 positions give an
+attention ratio of 0.096, inside the band above, and `compute_flops` = 3.474e17 × 1.096 =
+3.81e17.
 
 ### Two independent checks
 
-**The transfer anchor.** `DECISIONS.md` sets k = 1 + r = 5.2 total counted tokens per
-generated token (band 4.5–6.3), transferred from Meta FAIR's textbook run, and notes that
-the anchor is an upper one for long-output harnesses because Meta's agents were
+**The transfer anchor.** The dataset's transfer anchor is k = 1 + r = 5.2 total counted
+tokens per generated token (band 4.5–6.3), from Meta FAIR's textbook run, and the anchor
+is an upper one for long-output harnesses because Meta's agents were
 short-output and file-read-heavy. This reconstruction gives **k = 4.52**, at the bottom of
-the band, in the direction the decision predicts: LAIT's jobs write literary prose and
+the band, in the direction that predicts: LAIT's jobs write literary prose and
 structured review JSON rather than reading many files. Applying k = 5.2 to the modelled
 output instead would give 2.00e6 tokens and 4.00e17 FLOPs, 1.15x central and inside the
 range. This is the check that carries weight.
 
 **List prices against the subscription — a weak check, offered as one.** Nothing in the
 token model uses the $400. Pricing the modelled workload at the two models' list rates —
-Opus 4.6 at $5/$25 per MTok, GPT-5.4 at $2.50/$15, from
-`agent-work/sources/lait/model-list-prices-2026-09-13.md`, with re-entered output billed as input —
+Opus 4.6 at $5/$25 per MTok, GPT-5.4 at $2.50/$15, as listed on 2026-09-13, with re-entered
+output billed as input —
 gives **$11.82 per evaluation book and $360 for all 35 runs, against the $400 the authors
 paid**. Do not read that as agreement. A subscription is not a budget constraint on token
 value: it exists to deliver list-price tokens worth several times its fee, so the $400
@@ -478,9 +443,7 @@ their "prohibitively expensive" — a reconstruction is not a measurement.
 
 No timing evidence exists for these books or these translators. The transfer donor is
 Toral A, Wieling M, Way A, *Post-editing Effort of a Novel With Statistical and Neural
-Machine Translation*, Frontiers in Digital Humanities 5:9, 2018, retained at
-`agent-work/sources/lait/toral-2018-frontiers-text.txt` with the checked extracts at
-`agent-work/sources/lait/toral-2018-extract.md`. It is the one keystroke-logged study of literary
+Machine Translation*, Frontiers in Digital Humanities 5:9, 2018. It is the one keystroke-logged study of literary
 translation productivity.
 
 What it measured, verified against the text:
@@ -518,7 +481,7 @@ Plitt & Masselot, i.e. source words, while LAIT's 7,623 is target words; for
 English→Catalan the two differ by under ~10%, so this moves the answer less than the other
 gaps.
 
-Scenarios, all in `lait-calculations.json`:
+Scenarios, all computed by `compute_lait.py`:
 
 | Scenario | Hours | Seconds |
 |---|---:|---:|
@@ -534,18 +497,9 @@ a draft rather than that. The central therefore moves up one row of this table, 
 mean plus one self-revision pass at three times drafting speed: **20.2 hours, 72,744 s**.
 `human_time_low` is the first-pass-only transfer, 54,558 s, which is what the donor timings
 actually measure and is the case where the first pass needs no revision. `human_time_high`
-stays at the 219,542 s of the 125-words-an-hour trade guidance. A reviewer who thinks the row should also carry the
-editorial response should read 22.7 hours instead, which moves FLOPs per human-second from
-4.8e12 to about 4.2e12.
-
-### Field values
-
-`human_time_evidence = transferred_timings`; `human_time_method = estimated`, following
-both `AGENTS.md` ("transfers to a different population are estimated") and the dataset's
-own practice, where 81 `transferred_timings` rows never use `work_rate` and 69 use
-`estimated` with `point_estimate` and `all`. `human_time_statistic = point_estimate`;
-`human_time_subset = all` (all 66 donor from-scratch jobs, none excluded);
-`human_attempts = 66`. `human_skill = expert`; `human_time_scope = task_performance`.
+is the 219,542 s of the 125-words-an-hour trade guidance. Carrying the editorial response
+as well would give 22.7 hours, which moves FLOPs per human-second from 4.8e12 to about
+4.2e12.
 
 The reader-side timing in the paper — $110 per book for *"approximately 4h per book"* of
 reading and annotation — is not a candidate donor. It is the cost of *evaluating* two
@@ -618,115 +572,9 @@ Not flagged, and why:
 - **`different_assessment`** does not apply: both versions were judged by the same 15
   readers under the same protocol, in a counterbalanced within-subjects design. That the
   readers are avid readers rather than professional reviewers or translators is a property
-  of the assessment as a whole, not a difference between the two sides, and it belongs in
-  `notes` — which it gets.
+  of the assessment as a whole, not a difference between the two sides, and the row's
+  `notes` record it.
 - **`different_task`** does not apply: both sides rendered the same source passage into the
   same target language at the same length.
 - **`different_attempt_selection`** does not apply: all 15 evaluation runs were evaluated
   regardless of gate verdict.
-
----
-
-## Row
-
-`lang-lait-novel-opening-gpt54`, in `candidates/lait/points.csv`. Checked against the 1,495
-existing point IDs across `../AI Compute vs Human Time/dataset/points.csv` and this
-folder's `points.csv`; the `lang-` prefix follows `lang-translate-zhen-microsoft-combo6`
-and `lang-translate-chat-nllb33b-en-nl`.
-
-| Field | Value |
-|---|---|
-| `task_category` | `writing_media` (COLUMNS: "includes translation and summarization of supplied material") |
-| `model_id` | `gpt-5.4-2026-03-05` |
-| `compute_scope` | `inference` |
-| `compute_flops` | 3.474e17 |
-| `tokens` | 1737000 |
-| `tokens_accounting` | `input_cache_creation_output` |
-| `compute_method` | `params_tokens` |
-| `compute_evidence` | `derived_assumed_inputs` |
-| `compute_statistic` | `mean` |
-| `compute_subset` | `all` |
-| `ai_attempts` | 15 |
-| `human_skill` | `expert` |
-| `human_time_scope` | `task_performance` |
-| `human_time` | 72744 |
-| `human_time_evidence` | `transferred_timings` |
-| `human_time_method` | `estimated` |
-| `human_time_statistic` | `point_estimate` |
-| `human_time_subset` | `all` |
-| `human_attempts` | 66 |
-| `performance_vs_human` | `below` |
-| `comparison_issues` | `different_inputs_or_tools; different_human_baseline` |
-
-Implied ratio: **6.4e12 FLOPs per human-second**, range 3.5e12 to 1.1e13 on the compute
-grid alone, or 2.3e12 to 1.1e13 once the human revision scenarios are allowed.
-
-`candidates/lait/models.csv` is headers only: both models already exist canonically in
-`../AI Compute vs Human Time/dataset/models.csv` with `flops_per_token` 2.0e11 and
-`active_parameters` 1.0e11 `estimated`, and this row uses them unchanged.
-
----
-
-## TransLaw disposition
-
-Xuan H, Kit C, *TransLaw*, arXiv:2507.00875v2, 29 January 2026. Retained at
-`agent-work/sources/lait/translaw-2507.00875v2-text.txt`, with the cost passage and the floor
-arithmetic at `agent-work/sources/lait/translaw-cost-extract.md`. **No row drafted.**
-
-The study is otherwise attractive: one real deliverable (HKCFA judgment FACC No. 1 of 2021,
-11,585 English words / 12,029 English tokens → 19,478 Chinese tokens, 200 paragraph
-pairs), a genuine professional baseline (the official Hong Kong government bilingual
-translation), and 10 certified professional legal translators scoring both on accuracy,
-coherence and cohesion, and style. Seven role-based GPT-4o agents.
-
-The compute evidence fails `DECISIONS.md`'s cost-only test, which requires an explicit
-cost-to-token conversion using documented prices at the run date. All three parts fail, and
-the third is disqualifying on its own:
-
-1. **No price date and no snapshot.** The paper never dates its runs and Table 6 records
-   GPT-4o only as `Size N/A, Seq_len 8192, API`, with no snapshot string anywhere in the
-   paper. The same table lists DeepSeek-V3 as 16B and DeepSeek-R1 as 32B against their
-   published 671B MoE, so the model metadata is not reliable enough to pin a price. (The
-   8,192 is a uniform run setting across every row of that table, not a claimed context
-   window, so it carries no weight on its own.) Between `gpt-4o-2024-05-13` ($5/$15 per
-   MTok) and `gpt-4o-2024-08-06` ($2.50/$10) the conversion moves 2x.
-2. **No input/output split** for a seven-agent pipeline, which is the parameter the
-   conversion turns on.
-3. **The figure is below the arithmetic floor for its own deliverable.** At
-   `gpt-4o-2024-08-06` prices the cheapest possible run that emits the 19,478 Chinese
-   tokens once and reads the 12,029 English tokens once costs 19,478 x $10/MTok + 12,029 x
-   $2.50/MTok = **$0.225**. The reported US$0.35 leaves $0.125 for a legal-terminology
-   parsing agent, a semantic-alignment reviewer, a terminology reviewer, a citation
-   reviewer, a style reviewer and a command module. At the earlier snapshot's prices the
-   floor alone is $0.352, above the reported total. And the paper reports the seven-agent
-   system as *cheaper* than a single-agent GPT-4o pass on the same text ($0.35 against
-   $0.39, "10.26%" saving), which cannot be true of a strict superset of the work.
-
-The human side is a **price, not a duration**: US$1,390.20 at the ATA's recommended
-US$0.12-per-word minimum. Converting it to active hours needs an hourly rate the paper does
-not state, and a per-word agency price includes overhead and margin, so the conversion is
-unanchored. It could be avoided — applying a throughput rate directly to 11,585 words gives
-23 hours at the Toral 503 words/hour transfer or 39 hours at a 300-words/hour
-legal-translation rate — but the compute side fails regardless, so the question is moot.
-
-**Reconsider if** the authors publish token counts or a dated per-agent cost breakdown. The
-performance and human-baseline sides are strong enough that the row would be worth
-building.
-
----
-
-## Other leads from the scouting inventory
-
-Reconciled against `research/scouting/book-length-text.md` so the source collection is not
-re-searched:
-
-| Lead | Disposition |
-|---|---|
-| LAIT 15 evaluation books | **One aggregate row**, above |
-| LAIT 4 multilingual case-study runs | Not drafted; one reader each, no aligned close reading, different output geometry |
-| LAIT 16 development books | Not drafted; no reader evaluation, and the five-way rater comparison is a pipeline selection, not a human baseline |
-| TransLaw | **No row**; compute fails the cost-only test |
-| TransLaw single-agent GPT-4o configuration | No row; same failure, and the $0.39 is subject to the same floor argument |
-| AutoFiction, GlobeScribe, Nuanxed, HarperCollins France | No published methodology or quality data |
-| SwiLTra-Bench, SEGALE, LITEVAL-CORPUS, DITING, WebNovelBench | Wrong work unit (paragraph, chapter or sentence), or no matched human deliverable |
-| "Towards Human-Level Book-Writing Capability" | No token counts, no human evaluation |

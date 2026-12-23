@@ -1,19 +1,15 @@
 # TextQuests — four 25-game Infocom suite runs against community completion times
 
-*Created 2026-09-13 18:06.*
-*Revision 1, 2026-09-13 18:58, on the independent review at
-`reviews/textquests-independent.md`; change log in `candidates/textquests/REVISION.md`.*
-
 ## Summary
 
 TextQuests (arXiv:2507.23701) ran twelve whole-suite evaluations — six models in each of two
 clue modes — over the 25 Infocom interactive fiction games, and published per-mode input,
 cache and output token totals for all twelve in Appendix E. Four of those twelve cells clear
 the exclusion rule and become rows: the **With Clues** runs of o3, Gemini 2.5 Pro, Claude Opus
-4 and Claude Sonnet 4, at **1.06e18 to 8.44e18 FLOPs** against **646,708 human seconds** (179.6
-hours) for the same 25 games, all `below`. The other eight token-bearing cells, the 58 cells of
-the 29 leaderboard models with no published tokens, and the 12 individual games the four
-models finished are recorded in `candidates/textquests/dispositions.csv`.
+4 and Claude Sonnet 4, at **1.61e18 to 1.00e19 FLOPs** against **646,708 human seconds** (179.6
+hours) for the same 25 games, all `below`. The parameter term alone is 1.06e18 to 8.44e18; the
+rest is the attention term. The other eight token-bearing cells fall below the
+exclusion rule, and the other 29 leaderboard models publish no tokens.
 
 The rows are **suite-level, not per-game**, and the reason is on both sides of the ledger: the
 token table is a 25-game total with no per-game split and no per-game step counts, and two of
@@ -31,15 +27,14 @@ Three things determine the numbers, in descending order.
    hours", 4.17x the IFDB figure. Ten of the 26 votes record hint use, which matches the With
    Clues mode these rows are built on, so the IFDB figure is the matched comparator and the
    1983 one is an unaided upper scenario. [Human baseline](#human-baseline).
-2. **HowLongToBeat, the source the two accepted game rows in this folder used, is unreachable
-   from this environment.** Four independent routes refuse it, including HowLongToBeat's own
-   edge returning 403 to a plain request, so no per-game cross-check against it exists here.
-   [HowLongToBeat is unreachable](#howlongtobeat-is-unreachable).
+2. **No HowLongToBeat cross-check.** HowLongToBeat, the source the Portal and Factorio rows
+   used, was not read for these games, so no per-game cross-check against it exists.
 3. **Cached-context attention runs one way and is large**, because these runs re-read a
    40,000 to 51,000-token prefix on every one of roughly 12,500 calls. At the bracketing
-   shapes it adds 0.27x to 1.94x on top of the parameter-only value, and
-   `research/attention-correction.md` folds it into `compute_flops`. Its size is
-   uncertain in both directions, since the call count is nominal rather than a bound.
+   shapes it adds 0.27x to 1.94x on top of the parameter-only value. The rows take
+   [the attention correction](attention-correction.md)'s recipe, each model record's shape at a
+   45,000-position context, which adds 0.18x to 0.60x. Its size is uncertain in both
+   directions, since the call count is nominal rather than a bound.
    [Compute scenarios](#compute-scenarios).
 
 Everything else is read off the paper's own table, the released harness at a pinned commit,
@@ -50,15 +45,11 @@ the live leaderboard's data array, and the game files in the repository.
 ### The benchmark and the runs
 
 Paper: `https://arxiv.org/abs/2507.23701`, v1 31 Jul 2025, v2 11 Aug 2025, v3 13 Aug 2025.
-Tables and the verbatim evaluation-setting text are retained in
-`agent-work/sources/textquests/textquests-paper-tables-2026-09-13.md`; the token table is also
-machine-readable in `agent-work/sources/textquests/textquests-token-table-2026-09-13.json`.
 Harness: `https://github.com/centerforaisafety/textquests`, cloned 2026-09-13 at commit
-`18dc472618cc522dfaad04fec19fae775a87860f`, excerpted in
-`agent-work/sources/textquests/textquests-harness-extracts.md`. Leaderboard: the `{model, noClues,
+`18dc472618cc522dfaad04fec19fae775a87860f`. Leaderboard: the `{model, noClues,
 withClues, completedGames, noCluesCompletedGames}` array embedded in
 `https://www.textquests.ai/_next/static/chunks/app/page-405dffcbe9e7190f.js`, parsed whole
-into `agent-work/sources/textquests/textquests-leaderboard-2026-09-13.json` (35 models).
+(35 models).
 
 A run is 25 concurrent game sessions under one model and one clue mode. Each session is up to
 500 parser commands and stops early if the game is finished. The agent's context is the
@@ -70,10 +61,9 @@ verbosity. `restore {step_id}` returns the game to any earlier step; the environ
 autosaves every step.
 
 The two clue modes differ only in whether the InvisiClues text is in the system prompt.
-Measured from the repository's own game files with the `o200k_base` tokenizer
-(`agent-work/sources/textquests/game-context-sizes-2026-09-13.json`): the feelies total 168,013
-tokens over the 25 games and the InvisiClues 191,988, so With Clues adds a mean 7,680 tokens
-to each game's opening context. The same file carries each game's optimal walkthrough length,
+Measured from the repository's own game files with the `o200k_base` tokenizer, the feelies
+total 168,013 tokens over the 25 games and the InvisiClues 191,988, so With Clues adds a mean
+7,680 tokens to each game's opening context. The same files give each game's optimal walkthrough length,
 82 commands for The Witness up to 604 for Trinity, 6,739 in total.
 
 **Model identity.** `model_configs.yaml` at the pinned commit resolves `o3-high` to
@@ -85,8 +75,7 @@ config's `max_tokens` and 16,000 its `budget_tokens`, so the caption is loose an
 used here is the config's. The paper's Table 5 column is labelled "Claude Opus 4.0", and there
 is no `claude-opus-4-0` entry
 in the released config, only `claude-opus-4-1` with the same generation block. Registry IDs
-used, unchanged from the Codex registry with their inherited priors and copied into
-`agent-work/sources/textquests/model-coefficients-2026-09-13.json`:
+used:
 
 | Table 5 column | model_id | FLOPs per token | Active parameters | Basis |
 |---|---|---:|---:|---|
@@ -97,11 +86,7 @@ used, unchanged from the Codex registry with their inherited priors and copied i
 | GPT-4.1 | gpt-4.1-2025-04-14 | 1.0e11 | 5.0e10 | estimated |
 | GPT-4.1-mini | gpt-4.1-mini-2025-04-14 | 4.8e10 | 2.4e10 | estimated |
 
-No new model IDs are minted, so `candidates/textquests/models.csv` carries only its header.
-
 ### What the published token counters contain
-
-This is the one reading the whole compute side turns on, so it is argued rather than asserted.
 
 Table 5 prints, for each model and mode, `Max Input Tokens`, `Max Output Tokens`, `Total Input
 Tokens`, an indented `Cache Tokens`, and `Total Output Tokens`. `src/llm_agents.py` shows what
@@ -127,8 +112,7 @@ counted tokens = Total Input Tokens - Cache Tokens + Total Output Tokens
 ```
 
 which is exactly COLUMNS' `params_tokens` rule — fresh input plus cache creation plus output,
-cache reads excluded. Under DECISIONS' cache-counter ruling this row set states the form: the
-OpenAI and Gemini columns are the partitioned form (cached inside input), the Anthropic
+cache reads excluded. The OpenAI and Gemini columns are the partitioned form (cached inside input), the Anthropic
 columns the additive form with reads added back by the paper.
 
 Two independent checks support it. The README's sample run for GPT-5-mini prints
@@ -175,38 +159,13 @@ active-parameter uncertainty.
 
 ## Human baseline
 
-### HowLongToBeat is unreachable
-
-The obvious source, and the one the accepted `game-portal-gpt6astra` and
-`game-factorio-gpt6astra` rows used, is HowLongToBeat's per-game community completion times.
-Damon has ruled the source usable, so those two rows stand on their own terms, but no route
-available in this environment reaches it. Four were tried, by this note and by the independent
-review:
-
-| Route | Result |
-|---|---|
-| `WebSearch` restricted to the domain | refused, "not accessible to our user agent", citing Anthropic's crawler policy |
-| `WebFetch` on a game page | refused, "unable to fetch from howlongtobeat.com" |
-| Browser pane navigation | refused by organization policy |
-| Plain `curl` on `/robots.txt` | HTTP 403 from HowLongToBeat's own edge (Varnish, `IFW-U01`) |
-
-The fourth is the decisive one: the block is not only a policy applied on this side. The
-`robots.txt` body that a single earlier request did return lists `ClaudeBot`, `Claude-User`,
-`Claude-SearchBot`, `Claude-Web` and `anthropic-ai` among about a hundred named agents under a
-single `Disallow: /`, and its header comment prohibits automated retrieval and dataset
-creation. Presenting a browser user agent to get past that is not something this note does.
-
-The consequence for these rows is only that there is no second community timing source to
-cross-check IFDB against. A person opening the pages in their own browser is the only route to
-one.
-
 ### What the benchmark itself claims
 
 The paper's abstract and introduction say these games "can take human players over 30 hours
 and require hundreds of precise actions to solve", citing Susan Smetale, "Through the zorking
 glass", The Washington Post, December 1983. That is a newspaper feature, not a timing study;
-no population, method or sample is described. The article returns HTTP 403 to this
-environment, so the sentence behind the figure could not be read at all. Carried as a named
+no population, method or sample is described. The article itself could not be
+read. Carried as a named
 scenario, not as the row's value.
 
 ### IFDB member completion times
@@ -214,12 +173,8 @@ scenario, not as the row's value.
 IFDB (`https://ifdb.org`), the Interactive Fiction Database, runs a play-time vote: members
 submit **the time it took them to finish a game**, the game page shows the median and lists
 every vote with an optional free-text note. Its `robots.txt` carries a content-signals
-preamble and no `User-agent` or `Disallow` directive at all, so the pages were fetched
-directly, one per game at about one request a second. All 25 entries, with each individual
-vote, its note and the member name, are retained in
-`agent-work/sources/textquests/ifdb-playtimes-2026-09-13.json`. Game identities were confirmed
-against the author field; two first search hits were the wrong game (a non-Infocom
-Hitchhiker's and a different Sorcerer) and were replaced.
+preamble and no `User-agent` or `Disallow` directive at all. Game identities were confirmed
+against the author field.
 
 | Game | Votes | Mean (h) | IFDB median (h) | Notes members left |
 |---|---:|---:|---:|---|
@@ -266,8 +221,7 @@ Field choices, and what is weak about them:
 - `human_time_subset` is `successful` with `human_attempts` 26. IFDB's field is the time to
   finish, so only finishers contribute. This is a selection rule, not a claim about how often
   players finish.
-- `human_time_evidence` is `task_timings` and `human_time_method` is `other_calculation`.
-  Each vote is a recorded timing of that very game by the member who played it: IFDB's own
+- `human_time_evidence` is `task_timings`. Each vote is a recorded timing of that very game by the member who played it: IFDB's own
   guidance is to report how long it took you to reach an ending once, and the votes read that
   way, at minute-level precision (6h23m, 5h10m, 3h55m) and with first-person conditions. The
   seven unvoted games are neither another task nor another population — they are other members
@@ -275,23 +229,22 @@ Field choices, and what is weak about them:
   not make the number an `llm_estimate_from_data`, any more than a collection average makes a
   compute figure a transfer under the parallel rule in COLUMNS. 72.0 per cent of the recorded
   value, 465,630 of 646,708 seconds, is measured directly on games inside the row's own work
-  unit. This also matches the two accepted rows built on the structurally identical
+  unit. This also matches the Portal and Factorio rows built on the structurally identical
   HowLongToBeat community means. The imputation is disclosed in every row's `notes`.
-  (Revision 1 changed these two fields from `llm_estimate_from_data` and `estimated`.)
 - Thin samples and wide dispersion. Twelve of the eighteen games rest on a single vote, and
   where two exist they disagree widely: 1.5 against 10 hours on Ballyhoo, 3 against 12 on
   Trinity. Thirteen distinct members produced the 26 votes, the largest contributor seven of
   them.
 - **The imputation is not the binding uncertainty.** Placing the seven unvoted games anywhere
   from the 10th to the 90th percentile of the timed eighteen moves the suite 0.89x to 1.12x
-  (`imputation_sensitivity_seconds` in `agent-work/derived/textquests/calculations.json`), which is well
+  (`imputation_sensitivity_seconds` in the output of `compute_textquests.py`), and a resample of
+  the votes moves it 0.93x to 1.07x, which is well
   inside the roughly 3x grade-C band on the active-parameter priors already pricing
   `compute_flops`, and inside the 0.79x to 1.21x rounding band the two Claude rows carry.
 - The 4.17x disagreement with the paper's 30-hour anchor is the largest single uncertainty on
   the human side, and it is a difference in population rather than in sample size, so no number
-  of extra votes would close it. Damon's ruling is that the IFDB hinted-player figure is the
-  value and the 1983 figure is the unaided upper scenario, which is the reading the hint notes
-  support: the With Clues agent holds the complete booklet from its first turn, and ten of the
+  of extra votes would close it. The IFDB hinted-player figure is the value and the 1983 figure
+  the unaided upper scenario, because that is the reading the hint notes support: the With Clues agent holds the complete booklet from its first turn, and ten of the
   26 votes record hint use.
 
 ### A floor from the walkthroughs
@@ -307,12 +260,11 @@ figure to it says what kind of play the figure describes:
 | IFDB member completion votes, as built | 179.6 | 4.8x to 9.6x |
 | The paper's 30 hours a game | 750.0 | 20x to 40x |
 
-Both candidate figures are far above the floor, so neither is walkthrough-following — which is
-the failure mode that would have killed these rows. IFDB sits at the low end of plausible
+Both figures are far above the floor, so neither is walkthrough-following. IFDB sits at the low end of plausible
 first-time exploratory play and the newspaper figure at the high end, which is the
 hinted-enthusiast versus unaided-discoverer reading with a number attached rather than only an
-interpretation. The floor is computed in `research/textquests/compute_textquests.py` and
-retained as `walkthrough_floor`.
+interpretation. The floor is computed in `research/textquests/compute_textquests.py` as
+`walkthrough_floor`.
 
 ## Why the suite is the unit
 
@@ -324,7 +276,7 @@ tokens are its one-off system prompt plus a per-step increment, so they scale wi
 — and a finished game stops before the 500-step cap by an unpublished amount. The only
 per-game step count the project publishes anywhere is the README's sample, where GPT-5-mini
 finished Moonmist in 182 of 500 steps. Splitting the suite total evenly would therefore
-overstate a finished game by something between 1x and about 2.7x, with no evidence to pin it.
+overstate a finished game by something between 1x and about 2.7x, with no evidence to fix it.
 
 **Human time.** The Witness, which all four models finished, and Seastalker, which Claude Opus
 4 finished, have no IFDB vote at all, and no other reachable source carries an Infocom
@@ -333,9 +285,7 @@ would have no human duration whatever, and four more would rest on one person's 
 
 The suite avoids the first problem entirely — the token total is measured for exactly the
 source-defined collection the row describes, so it is not a transfer — and softens the second,
-since 18 of the 25 games carry a timing. All twelve per-game cells are in
-`candidates/textquests/dispositions.csv` with this reasoning attached, and Plundered Hearts is
-the one that would come closest if per-game steps were ever published.
+since 18 of the 25 games carry a timing.
 
 ## Performance and the exclusion rule
 
@@ -390,28 +340,34 @@ for finishing. It held the complete InvisiClues booklet in context from the firs
 human's hint use was partial, on demand, and recorded for only ten of 26 votes. And the two
 sides select different outcome subsets: `compute_subset` is `all`, covering 25 sessions of
 which 21 to 23 never reached an ending, against `human_time_subset` `successful`, covering only
-members who did — which is the flag's definition, and which all 42 rows in this folder with
-that subset pair carry. (Revision 1 added the third flag.) Save and restore is **not** flagged:
+members who did — which is the flag's definition. Save and restore is **not** flagged:
 Infocom players saved and restored constantly, which is why the benchmark implements it.
+
+The human time enters no inclusion decision. The exclusion rule runs on progress against the
+human completer's 100 per cent, so even the full 4.17x move to the paper's anchor would leave
+all four rows in and all eight excluded cells out.
 
 ## Compute
 
-`research/textquests/compute_textquests.py` takes the retained extracts and the shared price
-table and writes `agent-work/derived/textquests/calculations.json`;
-`research/textquests/build_rows.py` turns that into the candidate CSVs. Both take explicit
-input and output paths and read nothing from a candidate folder or a scratch directory.
+`research/textquests/compute_textquests.py` takes the source extracts and the shared price
+table and writes the calculations; `research/textquests/build_rows.py` turns those into rows.
+Both take explicit input and output paths.
 
 ```
 python3 research/textquests/compute_textquests.py \
-  --sources agent-work/sources/textquests \
+  --sources SOURCE_DIR \
   --prices research/cost/list-prices.csv \
-  --out agent-work/derived/textquests/calculations.json
+  --out CALCULATIONS.json
 python3 research/textquests/build_rows.py \
-  --calculations agent-work/derived/textquests/calculations.json \
-  --leaderboard agent-work/sources/textquests/textquests-leaderboard-2026-09-13.json \
-  --ifdb agent-work/sources/textquests/ifdb-playtimes-2026-09-13.json \
-  --outdir candidates/textquests
+  --calculations CALCULATIONS.json \
+  --leaderboard LEADERBOARD.json \
+  --ifdb IFDB_PLAYTIMES.json \
+  --outdir NEW_OUTPUT_DIR
 ```
+
+`ai_attempts` is 25: the work unit is 25 separate sessions with separate contexts and one agent
+instance each (`max_concurrent=25`), so 25 is the recorded task-run count rather than a
+per-question normaliser.
 
 ### Compute scenarios
 
@@ -435,12 +391,13 @@ projection and feedforward matrices and nothing else. These runs are the case wh
 most: the prefix is re-read on every call and averages `Cache / 12,500` = 41,120 tokens for o3,
 50,800 for Gemini 2.5 Pro, 46,640 for Claude Opus 4 and 45,360 for Claude Sonnet 4 in With
 Clues. Attention per processed or generated position is `4 * layers * d_model * context`, the
-recipe the dataset's RULER row uses and the accepted Portal row reproduces; applied here over
+recipe the dataset's RULER row uses and the Portal row reproduces; applied here over
 the counted tokens it adds 0.86x to 1.94x (o3), 0.53x to 1.20x (Gemini), 0.27x to 0.61x (Opus)
 and 0.48x to 1.07x (Sonnet). The shapes bracket a 2025 frontier decoder and are not re-derived
 per model, because attention cost follows depth and width rather than how many experts a token
-activates. The omission is one-directional: it can only raise the true figure. Per DECISIONS
-this stays out of `compute_flops` so the rows remain comparable with the other 1,410 points.
+activates. The omission from the parameter-only figure is one-directional: it can only raise
+the true figure. `research/attention-correction.md` adds this term to `compute_flops`; the
+central values in the table above and in the row sections below are parameter-only.
 
 **12,500 is a nominal call count, not a bound, and the attention scenario is two-sided.**
 Finishing 2 to 4 games before the 500-step cap removes steps, while a parse failure retries the
@@ -493,38 +450,6 @@ happened; at the older sheet the o3 row would cost $1,839. Claude Opus 4 was rel
 `human_cost_basis` is `not_available` on all four: IFDB members were not paid and no price is
 attached to their play.
 
-## Dispositions
-
-`candidates/textquests/dispositions.csv`, 82 rows, reconciling every leaderboard cell and
-every finished game to a row or a reason.
-
-| Family | Cells | Outcome |
-|---|---:|---|
-| Six token-bearing models, With Clues, above the guide | 4 | rows |
-| Six token-bearing models, other cells | 8 | not a row, below the guide |
-| 29 leaderboard models with no published tokens, both modes | 58 | not a row, no compute |
-| Games the four row models finished | 12 | not a row, see [Why the suite is the unit](#why-the-suite-is-the-unit) |
-
-The 58 no-token cells are the larger loss and the more interesting one: 16 of them would clear
-the half-of-human guide, 14 With Clues and two No Clues, topped by GPT-5.6-sol at 86.84 per cent
-with 13 of the 25 games finished and Claude Fable 5 at 82.04 per cent with 12. Those two are also
-the only models to finish a game at all without clues, one and two games respectively. The token
-table covers six models only, the run directories are not released, and
-`simple-evals` — the maintained successor eval the repository now points at — carries a
-different XML-tag harness and publishes no results either. Nothing in public material recovers
-those counts.
-
-Two reconciliation notes. The live leaderboard shows GPT-5, Claude Opus 4.1 and GPT-5-mini
-completing 5, 4 and 1 games in **No Clues**, each equal to that model's own With Clues count,
-where the paper's Table 4 shows 0 for every model in that mode. `noClues.completed` is a
-literal published field in the leaderboard array rather than something the page derives, so
-these are three published values that disagree with the paper, and the mechanism is unknown:
-27 of the 35 entries carry no `noCluesCompletedGames` list, and 24 of those 27 publish a No
-Clues count of 0, so a missing list does not by itself explain the anomaly. Table 4 is taken as
-authoritative and the dispositions follow it; none of the three models is in these rows. And
-Table 3's 800-step reruns of five models publish no token counts, so they are not cells here at
-all.
-
 ## Row sections
 
 ### game-textquests-clues-o3
@@ -532,7 +457,8 @@ all.
 o3 at high reasoning effort, With Clues. Counted tokens 531M - 514M + 9.6M = 26.6M at 1.0e11
 FLOPs per token = **2.66e18**. Mean game progress 60.4 per cent, finishing Moonmist, Plundered
 Hearts and The Witness. Human time 646,708 s. Cost $367.80 at the 2025-07-31 sheet. Attention
-scenario 0.86x to 1.94x on top. The largest single response in the suite is 6.8K tokens and
+scenario 0.86x to 1.94x on top; the row's `compute_flops`, 4.24e18, adds 0.595x at the model
+record's shape. The largest single response in the suite is 6.8K tokens and
 the mean is 768, both consistent with reasoning billed inside `completion_tokens`.
 
 ### game-textquests-clues-gemini25pro
@@ -542,7 +468,8 @@ Clues. Counted tokens 675M - 635M + 2.2M = 42.2M at 2.0e11 = **8.44e18**, the la
 four. Mean game progress 60.6 per cent, finishing The Witness, Moonmist and Plundered Hearts.
 Its 94.1 per cent cache hit rate is the lowest of the six models, which is why its processed
 input is 40M against the Claude models' 2M — implicit caching reuses less of the prefix than an
-explicit breakpoint does. The hidden-reasoning scenarios above are the material uncertainty on
+explicit breakpoint does. The row's `compute_flops`, 1.00e19, adds 0.184x for attention at the
+model record's shape. The hidden-reasoning scenarios above are the material uncertainty on
 this row.
 
 ### game-textquests-clues-claudeopus4
@@ -552,8 +479,9 @@ Claude Opus 4 with a 16,000-token thinking budget, With Clues. Counted tokens 58
 Plundered Hearts, Seastalker and The Witness — four games, the most of the four row models, and
 the only completion of Seastalker anywhere in these rows. The 0.79x to 1.21x rounding band on
 the 2M residual is this row's largest stated uncertainty after the 1.8e11 prior, and
-the row is the cheapest in FLOPs and the most expensive in dollars, $1,122, because Opus 4
-charges $1.50 per million cache reads and it made 583M of them.
+the row has the fewest counted tokens of the four and is the most expensive in dollars, $1,122, because Opus 4
+charges $1.50 per million cache reads and it made 583M of them. The row's `compute_flops`,
+2.46e18, adds 0.422x for attention at the model record's shape.
 
 ### game-textquests-clues-claudesonnet4
 
@@ -562,40 +490,5 @@ Claude Sonnet 4 with a 16,000-token thinking budget, With Clues. Counted tokens 
 and Moonmist. This is the cell whose Table 5 column duplicates its No Clues column; the row
 uses it because the derived residual is 2M for Claude Opus 4 in both modes as well, so the
 duplication does not move the quantity the row needs, and the rounding band already spans
-0.81x to 1.19x.
-
-## Open questions, and what is now closed
-
-Closed by Damon and the coordinator on the independent review at
-`reviews/textquests-independent.md`:
-
-1. **The human value stands at 646,708 s**, the IFDB hinted-player figure, with the 1983
-   "over 30 hours" carried as the unaided upper scenario. The review's sensitivity work, which
-   this note reproduces, is why: the imputation moves the suite only 0.89x to 1.12x and a
-   resample of the votes 0.93x to 1.07x, both smaller than uncertainties the same rows already
-   carry on the compute side. One consequence worth stating plainly: **the human time enters no
-   inclusion decision.** The exclusion rule runs on progress against the human completer's 100
-   per cent, so even the full 4.17x move to the paper's anchor would leave all four rows in and
-   all eight excluded cells out.
-2. **HowLongToBeat is usable as a source**, so `game-portal-gpt6astra` and
-   `game-factorio-gpt6astra` stand on their own terms. It is simply not reachable from this
-   environment by any of four routes, one of which is a 403 from the site's own edge, so no
-   cross-check against it exists for these rows. [HowLongToBeat is
-   unreachable](#howlongtobeat-is-unreachable).
-3. **`ai_attempts = 25` stands and needs no convention change.** The dataset's seventeen other
-   `total` rows carry 1 because each is a single continuous run; this work unit is 25 separate
-   sessions with separate contexts and one agent instance each (`max_concurrent=25`), so 25 is
-   the applicable recorded task-run count rather than a per-question normaliser. The precedent
-   differs because the work unit differs.
-
-Still open:
-
-4. **Gemini's hidden reasoning.** If the coordinator prefers a central value that includes
-   thoughts rather than a scenario, the Gemini row moves to 1.09e19 at 1,000 tokens a call.
-   Left on the published counter here, since that is what the source measured, and since the
-   endpoint evidence is a developer-forum demonstration rather than documentation.
-5. **`human_time_method`.** Revision 1 moved it from `estimated` to `other_calculation`
-   alongside the ruled `human_time_evidence` change, matching the Portal and Factorio rows and
-   the source-published-means ruling in `DECISIONS.md`. That change was not enumerated in the
-   revision brief, only implied by it, so it is flagged here as the one field a reverting
-   coordinator might want back.
+0.81x to 1.19x. The row's `compute_flops`, 1.61e18, adds 0.516x for attention at the model
+record's shape.

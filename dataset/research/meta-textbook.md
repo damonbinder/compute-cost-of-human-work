@@ -1,36 +1,24 @@
 # Meta FAIR automatic textbook formalization — Claude Opus 4.5
 
-*Created 2026-09-13 10:31.*
-*Last revised 2026-09-16 11:44. The human side is rebuilt on the research-mathematics
-calibration in `research/math-human-time/math-human-time.md`, Damon's standing method of
-2026-09-16 for research-mathematics rows. The figure falls 22%, from 12,000 active hours to
-9,313, and the two estimates were independent, so the agreement is a corroboration of both. The
-compute side is unchanged.*
-
 ## Summary
 
-One candidate row, `reas-lean-textbook-algcomb-opus45`, for the one-week run in which 30,046
+One row, `reas-lean-textbook-algcomb-opus45`, for the one-week run in which 30,046
 Claude Opus 4.5 agents formalized Darij Grinberg's graduate algebraic combinatorics textbook into
 Lean 4 and proved all 340 designated target theorems and definitions (arXiv:2604.03071).
 
-- **Compute: 1.67e22 FLOPs.** 83,176M input plus 561.2M output tokens at the dataset's
-  `claude-opus-4-5` coefficient of 2e11 FLOPs per token. **No prompt caching applied**, so the
-  harness re-processed each agent's entire dialog on every one of its turns and all 83.2B input
-  positions are real forward passes. No caching directives exist anywhere in the released code,
-  and caching is documented as impossible on the compatibility endpoint that code calls; the run's
-  own configuration is not published, which is the limit on the determination. **The gap between
-  this figure and the 7.09e20 appended basis is a property of the harness, not of the task**: the
-  same work on a caching harness would have cost a fraction of it. That basis is the counterfactual
-  the paper itself priced at $100K, and 23.6x is the ceiling on the gap rather than its realized
-  size, since cache TTL would cap the saving. Coordinator ruling, 2026-09-13: gross is central,
-  appended is carried as the scenario.
+- **Compute: 1.01e21 FLOPs, range 4.9e20 to 2.5e21.** The run re-processed each agent's whole
+  dialog on every turn, 83,176M input plus 561.2M output tokens, because the released code sets no
+  cache directive and calls a compatibility endpoint that cannot cache. The dataset counts the
+  compute the task costs run sensibly, with the caching Anthropic's own API offers, so the row
+  credits it: 3.30B processed tokens, the geometric mean of one cached dialog per agent on Appendix
+  A's geometry (3.54B) and the dataset's cached-run recipe applied per agent (3.08B), at the
+  `claude-opus-4-5` coefficient of 2e11 FLOPs per token, with the attention term adding 0.523 at a
+  mean context of 45,615. As run, the same work counted 83.7B positions and 2.32e22 FLOPs.
 - **Human: 33,526,800 seconds (9,313 active hours, 4.7 person-years at 2,000 hours each), expert,
   range 7,823 to 21,731 hours.** An estimate, not a timing. Built from 117,350 human-idiom lines
   of Lean — 500 pages of main text at the calibration's 235 formal lines per textbook or
   blueprint page — over its 12.6 formal lines per active hour, measured on eight completed
-  formalization projects. The withdrawn route, 90,000 human-equivalent lines at 15,000 lines per
-  expert person-year, gave 12,000 hours from a different numerator and a different rate; the two
-  agree to within 22%.
+  formalization projects.
 - **Performance: match**, by construction, since the human estimate targets the same deliverable.
   Flagged `different_assessment` and `different_inputs_or_tools`.
 
@@ -39,8 +27,8 @@ Lean 4 and proved all 340 designated target theorems and definitions (arXiv:2604
   T, so applying it once at the aggregate overstates; applied to Table 2's eight roles it gives
   4.21, and to Table 3's outcome classes 4.58. See `#transfer-anchor`.
 
-The two numbers a reviewer should attack are the caching call, which moves compute by a factor
-of 24, and the 235 lines per textbook page, which sets the size of the human job and is the one
+The two numbers that matter most are the caching credit, which takes compute to a twenty-third
+of the as-run figure, and the 235 lines per textbook page, which sets the size of the human job and is the one
 factor in the human side with no counterpart in this project's own record.
 
 ## Sources and their locators
@@ -48,20 +36,12 @@ factor in the human side with no counterpart in this project's own record.
 | What | Where |
 |---|---|
 | The paper | arXiv:2604.03071v1, https://arxiv.org/html/2604.03071v1, retrieved 2026-09-13. Submitted 3 Apr 2026; internal dateline "March 31, 2026" |
-| Tables 1, 2, 3, the cost paragraph and Appendix A, verbatim | `agent-work/sources/meta-textbook/paper-token-tables.md` |
-| The same tables as machine-readable input | `agent-work/sources/meta-textbook/paper-token-tables.json` |
 | The orchestration code | https://github.com/facebookresearch/repoprover, cloned 2026-09-13 |
-| Call path, token counters, caching absence, and Anthropic's compatibility-layer documentation | `agent-work/sources/meta-textbook/repoprover-api-extracts.md` |
 | The delivered artifact | https://github.com/facebookresearch/algebraic-combinatorics at `b6022318e986a0c20764569208ba8ebbe1c04dbf` (2026-04-01) |
-| My own measurements of that artifact | `agent-work/sources/meta-textbook/algcomb-repo-measurements.md`, reproducible with `research/meta-textbook/measure_repo.py` |
-| Human-side anchors, verbatim | `agent-work/sources/meta-textbook/human-formalization-anchors.md` |
-| All arithmetic | `research/meta-textbook/calculations.py` writing `agent-work/derived/meta-textbook/calculations.json` |
+| Measurements of that artifact | `research/meta-textbook/measure_repo.py` |
+| All arithmetic | `research/meta-textbook/calculations.py` |
 | Source textbook | Darij Grinberg, "An Introduction to Algebraic Combinatorics", arXiv:2506.00738v1, 31 May 2025, 703 pages |
-| Model record | `../AI Compute vs Human Time/dataset/models.csv`, id `claude-opus-4-5` (read-only reference; nothing in that folder was modified) |
-
-The scouting inventory at `research/scouting/long-running-feats.md` supplied the lead. Every
-number below was re-derived from the paper and the public code; none was inherited from it. One of its figures is wrong and is corrected here: the paper was submitted 3 April 2026, not 31
-March.
+| Model record | `models.csv`, id `claude-opus-4-5` |
 
 On the target count, the paper is consistent and the row follows it. Section 3.2: "we designate
 340 definitions and theorems in the Latex source as targets of the formalization." Section 3.3:
@@ -88,7 +68,7 @@ The deliverable is the Lean 4 repository. Measured at the released head:
 |---|---|
 | Lean source files | 52 |
 | Lines of Lean | 130,062 |
-| Lean declarations | ~5,900 (the paper's figure; my line-oriented count is a lower bound and I did not reproduce it) |
+| Lean declarations | ~5,900 (the paper's figure; a line-oriented count is a lower bound and did not reproduce it) |
 | Designated targets, in scope | 340 across 45 chapters |
 | Targets proved | 340 |
 | Entries retained in `manifest.json` | 344, the 340 in scope plus 4 reclassified as exercises |
@@ -99,8 +79,8 @@ The deliverable is the Lean 4 repository. Measured at the released head:
 PROVED only if it and all its transitive dependencies are `sorry`-free." The repository pins Lean
 4.28.0 and mathlib `v4.28.0` and the paper reports the build passing, which would put every
 declaration through the Lean elaborator and kernel except where a tactic deliberately steps
-outside it; that exception is the qualification in the performance section below. I did not run
-`lake build`, so the build is attributed rather than observed here.
+outside it; that exception is the qualification in the performance section below. `lake build`
+was not run for this note, so the build is attributed rather than observed.
 
 The source is a 703-page arXiv posting, of which roughly 500 pages are main text; the appendix of
 over 200 exercises is out of scope, and the paper prices the run at "around $200 per page" against
@@ -126,7 +106,7 @@ counting in multi-turn dialogs) and 561M output tokens".
 
 Table 3, the same tokens broken down by outcome instead of by role, covers 29,691 agents and
 80,686M input tokens. It is short by 355 agents and 2,490M input tokens and the paper does not
-reconcile the two. I use Table 2, which is the set the prose quotes and the larger of the two;
+reconcile the two. The row uses Table 2, which is the set the prose quotes and the larger of the two;
 the difference is 3% of the input total and would not change the row.
 
 **Price cross-check on the transcription.** At Claude Opus 4.5 list pricing of $5 and $25 per
@@ -167,53 +147,44 @@ likely but does not confirm. The empty `prompt_tokens_details` is consistent wit
 for it, but it is an inference about why the authors lacked the numbers, not proof, and a proxy
 that failed to surface cache counters would look the same.
 
-So the $100K in the abstract and the conclusion is a counterfactual price for a caching
-configuration the released code does not implement. The price the run would actually have been
-billed is $430K. This matters for the row because the parameter-multiplication term counts
-forward passes, and under COLUMNS' `params_tokens` rule the applicable clause is the documented
-processing estimate supported by the implementation evidence, which here says every input
-position was processed once.
+So the run as configured was billed about $430K, and the $100K in the abstract and the
+conclusion is the price of the same work with caching. The row takes the second. The dataset's
+compute is what the task costs run sensibly, with caching wherever the provider offers it, and
+Anthropic's own API offers it for this model; the operator's choice of an endpoint that cannot
+cache is not charged to the task.
 
-**The value.**
+**The cached run.** Two readings of the cached run are defensible, and the central is their
+geometric mean.
 
-    compute_flops = (83,176e6 + 561.2e6) x 2e11 = 1.674744e22 FLOPs
-    tokens        = 83,737,200,000, accounted as input_output
+- **One cached dialog per agent, on Appendix A's geometry.** With C = 83,176M, N = 30,046 and
+  T = 54.76, the average tokens added per turn is m = 2C/(N·T·(T+1)) = 1,813, the average final
+  dialog length is L = 2C/(N(T+1)) = 99,293, and the distinct input positions are N·L = 2.983e9, a
+  factor of 27.9 below C. With every generated token processed once, the run processes
+  2.983e9 + 0.561e9 = 3.545e9 positions. The same geometry reproduces the paper's own $100K
+  ($100,370 against its $100K). This reading fits the attention table's shape: the RMS-to-mean
+  ratio of the prompt lengths, 58,113 over 50,554, is close to the 2/√3 a linear ramp from zero
+  gives.
+- **The cached-run recipe of the METR rows, per agent.** `D = sqrt(2·(C/N)·n)` per agent at the
+  dataset's constant n = 1,269 new tokens per call, plus the output, gives 3.08e9 positions.
 
-`tokens_accounting` is `input_output`, not `input_cache_creation_output`, and `compute_method` is
-`params_tokens` with **nothing removed from the parameter-multiplication term**. Both follow from
-the same fact: the counters partition into prompt tokens and completion tokens and nothing else,
-there is no cache-creation counter, and there are no cache reads to exclude because none occurred.
-COLUMNS' instruction to "include material padding or repeated forwards implied by the same
-implementation" is what governs here, and the repeated forwards are the 27.9x re-read of each
-dialog prefix.
+The central is 3.304e9 processed positions, against 83.7e9 as run, at an attended context of
+45,615, the geometric mean of the two readings' half-dialogs:
 
-**The appended-basis scenario, which is the counterfactual the paper itself priced.** The $100K in
-the abstract is what this run would have cost on a caching harness, and the matching compute
-figure is what it would have spent there. The residual uncertainty that would make that scenario
-the truth is narrow and specific: `base_url` is configurable, so Meta may have routed through an
-internal gateway that inserted cache breakpoints, in which case only newly added positions would
-have been computed. Appendix A's own geometry gives the size of that
-scenario: with C = 83,176M, N = 30,046 and T = 54.76, the average tokens added per turn is
-m = 2C/(N·T·(T+1)) = 1,813, the average final dialog length is L = T·m = 99,296, and the distinct
-input positions are N·L = 2.983e9, a factor of 27.9 below C. Compute would then be
-(2.983e9 + 0.561e9) x 2e11 = 7.09e20, a factor of 23.6 below the recorded value. I reproduce the
-paper's own $100K from this same geometry ($100,370 against its $100K), which is a check that I
-have read Appendix A correctly rather than evidence that caching happened.
+    parameter term = 3,303,951,400 x 2e11 = 6.608e20 FLOPs
+    compute_flops  = 6.608e20 x (1 + 0.5231) = 1.0065e21 FLOPs
+    tokens         = 3,303,951,400, accounted as input_cache_creation_output
 
-One more thing about that scenario: 7.09e20 is a floor for it, not its value. The saving a
-caching harness realizes is capped by cache TTL as well as by geometry. Anthropic's default cache
-is five minutes and Appendix A prices the one-hour tier, and Figure 5's own account of the run,
-"NFS bottlenecks, git worktree timeouts and merge queue congestion", describes exactly the
-conditions in which inter-turn gaps exceed a TTL and a prefix has to be rewritten. The true cached
-figure would sit above 7.09e20, which makes the gap to the recorded value smaller than 23.6x and
-strengthens rather than weakens the gross ruling.
+The bar, 4.91e20 to 2.51e21, takes each reading at the ends of the `claude-opus-4-5` record's
+active-parameter band (50B to 250B). Cache expiry between turns is not modelled. Anthropic's
+default cache lasts five minutes, and Figure 5's account of the run, "NFS bottlenecks, git worktree
+timeouts and merge queue congestion", describes conditions in which a sensibly run harness would
+still sometimes rewrite a prefix, which would push the cached figure up; the bar does not carry it.
 
-**What the 23.6x factor is and is not.** It is the re-read multiple C/(N*L) = 27.9 on the input
-side, diluted by output tokens that are generated once. It is a fact about the harness, not about
-the difficulty of formalizing the textbook: an identical run on a caching harness would have
-delivered the same 340 proved targets for about a twenty-fourth of the FLOPs. A reader comparing
-this row against other agentic rows should read it as a measurement of what was spent, not as a
-measurement of what the work unit requires.
+**The run as configured.** For the record: the released code re-read each dialog prefix 27.9 times
+on average, so the run counted (83,176e6 + 561.2e6) = 83.7e9 positions, 1.675e22 FLOPs in the
+parameter term and 2.316e22 with the attention term at its full-prefix context of 33,410. That
+twenty-three-fold gap is a fact about the harness, not about the difficulty of formalizing the
+textbook.
 
 **Helpers and omissions.** Every agent in the tables is Claude Opus 4.5 and no second model is
 named, so no helper coefficient is needed. Four workloads sit inside the stated work unit and
@@ -239,22 +210,21 @@ that were dropped across orchestrator restarts. All of it is counted, which is w
 in inference cost" from fixing the orchestration; that is a claim about a future run, not a
 correction to this one.
 
-**Method and evidence labels.** `compute_method = params_tokens`; `compute_statistic = total`;
-`compute_subset = all`; `ai_attempts = 1`, since a continuous goal run counts as one attempt
+**Evidence labels.** `ai_attempts = 1`, since a continuous goal run counts as one attempt
 including its restarts. `compute_evidence = derived_assumed_inputs`: the token counts are
 measured and reported, but the 100B active parameter size behind the coefficient is the dataset's
-Opus-family assumption and is the substantial assumed input. At 30B and 300B the value moves to
-5.02e21 and 5.02e22.
+Opus-family assumption and is the substantial assumed input, together with the cached-run
+structure above, which the logs do not record.
 
 **Attention.** The 2 x active_parameters convention omits attention over the context, which
-`research/attention-correction.md` has since folded into `compute_flops`, and
+`research/attention-correction.md` folds into `compute_flops`, and
 this run re-reads its whole prefix on every one of 1,645,274 calls at a mean prompt length of
 50,554 tokens, so the term is large. Under Appendix A's geometry the sum of squared prompt
 lengths over the run is N·m²·T(T+1)(2T+1)/6 = 5.56e15, with an RMS prompt length of 58,113. Using
 the 4·n_layers·d_model·n_context recipe, so that a prefill of N positions costs about
 2·n_layers·d_model·N², and bracketing architectures at ~100B dense-equivalent active parameters:
 
-| Architecture | n_layers | d_model | Attention FLOPs | As a fraction of the recorded value |
+| Architecture | n_layers | d_model | Attention FLOPs | As a fraction of the parameter term |
 |---|---|---|---|---|
 | Wide, shallow | 48 | 13312 | 7.62e21 | 0.46 |
 | Central | 80 | 10240 | 9.76e21 | 0.58 |
@@ -264,19 +234,21 @@ These use the per-role sum of squared prompt lengths, 5.90e15, rather than the s
 application, 5.56e15. Unlike the transfer anchor, this term is robust to the population's
 heterogeneity: correcting for it moves the attention estimate by 6%, against 21% for the anchor,
 and in the opposite direction, because the sum of squares is dominated by the long-dialog roles
-the aggregate form under-weights. The term is one-sided and would add 0.46 to 0.74 times the
-recorded value. It is the largest
-attention correction of any row in this folder, because unlike a cached agent loop every prefix
-token here is attended over afresh on every turn. Per `DECISIONS.md` the recorded `compute_flops`
-stays on the dataset's convention; changing that convention is a dataset-wide decision.
+the aggregate form under-weights. This table describes the run as configured, in which every
+prefix token was attended over afresh on every turn. On that basis the row took the dataset-wide
+recipe at the `claude-opus-4-5` record's shape, 56 layers at width 10,240, with a mean context of
+33,410 positions (`RMS² / (2 · mean)`), giving 0.383. In a cached run only the newly added
+positions are processed, each attending over the dialog before it, so the row now takes the
+cached run's mean context of 45,615 (above): 2 × 56 × 10,240 × 45,615 / 1e11 = 0.523 of the
+parameter term.
 
 ### Human baseline
 
 `human_time = 33,526,800` seconds. This is **9,313 active hours**, summed across whatever team
-size is used, which is 4.7 person-years at the 2,000 active hours per person-year that
-`DECISIONS.md` fixes.
+size is used, which is 4.7 person-years at the 2,000 active hours per person-year the
+dataset uses.
 
-**The method, per Damon's ruling of 2026-09-16.** This row is priced by the
+**The method.** This row is priced by the
 research-mathematics calibration in `research/math-human-time/math-human-time.md`, the standing
 method for research-mathematics rows. `human_time_evidence = llm_estimate_from_data`, because
 the rate comes from the calibration's eight completed formalization projects, each measured on
@@ -330,19 +302,23 @@ ratio is held at 235 at both ends, because varying it alongside the rate would c
 discretionary steps; its own dispersion is 216 to 414, and the high end of that would raise the
 central to 16,429 hours on its own.
 
-**The per-target column is the sanity check I trust most**: 27 hours of expert time per target
+**The per-target column is the main sanity check**: 27 hours of expert time per target
 theorem or definition, averaged over a set running from one-line definitions to the
 Littlewood-Richardson rule and the Bender-Knuth involutions the paper calls "the most
-challenging part of the project". That is the right order, and it is close to the 35 the
-withdrawn route gave.
+challenging part of the project". That is the right order.
+
+If mathlib's aggregate throughput were the right rate rather than a project-specific one, the
+figure would run past 20 person-years and outside this range. It is not used, because
+mathlib's cost includes generality, API design and review burden that a one-off textbook
+project does not carry, and because no contributor-hour accounting for mathlib exists.
 
 **Population.** `human_skill = expert`. Producing sorry-free Lean 4 proofs against mathlib at
 graduate-textbook level needs substantial relevant training; the realistic population is mathlib
 contributors and research-level proof engineers. Not `world_class`, which would imply selection
 at the top of a competitive field rather than professional competence.
 
-**On the hours-per-year conversion.** `DECISIONS.md`, "Person-years and active hours" (Damon,
-2026-09-13), fixes one person-year at 2,000 active hours and requires any less-than-full-time
+**On the hours-per-year conversion.** The dataset fixes one person-year at 2,000 active hours
+and requires any less-than-full-time
 engagement to be stated as an on-task fraction rather than smuggled into a lower hours-per-year
 figure. No fraction is applied here and none is hidden: the calibration's 12.6 is lines per
 *active* hour, measured as author-days times a stated hours-per-session factor, so it already
@@ -353,34 +329,6 @@ prices sessions rather than calendar employment.
 of human experts", and "it required one week, dwarfing typical human project timelines". No
 headcount, no duration and no hours appear anywhere in it. A dollar figure is not a timing and is
 not used as one here.
-
-#### The withdrawn route, and why its agreement matters
-
-The earlier estimate took **90,000 human-equivalent lines at 15,000 lines per expert
-person-year**, giving 6.0 person-years, 12,000 hours, with 5,600 to 26,000 as the bracket. Its
-size came from Gonthier et al.'s ~160 lines per page of informal text applied to Grinberg's
-500 pages and then raised by judgment; its rate came from three anchors — seL4 at 15,000 and
-10,000 lines per person-year, and the Imperial FLT project at 10,000 to 15,000 once its FTE
-assumption was stated — with 15,000 taken as the top of the band.
-
-**Both factors are replaced and the answer barely moves**, from 12,000 hours to 9,313, 22%
-apart. The numerators differ — 90,000 lines against 117,350 — and so do the rates: 15,000 lines
-per person-year is 7.5 lines per active hour, against the calibration's 12.6. The two errors
-run opposite ways and mostly cancel. That is a corroboration rather than a coincidence, because
-the two routes share no input: the calibration's page ratio is measured on four projects with
-both a line count and a page count, and its hourly rate on eight with both a line count and an
-author-day record, where the withdrawn route used one informal-text ratio from 2013 and three
-project-level person-year totals.
-
-The Imperial FLT anchor inside the withdrawn route carries the defect the calibration
-identifies: its denominator was funded FTE, not observed work, and the grant runs 1.4 to 1.9×
-above the project's commit record. Restated on the observed record the same project gives 13.5
-lines per active hour, inside the calibration's band.
-
-If mathlib's aggregate throughput were the right rate rather than a project-specific one, the
-figure would run past 20 person-years and outside this range. I did not use it, because
-mathlib's cost includes generality, API design and review burden that a one-off textbook
-project does not carry, and because no contributor-hour accounting for mathlib exists.
 
 **Cost cross-check, kept separate from the timing.** At a fully loaded $150K per expert
 person-year, the central 4.7 person-years is about $700K of salary. The paper's $100K would be
@@ -398,16 +346,16 @@ observed human result to compare against, because nobody has formalized this tex
 
 **The standard the AI met.** All 340 designated targets are proved, each sorry-free through its
 transitive dependencies. The repository pins `leanprover/lean4:v4.28.0` and mathlib `v4.28.0` and
-the paper reports the build passing; I did not run `lake build`, and the repository's only GitHub
+the paper reports the build passing; `lake build` was not run for this note, and the repository's only GitHub
 workflow is a Pages deploy rather than Lean CI, so the build is attributed to the paper and the
 toolchain pins rather than observed here.
 The 5 remaining `sorry` tactics sit inside the 4 initial targets the system correctly reclassified
 as exercises in the source and did not attempt, and the repository states that "there are no
 theorems blocked by upstream sorries".
 
-**Two qualifications, both of which I established rather than took from the paper.**
+**Two qualifications.**
 
-First, "kernel-checked" is not exactly right. I count 170 `native_decide` tactic invocations, 141
+First, "kernel-checked" is not exactly right. The repository has 170 `native_decide` tactic invocations, 141
 of them outside `example` blocks: 116 in `lemma`, 21 in `theorem`, 4 in `def`. `native_decide`
 closes a goal by compiling and running a decision procedure and adds the `Lean.ofReduceBool`
 axiom, so the result is trusted from the compiled evaluator rather than reduced by the kernel.
@@ -417,7 +365,8 @@ theorem. The repository contains no `#print axioms` anywhere, the PROVED criteri
 `sorry`-freeness only, and no independent kernel replay is published. The contrast with
 `anthropics/fermats-last-theorem`, which bans `native_decide` outright and ships a
 `#guard_msgs`-checked axiom audit plus two external checkers, is the standard this artifact does
-not meet.
+not meet. How many of the 340 targets transitively depend on `native_decide` is not established;
+`#print axioms` on each target after a build would settle it.
 
 Second, faithfulness to the source was assessed by review agents plus manual spot checks, in the
 authors' own words: "We generally observed a high statement formalization quality bar imposed by
@@ -440,7 +389,7 @@ while the human baseline assumes the ordinary working conditions of a formalizer
 literature and the Lean community. The restriction runs against the AI, and the paper imposed it
 to rule out copying.
 
-I did not flag `different_attempt_selection`. Both sides are all-inclusive: the compute counts
+`different_attempt_selection` is not flagged. Both sides are all-inclusive: the compute counts
 every agent including the 53% of input tokens burned on aborted ones, and the human rate anchors
 are whole-project efforts that likewise include their own dead ends.
 
@@ -448,10 +397,10 @@ are whole-project efforts that likewise include their own dead ends.
 
 `mathematics_puzzles`. COLUMNS names proofs explicitly under that category and instructs
 classifying the whole task rather than its output format. The work is producing proofs of stated
-mathematical theorems; the human time I estimate is dominated by writing those proofs, and so is
+mathematical theorems; the estimated human time is dominated by writing those proofs, and so is
 the agents' token spend.
 
-The alternative I considered and rejected is `coding`, and its strongest form is quantitative:
+The rejected alternative is `coding`, and its strongest form is quantitative:
 maintainer agents consumed 44,770M of the 83,176M input tokens, 54% of the run, against provers'
 25,012M or 30%, so by compute the majority of the run was repository maintenance rather than proof
 search. The paper frames the task the same way ("a formalization project is nothing more than a
@@ -459,18 +408,14 @@ code repository in a special-purpose programming language that needs to build wi
 claims "a record in multi-agent software engineering". But the merge queues, review cycles and refactoring churn are overhead created by running
 30,000 agents in parallel on one repository, not intrinsic to the work unit; a human team doing
 the same job would spend its time on the mathematics. The dataset's existing Lean row,
-`reas-lean-minif2f-deepseekprov2-cot32`, is also `mathematics_puzzles`. A reviewer who disagrees
-should say so; the choice is close.
+`reas-lean-minif2f-deepseekprov2-cot32`, is also `mathematics_puzzles`. The choice is close.
 
 ### Model record
 
-`model_id = claude-opus-4-5`, reused unchanged from
-`../AI Compute vs Human Time/dataset/models.csv`: 2e11 FLOPs per token, 1e11 active parameters,
-`estimated`, released 2025-11-24. No new model is added by this row, so
-`candidates/meta-textbook/models.csv` carries the header only.
+`model_id = claude-opus-4-5`, from `models.csv`: 2e11 FLOPs per token, 1e11 active parameters,
+`estimated`, released 2025-11-24.
 
-The row's `source_record` was trimmed to the dataset's length norm, so three details it used to
-carry live here instead: the source textbook is Darij Grinberg, "An Introduction to Algebraic
+Three details not carried in the row's `source_record`: the source textbook is Darij Grinberg, "An Introduction to Algebraic
 Combinatorics", arXiv:2506.00738v1; the model was called through Anthropic's OpenAI SDK
 compatibility endpoint; and the run configuration is as below.
 
@@ -500,13 +445,10 @@ The three get confused, so they are named once here and used consistently.
 
 k is the quantity COLUMNS' `params_tokens` counts, because re-entered assistant output is a
 cache-creation position that is processed again, not a cache read, and the clause excludes only
-cache reads. **r must not be relabelled as k.** `reviews/navier-stokes-openai-independent.md` §9
-records as required that this note relabel its headline figure as k with r alongside, on the
-reading that appended/output is already total processed. That reading drops the output generation
-itself and would move the FLT row down 19% for the wrong reason. This note's own cached scenario
-is internally consistent with the convention above: `tokens_if_caching_had_applied` = N·L + output,
-i.e. k = 1 + r, and `research/flt-anthropic.md` uses the same convention. Flagged for the
-coordinator.
+cache reads. **r must not be relabelled as k.** Reading appended/output as already total
+processed drops the output generation itself and would move the FLT row down 19%. This note's own
+cached scenario is internally consistent with the convention above: `tokens_if_caching_had_applied`
+= N·L + output, i.e. k = 1 + r, and `research/flt-anthropic.md` uses the same convention.
 
 ### Why the aggregate application is an upper bound
 
@@ -542,8 +484,7 @@ about 7,936 tokens, and the mode system prompts in `contributor.py` add another 
 tokens. Every request re-sends the whole `tools` array, so every first prompt carries roughly
 8,300 to 10,100 tokens before any task content.
 
-That kills the growing-append profile this note previously used as its upper bound: a profile in
-which turn i appends a·i puts about 1,800 tokens in the opening turn, which this harness cannot
+That rules out a growing-append profile: a profile in which turn i appends a·i puts about 1,800 tokens in the opening turn, which this harness cannot
 produce. Front-loading is established by the code; growth is not. Running the front-loaded model
 per role at B = 10,000, which the measured prefix supports, gives 3.78.
 
@@ -579,35 +520,3 @@ tokens over 5,084 turns, below the ~7,900-token tool array every request carries
 sketcher agents ran without tools or that row is mis-tabulated; it is 6M of 83,176M and nothing
 turns on it. And the whole construction rests on Appendix A's equal-chunk model, which is the
 paper's own heuristic rather than a measurement.
-
-## Open items for the reviewer
-
-1. **The caching call.** Everything about compute rests on it. The documentation quote is
-   unambiguous and the code is clean, but `base_url` is configurable and the paper's authors
-   evidently believed caching applied. If a reviewer can establish that Meta's internal gateway
-   cached, the row becomes 7.09e20.
-2. **The size, not the rate.** The rate is now the calibration's 12.6 formal lines per active
-   hour over eight projects measured on both ends, which is the tightest number available and
-   needs no better anchor. What is left load-bearing is **235 formal lines per textbook page**:
-   it comes from four projects with both a line count and a blueprint or textbook page count,
-   its dispersion is 216 to 414, and none of the four is a graduate combinatorics textbook. A
-   measured line-to-page ratio for a formalized textbook would tighten the row more than
-   anything else.
-3. **Settled: gross is central.** Coordinator ruling of 2026-09-13. The dataset measures compute
-   actually spent, COLUMNS directs that repeated forwards implied by the implementation be
-   included, and the absent `cache_control`, Anthropic's documentation, the empty
-   `prompt_tokens_details` and the paper's missing cache statistics are that implementation
-   evidence. The appended basis of 7.09e20 stays as the scenario, labelled as the counterfactual
-   the paper priced at $100K. The residual uncertainty is the configurable `base_url`: an internal
-   Meta proxy that inserted cache breakpoints would make the scenario the truth. The transfer
-   anchor above is unaffected either way, since it measures the dialog rather than the harness.
-4. **The transfer anchor's convexity correction.** The central moved from 5.32 to 4.21 on the
-   review, and the rows that consume it should be rechecked against the new figure rather than the
-   old one. No specification gap accompanies it: `tokens_accounting` stays `input_output`, which is
-   the dataset's established convention for full-prefix rows, and an earlier draft's claim that
-   COLUMNS lacks a value for a re-read prefix was wrong, since `decoder_processed` explicitly
-   "includes prompt, special, padding or repeated positions".
-5. **`native_decide`.** I have established that 141 non-example declarations use it and that no
-   axiom audit is published. I have not established how many of the 340 targets transitively
-   depend on it, which would need a build. If a reviewer builds the repository, `#print axioms` on
-   each target would settle it.

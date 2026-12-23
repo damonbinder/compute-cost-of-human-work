@@ -10,7 +10,7 @@ The logistics studies describe a specialized System-1 visuomotor policy. The ori
 
 Use the following explicit component approximation, constrained by this architecture rather than unspecified GPU utilization:
 
-- Stereo vision: two ResNet-18-scale backbones operating at 640×480. The independently counted standard ResNet-18 backbone is 22,206,873,600 FLOPs per image. Assume ten fresh stereo observations per second.
+- Stereo vision: two ResNet-18-scale backbones operating at 640×480. Enumerating every convolution of a standard ResNet-18 backbone at this resolution, excluding its classification head, gives 22,206,873,600 FLOPs per image. The architecture is a proxy, not a disclosed Figure backbone. Assume ten fresh stereo observations per second.
 - Transformer: partition the reported 80M parameters into 40M encoder and 40M decoder parameters. Assume 256 fused visual/memory positions per observation. Encoder work is 2×40M×256×10 per second.
 - Decoder: treat 10M parameters as source K/V projections evaluated for 256 positions at ten observations per second, and the remaining 30M as action-position work at 200 output positions per second. This is 2×10M×256×10 + 2×30M×200 per second. Each action position is a full upper-body action vector, not one token per joint.
 - Add 20% of the subtotal for stereo fusion, visual memory and the learned calibration/visual-proprioception component described in the initial logistics report. These auxiliary architectures are undisclosed; this is an explicit helper-work allowance.
@@ -28,7 +28,3 @@ Classify match for this practical manipulation target: the model is in the same 
 ## Model release provenance
 
 The original and logistics publications describe proprietary deployed systems rather than publicly released evaluated weights. Leave exact model release date blank; June 2025 is the study date, not an established weight-release date.
-
-## Reproduction
-
-`python3 build_tranche3.py` uses standard-library integer arithmetic to enumerate all convolutions of the assumed ResNet-18 backbone, excluding its classification head. It writes component totals to `research/tranche3-operations.json`. Decimal multiplication preserves the exact reported 4.31-second multiplier. The architecture is a proxy, not a disclosed Figure backbone.

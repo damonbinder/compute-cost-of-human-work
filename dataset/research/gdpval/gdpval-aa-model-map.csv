@@ -1,0 +1,27 @@
+aa_slug,model_id,point_slug,note
+claude-opus-5-6,claude-opus-5-6,opus56,"AA labels the configuration 'Max, Default Fallback': some turns may be served by an unnamed fallback model at an unpublished share, counted here at this model's coefficient as an assumption."
+claude-fable-5-2,claude-fable-5-2,fable52,"AA labels the configuration 'Max, Default Fallback': some turns may be served by an unnamed fallback model at an unpublished share, counted here at this model's coefficient as an assumption."
+claude-sonnet-5-6,claude-sonnet-5-6,sonnet56,"AA labels the configuration 'Max, Default Fallback': some turns may be served by an unnamed fallback model at an unpublished share, counted here at this model's coefficient as an assumption."
+claude-opus-5-5,claude-opus-5-5,opus55,"AA labels the configuration 'Max, Default Fallback': some turns may be served by an unnamed fallback model at an unpublished share, counted here at this model's coefficient as an assumption."
+gemini-4-carbon,gemini-4-carbon,gemini4carbon,
+gpt-6-2-sol,gpt-6-2-sol,sol62,
+claude-sonnet-5-5,claude-sonnet-5-5,sonnet55,"AA labels the configuration 'Max, Default Fallback': some turns may be served by an unnamed fallback model at an unpublished share, counted here at this model's coefficient as an assumption."
+gpt-6-1-terra,gpt-6-1-terra,terra61,
+muse-wonder-full,muse-wonder-full,musewonderfull,
+kimi-k3-1-pro,kimi-k3-1-pro,kimik31pro,
+muse-wonder,muse-wonder,musewonder,
+qwen4-max,qwen4-max,qwen4max,
+claude-haiku-5-5,claude-haiku-5-5,haiku55,
+grok-4-7,grok-4-7,grok47,
+deepseek-v4-1-flash-1017,deepseek-v4-1-flash-1017,dsv41flash1017,
+ernie-5-5-flash,ernie-5.5-flash-preview,ernie55flash,AA names it ERNIE 5.5 Flash Preview.
+inkling-2-small,inkling-2-small,inkling2small,
+mimo-v2-6-pro,mimo-v2-6-pro,mimo26pro,
+gpt-6-luna,gpt-6-luna,luna6,
+reflection-beam,beam-1-0,beam10,
+nemotron-3-5-super-vl,nvidia-nemotron-3-5-super-vl-120b-a12b,nemotron35supervl,
+claude-fable-5-1,claude-fable-5-1,fable51,"AA labels the configuration 'Max, Default Fallback': some turns may be served by an unnamed fallback model at an unpublished share, counted here at this model's coefficient as an assumption."
+ling-3-1-flash,ling-3.1-flash-1019,ling31flash,AA names it Ling 3.1 Flash 1019.
+muse-spark-1-3,muse-spark-1-3,musespark13,
+qwen3-8-max,qwen3.8-max-0902,qwen38max0902,AA names it Qwen3.8 Max (0902).
+k2-horizon-375b-a23b,k2-horizon-375b-a23b,k2horizon,

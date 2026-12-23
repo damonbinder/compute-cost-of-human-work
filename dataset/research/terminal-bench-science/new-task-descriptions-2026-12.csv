@@ -1,0 +1,6 @@
+task,task_description
+ankle-mri-findings,"Read an ankle MRI from its raw DICOM files and report the main finding, the diagnosis code, the key measurements and the images that show them."
+cell-lineage-reconstruction,"Count every cell division in a growing cell population and place each one by generation and by founder cell."
+nanoindentation-property-extraction,"Work out the modulus, hardness, fracture toughness, creep and adhesion properties of twelve materials from raw nanoindentation load-displacement curves, calibrating the tip and instrument from reference standards and correcting the measurement artifacts."
+tamp-skill-planning,"Write a library of robot manipulation skills and use it to plan solutions to 100 fixed simulated tabletop scenes within limits on how often the simulator may be queried."
+tess-transit-vetting,"Write a program that finds the planet-like target in each TESS light-curve packet, recovers its transit period, timing and depth, and separates real planet candidates from eclipsing binaries and stellar variability."

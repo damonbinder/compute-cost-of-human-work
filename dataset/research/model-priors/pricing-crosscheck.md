@@ -1,17 +1,13 @@
 # Pricing and throughput cross-check on the proposed active-parameter priors
 
-*Created 2026-09-13 13:00.*
-
-Scope: every closed model in either registry whose `active_parameters_basis` is `estimated`, plus
+Scope: every closed model in `models.csv` whose `active_parameters_basis` is `estimated`, plus
 Claude Fable 5 and 5.1 as reference rows. 110 rows, machine-readable in `pricing-crosscheck.csv`.
-Retained sources in `agent-work/sources/model-priors/pricing/`; arithmetic in `pricing/cost_model.py`
-with its output in `pricing/calculations.txt`, and the CSV builder in `pricing/build_csv.py`.
-Neither `models.csv` nor any of the three prior reports was touched.
+Arithmetic in `pricing/cost_model.py`, and the CSV builder in `pricing/build_csv.py`.
 
-## TL;DR
+## Summary
 
-Pricing supports Damon's ordering but is much weaker on Fable than on Astra, and it is worthless at
-the level. **The level fails by 11x to 47x**: a 100B-active model on GB300 NVL72 at FP4 costs
+Pricing supports the proposed ordering but is much weaker on Fable than on Astra, and it is
+worthless at the level. **The level fails by 11x to 47x**: a 100B-active model on GB300 NVL72 at FP4 costs
 $0.03 per million input tokens and $0.17 per million output tokens to serve, against list prices of
 $5 and $25 for Opus 5, and the gap is not margin—reconciling it against SemiAnalysis's reported 70%
 Anthropic inference margin needs a further 11x to 47x of non-model cost. Only within-lab ratios at
@@ -32,14 +28,15 @@ Gemini 3.5 Flash at 40B, whose markup is 2.3x Google's ladder median, and Grok 4
 markup is the lowest in the set at 21x. Cross-lab pricing also contradicts Gemini 3.1 Pro at 130B,
 which is a reason to discard cross-lab pricing rather than the prior.
 
-Next action: Damon rules on Astra. The pricing column would carry 250B central, 100-600B; it does
-not object to 200B, and it does object to anything below about 150B.
+For Astra the pricing column alone would carry 250B central, 100-600B; it does not object to 200B,
+and it does object to anything below about 150B. `models.csv` carries 300B, 100-600B (see
+`accepted-priors.csv`).
 
 ---
 
 ## 1. What this column adds
 
-The three prior reports each touched price and each backed away. The Anthropic report ruled route P
+The three provider notes each touched price and each backed away. The Anthropic note judged route P
 "not usable" and used it only as a weak ordinal signal above 2x. The OpenAI report used price with a
 square-root shrinkage, justified by OpenAI's own 80% cut to o3 on fixed weights. The Google and xAI
 report used within-ladder ratios only, and never at better than one significant figure.
@@ -118,7 +115,7 @@ or GPT-6 is served at, and because Anthropic runs on three fleets at once.
 
 ### Utilization, prefill and decode separately
 
-I calibrated utilization rather than assuming it, using InferenceX's TCO feed: output tokens per
+Utilization is calibrated rather than assumed, using InferenceX's TCO feed: output tokens per
 second per chip on the measured throughput-versus-interactivity Pareto frontier, at a fixed
 interactivity tier, for models whose active parameter counts are disclosed or Epoch-estimated. The
 tier is 50 output tokens per second per user, which is where the frontier closed models actually
@@ -145,7 +142,7 @@ The DeepSeek-V4-Pro prefill decomposition returns a physically impossible 1.07, 
 workloads came from differently-optimized configurations; its decode residual is still usable.
 Across the nine admissible decompositions: prefill utilization median 0.26, range 0.07-0.41; decode
 FLOP utilization median 0.043, range 0.006-0.080; implied concurrent decode batch median 24, range
-3-36. I carry **0.30 prefill and 0.05 decode** as centrals, round numbers inside the calibrated
+3-36. The centrals are **0.30 prefill and 0.05 decode**, round numbers inside the calibrated
 band. On the level, this puts DeepSeek-R1 at 37B active on GB300 at $0.14 per million output tokens
 inclusive of eight million input tokens, which the next section checks against the one production
 disclosure that exists.
@@ -168,8 +165,8 @@ list prices and a 545% cost-profit ratio.
 
 The prefill number is the striking one. Stripping the 56.3% cache hits from the input stream leaves
 266B tokens actually prefilled, which is 298 TFLOP/s per H800 against a 989 TFLOP/s dense FP8 peak,
-or 30% utilization, the figure I chose independently from InferenceX. The decode figure is higher
-than my 5% because DeepSeek serves at a lower interactivity target than the 50 tokens per second per
+or 30% utilization, the figure chosen independently from InferenceX. The decode figure is higher
+than the 5% central because DeepSeek serves at a lower interactivity target than the 50 tokens per second per
 user the frontier closed models hold, and a lower target buys a bigger batch. The 5.1x cost gap is
 the H800-to-GB300 hardware and precision step at a similar hourly rate.
 
@@ -215,7 +212,7 @@ proxy:
 Astra and Fable 5.1 both carry 1M-token context windows and both are sold for agentic work. In that
 regime a large fraction of decode cost is context, not parameters, and the fraction is *larger* for
 the smaller model. This is the dilution effect that makes face-value price ratios understate size
-ratios, and it is why I do not apply the square-root shrinkage.
+ratios, and it is why the square-root shrinkage is not applied.
 
 ---
 
@@ -372,8 +369,8 @@ the implied size ratio is (price ratio - 1 + f)/f. At the 1M contexts Astra and 
 the attention table above puts f nearer 0.4 to 0.6 than 1.0, and at f = 0.5 a 2.5x price ratio
 implies a 4.0x size ratio.
 
-These cancel to within their own uncertainty, which is why I take the **face-value blended price
-ratio as the central**, sqrt as the low reading, and ^1.5 as the high reading. This differs from the
+These cancel to within their own uncertainty, which is why the **face-value blended price ratio is
+the central**, sqrt as the low reading, and ^1.5 as the high reading. This differs from the
 OpenAI report, which applies sqrt shrinkage as its central on the strength of the o3 repricing. The
 o3 event bounds the *level*, not the *ratio*; it says price contains 5x of non-model, not that price
 ratios are square-rooted. Where the two methods disagree most is exactly on Astra, and the OpenAI
@@ -439,7 +436,7 @@ is the high reading, since serving optimization biases speed up and margin biase
 | Sol vs GPT-5 | 1.27 | 2.30 | 1.71 | 171B on a 100B GPT-5 |
 | Opus 5 vs Opus 4.5 | 0.87 | 1.00 | 0.93 | 93B on a 100B Opus 4.5 |
 
-The one number in the set I would defend hardest is the Sol row, because two independent signals
+The best-supported number in the set is the Sol row, because two independent signals
 agree in direction and within 1.8x of each other, and because the OpenAI report reached 150B by a
 different route.
 
@@ -450,7 +447,7 @@ index, Fable 5.1 emits 78k output tokens per task including 47k reasoning tokens
 27k and 17k. At an identical $50 per million output tokens, Fable costs 2.9x as much to run a task
 as Astra does. If the labs price to a target cost per task rather than per token, then Fable's
 per-token price is *low* for its verbosity and Astra's is high, which pushes Astra's implied size up
-and Fable's down. This is speculative and I would not weight it, but it runs in the same direction
+and Fable's down. This is speculative and carries no weight, but it runs in the same direction
 as everything else in this section.
 
 **Fable 5.1's 0.025x cache-read multiplier is a cost statement, not a size statement.** Anthropic
@@ -474,7 +471,7 @@ inference margin 70%, while OpenAI's reported consolidated gross margin is 33%, 
 free consumer tier that does not enter the API price. The two numbers are not like-for-like and no
 OpenAI API-only figure exists, so this cannot be quantified. The direction is clear: **at equal
 price, the higher-margin seller is serving the cheaper model, so Fable 5.1 is at or below Astra in
-active parameters, not above.** That matters because Damon's framing groups them together.
+active parameters, not above.** That matters because the two are often grouped together.
 
 The rest of the cross-lab picture is not usable and it is worth saying why in one place.
 Gemini 3.1 Pro at $2/$12 is a fifth of Astra on input; read cross-lab that would put Google's
@@ -501,8 +498,8 @@ non-parameter explanation for a high price is independently reported: The Inform
 recurrent-depth claim, if true, raises FLOPs per token without raising parameters, and prefill price
 responds to FLOPs. And the 2.5x step sits inside the 5x that OpenAI demonstrated on o3 is not model.
 
-**Carry 200B central, 100-600B**, noting that the pricing column alone would carry 250B. I would
-reject a proposal below 150B on this evidence.
+**Carry 200B central, 100-600B**, noting that the pricing column alone would carry 250B. A value
+below 150B is not supported on this evidence.
 
 ### Claude Fable 5.1: 150B is well supported and is the pricing column's own central
 
@@ -531,7 +528,7 @@ $5/$25 unchanged across five Opus releases and nine months, so no within-line si
 cross-tier signals fit 100B only loosely: Opus 5 is 2.5x Sonnet 5 on price, and the registry carries
 Sonnet 4.6 at the same 100B as Opus, which a 2.5x price ratio does not fit. The Sonnet leg is
 contaminated, because Sonnet 5 cut the price 33% from $3/$15, announced the cut as introductory
-through 2026-08-31, then made it permanent, so I do not read the mismatch as evidence about Opus. Against Opus 4.5, price
+through 2026-08-31, then made it permanent, so the mismatch is not evidence about Opus. Against Opus 4.5, price
 identical and speed 1.15x faster, which reads as flat to slightly smaller.
 
 The one real Opus price signal in the record is the 3x cut from Opus 4.1's $15/$75 to Opus 4.5's
@@ -593,5 +590,4 @@ decides between the sqrt and the face-value reading. And confirmation or denial 
 depth, which is the only live hypothesis under which a 2.5x price step and a 0.90x speed step do not
 mean more parameters.
 
-Retained sources and provenance: `agent-work/sources/model-priors/pricing/`. Arithmetic:
-`pricing/cost_model.py`, output in `pricing/calculations.txt`. CSV builder: `pricing/build_csv.py`.
+Arithmetic: `pricing/cost_model.py`. CSV builder: `pricing/build_csv.py`.

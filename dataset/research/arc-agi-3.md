@@ -1,26 +1,21 @@
 # ARC-AGI-3: GPT-6 Astra on the 55-environment semi-private set
 
-*Created 2026-09-13 17:39.*
-*Last revised 2026-09-13 18:26, on the independent review and the coordinator's
-rulings. Change log in `candidates/arc-agi-3/REVISION.md`.*
-
 ## TL;DR
 
 Nine rows, all GPT-6 Astra on the ARC-AGI-3 Semi-Private set, one work unit each:
 **one previously unseen interactive environment played from the first frame to the last
 level, on first exposure, with no instructions.** A human does that in **486 seconds**
 (median successful attempt in ARC's own 2,893-attempt timed study). Astra under ARC's
-Provider Adapter harness scores 96.7% to 99.95% on RHAE, a metric normalised so that 100%
+Provider Adapter harness scores 96.7% to 99.95% on RHAE, a metric normalized so that 100%
 *is* the median human who solved the level, for **9.7e18 to 1.23e19 FLOPs per
-environment**; those six rows are labelled `above`, because the metric is censored at
+environment**; those six rows are labeled `above`, because the metric is censored at
 parity and the uncensored action counts put the agent at 37.8% to 47.8% of the human
 baseline. Under ARC's Standard harness it scores 54.8% to 62.7% for **2.3e19 to 3.6e19
-FLOPs**, labelled `below`. Thirty leaderboard entries fall below half the human baseline
-and are recorded in `candidates/arc-agi-3/dispositions.csv` rather than built.
+FLOPs**, labeled `below`. Thirty leaderboard entries fall below half the human baseline
+and are withheld.
 
-The compute is inverted from ARC's published per-run dollar figures, as Damon directed,
-but the inversion is much better anchored than the scouting note expected. Two things
-turned up that the scouting pass did not have:
+The compute is inverted from ARC's published per-run dollar figures. Two pieces of
+evidence anchor the inversion:
 
 1. **ARC's own cost model is in its source code, in both benchmarking repositories:**
    `cost = gross_input_tokens x input_price + output_tokens x output_price`, with the
@@ -36,19 +31,17 @@ turned up that the scouting pass did not have:
 
 The residual uncertainty is stated per row: if ARC did price cache reads at the cached
 rate after all, every figure rises by 1.17x (Standard) or 1.79x (Provider Adapter); the
-ruled 100-600B active-parameter range moves them 0.33-2.0x; and cached-context attention,
-omitted by the dataset's convention, would add roughly another 0.55-1.44x on top.
+100-600B active-parameter range moves them 0.33-2.0x; and cached-context attention, which
+`compute_flops` includes, adds roughly another 0.55-1.44x of the parameter term.
 
 ## Shared evidence
 
-Retained sources are in `agent-work/sources/arc-agi-3/`, listed with their URLs and retrieval
-times in `agent-work/sources/arc-agi-3/MANIFEST.md`. Scripts are in `research/arc-agi-3/`;
-[Reproduction](#reproduction) gives the commands.
+Scripts are in `research/arc-agi-3/`; [Reproduction](#reproduction) gives the commands.
 
 ### The benchmark and the work unit
 
 ARC-AGI-3 is a set of interactive, turn-based environments. Each is a 64x64 grid of 16
-colours; the agent sees a frame or a short animation, picks one action from a small action
+colors; the agent sees a frame or a short animation, picks one action from a small action
 set (five key actions, undo, and a click at (x, y) on the grid), and the environment
 advances. An environment is a sequence of at least six levels; it is **solved only if the
 test taker completes every level, on first exposure, with no instructions about the goal
@@ -64,7 +57,7 @@ The row's work unit is **one environment**, matching the human study's unit (one
 at one environment) and the benchmark's own reporting unit (the total score is the mean of
 the 55 environment scores).
 
-### Scoring: RHAE, normalised so 100% is the median human
+### Scoring: RHAE, normalized so 100% is the median human
 
 RHAE (Relative Human Action Efficiency) scores a level by the agent's action count against
 a human baseline, squared:
@@ -118,7 +111,7 @@ From the technical report, sections 5.1 and 5.3, and the April 2026 human-datase
 | Participation fee, USD, high | 140 |
 | Solve bonus per environment, USD | 5 |
 
-Testing ran three days a week, in person, in a San Francisco centre, with participants
+Testing ran three days a week, in person, in a San Francisco center, with participants
 drawn from the general public and not selected for puzzle skill. Every participant saw an
 environment once, took a single attempt, and could reset the current level but not revisit
 a completed one. ARC states the humans and the models got the same system prompt and the
@@ -197,9 +190,8 @@ the harness attached, including the raw `usage` block: `input_tokens`,
 `input_tokens_details.cached_tokens`, `output_tokens`,
 `output_tokens_details.reasoning_tokens`. The harness truncates the `output` and
 `reasoning` text of that payload to fit ARC's 16,000-byte metadata limit but never touches
-the usage block (`benchmarking/action_metadata.py`). All 300 runs were pulled this way;
-the aggregate is in `agent-work/sources/arc-agi-3/astra-public-demo-usage-2026-09-13.csv`, and
-the recordings themselves, 3-60 MB each, were streamed and discarded rather than retained.
+the usage block (`benchmarking/action_metadata.py`). All 300 runs were read this way;
+`fetch_usage.py` streams the recordings, 3-60 MB each, and aggregates their counters.
 
 Measured across all 300 public-demo runs: 143,931 actions, 143,016 recorded model calls,
 19.94 billion gross input tokens, 5.12 billion cached, 57.8 million output, of which
@@ -213,15 +205,9 @@ the technical report, section 5.3.1, converted to seconds.
 - `human_skill` is `typical`: members of the general public, recruited without selection
   for puzzle-solving experience or ability, across a range of education, income, job
   sector and age.
-- `human_time_scope` is `task_performance`; `human_time_evidence` is `task_timings`, the
-  source's own aggregate of recorded timings for this task at this skill level.
-- `human_time_method` is `other_calculation`: a median over recorded timings is arithmetic
-  on observations, not a judgment-based estimate, following this folder's ruling that
-  source-published statistics are not `reported`.
-- `human_time_statistic` is `median` and `human_time_subset` is `successful`. The median
-  is what ARC publishes; it does not publish a mean for the successful subset, and the
-  arithmetic mean over *all* attempts is available (below) but describes a different
-  population.
+- The statistic is the median of successful attempts. The median is what ARC publishes;
+  it does not publish a mean for the successful subset, and the arithmetic mean over *all*
+  attempts is available (below) but describes a different population.
 - `human_attempts` is **blank**: a contributing sample plainly exists, but ARC publishes
   the 2,893 attempt total without splitting it into successes and failures, and the solve
   rate is not stated study-wide. The released public-demo subset solved 144 of 339, but
@@ -235,8 +221,6 @@ recorded as `different_attempt_selection`, since the AI compute averages over al
 environments, solved or not.
 
 ### Alternative human statistics
-
-Scenarios, not hedges in the CSV.
 
 | Population and statistic | Seconds | Basis |
 |---|---|---|
@@ -265,25 +249,23 @@ actions per level", and "fewer actions than the human baseline on 96.0% of level
 
 ARC publishes the per-game figure directly: participants "were paid $115 per 90-minute
 session, plus $5 per game completed. Participants attempted approximately nine games per
-session, roughly **$12.78 per attempted game before bonuses**." That is the value in
-`human_cost_usd`, on the `reported_payment` basis. Two qualifications, both in the note
-rather than the CSV: the figure is per *attempted* game while `human_time` is a successful
+session, roughly **$12.78 per attempted game before bonuses**." Two qualifications: the figure is per *attempted* game while `human_time` is a successful
 attempt, so a solved game actually cost ARC $17.78; and the report gives the participation
 fee as a $115-$140 range while the blog quotes $115.
 
 ## Compute
 
-Arithmetic is reproduced by `research/arc-agi-3/compute_arc3.py`; its output is retained
-at `agent-work/derived/arc-agi-3/calculations.json`, with a flat summary in
-`agent-work/derived/arc-agi-3/inversion-summary.csv`.
+Arithmetic is reproduced by `research/arc-agi-3/compute_arc3.py`, which writes the full
+calculation and a flat inversion summary.
 
 ### ARC's cost model, established from its own code
 
 The published figure is a total dollar cost per run and nothing else, so the conversion
 has to be justified. It is, unusually, justified by ARC's own source:
 
-The excerpts below are retained verbatim, with both commit hashes, in
-`agent-work/sources/arc-agi-3/arcprize-benchmarking-cost-model-2026-09-13.md`.
+The excerpts below are from `github.com/arcprize/arc-agi-3-benchmarking` at commit
+`eb6b8cd5ca8ad001339bb0184fdb979e93031679` and `github.com/arcprize/arc-agi-benchmarking`
+at commit `28e67d54b05df5be10281892243c509a42a874f1`.
 
 `arc-agi-3-benchmarking/benchmarking/runtime_models.py`, in
 `action_metadata_from_model_response`:
@@ -305,13 +287,13 @@ adapter's own comment—"Log SDK cost for comparison (they may use different cac
 pricing)"—says as much. ARC's testing policy says only that it uses "retail pricing …
 typically measured in price per million tokens".
 
-**No retained artifact shows ARC pricing an Astra run directly.** Every `cost` block in
+**No published artifact shows ARC pricing an Astra run directly.** Every `cost` block in
 the 300 recordings reads `input_cost: 0.0, output_cost: 0.0, total_cost: 0.0`, because the
 Astra configurations ran with an empty `pricing: {}` block, exactly as the published Sol
 Provider Adapter configuration does. ARC therefore priced these runs after the fact rather
 than during them, which the ARC-AGI-1 and 2 repository's `update_pricing.py` exists to do,
-by the same gross-input rule. The ruling here rests on that code and on cross-check 1, not
-on a priced recording.
+by the same gross-input rule. The pricing rule used here rests on that code and on
+cross-check 1, not on a priced recording.
 
 So, writing `I` for gross input tokens and `O` for output tokens,
 
@@ -320,8 +302,7 @@ cost = I * P_input / 1e6 + O * P_output / 1e6
 ```
 
 with GPT-6 Astra's list prices, USD per million text tokens: input 10.00, cached input
-1.00, output 50.00 (`research/cost/list-prices.csv`, price sheet from 2026-09-03;
-transcribed in `agent-work/sources/factorio-astra/openai-list-prices-2026-09-13.json`). The
+1.00, output 50.00 ([list prices](cost/list-prices.csv), price sheet from 2026-09-03). The
 long-context tier starts above 272,000 input tokens and never binds: the harness caps the
 context at 175,000 estimated tokens and the measured mean call is 125,000 to 146,000.
 
@@ -329,8 +310,8 @@ context at 175,000 estimated tokens and the measured mean call is 125,000 to 146
 
 One published number cannot fix two unknowns, so the inversion needs the ratio of output
 to gross input. Recovering the dataset's counted-token quantity needs one more, the cached
-share of gross input, because COLUMNS `params_tokens` removes cache reads from the
-parameter-multiplication term. Both are measured on the companion public-demo runs of the
+share of gross input, because the dataset's parameter-token method removes cache reads
+from the parameter-multiplication term. Both are measured on the companion public-demo runs of the
 **same configuration**—same model, same harness, same reasoning effort, same harness
 code, same frame format, run on 2026-08-31—differing only in which environments were
 played.
@@ -387,7 +368,7 @@ and the row records `T / 55` and `flops / 55`, the mean over the 55 environments
 recordings carries `input_tokens_details` with `cached_tokens` and nothing else, so no
 cache-write counter was reported for these runs; write-side tokens sit inside the gross
 input counter and are already counted as fresh input. The reason is not that OpenAI charges
-nothing to write—the folder's own retained Astra price sheet prints a $12.50 cache-write
+nothing to write—OpenAI's Astra price sheet prints a $12.50 cache-write
 rate and the page's 1.25x rule—but that no separate write counter exists in what the
 provider returned here.
 
@@ -406,8 +387,7 @@ provider returned here.
 | Standard | low | 0.1745 | 38166.47 | 693.94 | 59232963 | 3.5540e+19 |
 | Standard | none | 0.3518 | 49791.11 | 905.29 | 76363497 | 4.5818e+19 |
 
-The last three lines are not rows; they are here because the disposition reasons quote
-them.
+The last three lines are not rows; their RHAE is below half the human baseline.
 
 Note the shape of the result: **more reasoning effort costs less**, because the model
 solves an environment in fewer actions and therefore fewer calls. ARC says so in the blog
@@ -432,8 +412,8 @@ reasoning state is carried and compacted rather than regenerated.
 
 ### Only one transfer, and how much it could be wrong
 
-The folder's geometric-mean rule applies when two transfers of the same donor are equally
-defensible and disagree. Here they do not disagree. The alternatives were computed:
+Two transfers of the same donor would need averaging only if they were equally defensible
+and disagreed. Here they do not disagree. The alternatives were computed:
 taking `k` and `r` from the donor runs the configuration **won** moves the result by 0 to
 +8% (median +1%); taking them from the runs it **lost** moves it by -4% to 0%. The mix is
 a property of the harness's context cap, not of the environment, so a single transfer is
@@ -478,7 +458,7 @@ donor's own token-weighted value is the quantity the rest of the arithmetic is b
    above 1 for an agent pinned near 100% RHAE; the counter is that the public environments
    run to 6 to 10 levels with a mean human baseline of 685 actions and the released public
    replays take longer than the study-wide median, so the public set is plausibly the
-   longer one. The code evidence is what carries the pricing ruling.
+   longer one. The code evidence is what carries the pricing rule.
 2. **The pricing rule.** Under the alternative reading—that ARC priced cache reads at
    $1 per million after all—the same ratio becomes 1.70 to 1.76 for the Provider
    Adapter, meaning the semi-private environments would have to take 70% more work per
@@ -505,7 +485,7 @@ donor's own token-weighted value is the quantity the rest of the arithmetic is b
 ### Compute scenarios
 
 One at a time, all judgmental rather than confidence intervals, as ratios to the row's
-recorded value. Retained in `agent-work/derived/arc-agi-3/calculations.json`.
+recorded value. `compute_arc3.py` writes them.
 
 | Scenario | Provider Adapter rows | Standard rows |
 |---|---|---|
@@ -521,13 +501,13 @@ recorded value. Retained in `agent-work/derived/arc-agi-3/calculations.json`.
 
 The compounded plain statement: the structural axis that would move a row most is the
 pricing rule, and it is one-sided upward; the parameter prior spans 0.33x to 2.0x; and the
-attention term, now inside `compute_flops`, is worth roughly as much again as the parameter term.
+attention term, inside `compute_flops`, is worth roughly as much again as the parameter term.
 
 ### Cached-context attention
 
-`compute_flops` now carries the attention term itself, by the recipe in
-`research/attention-correction.md`; the scenario below is this note's own bracket for it. These runs are the most extreme case in this batch: essentially
-the entire context is re-prefilled on every call.
+`compute_flops` carries the attention term, by the recipe in
+[attention correction](attention-correction.md); the table below is this note's own bracket
+for it. Essentially the entire context is re-prefilled on every call.
 
 Attention costs `4 * layers * d_model * context_depth` per processed position, counting a
 multiply-add as two operations, the recipe the dataset's RULER row uses. A call whose
@@ -541,10 +521,9 @@ depth `N`. With the measured mean context `N` per call and the measured `k`:
 | L=96, d=16384 | 3.09e11 | 6.29e6 | 0.87-0.90x | 0.98-1.02x |
 | L=120, d=18432 | 4.89e11 | 8.85e6 | 1.23-1.27x | 1.37-1.44x |
 
-The three shapes bracket the ruled 300B active prior on the standard block's
-`12 * layers * d_model^2` count. Astra's architecture is not disclosed. A full operation
-count including attention would put these rows 1.55x to 2.44x above their recorded values;
-the omission is one-sided.
+The three shapes bracket the 300B active prior on the standard block's
+`12 * layers * d_model^2` count. Astra's architecture is not disclosed. Including attention
+puts these rows 1.55x to 2.44x above the parameter-only figures in this note.
 
 ### What the compute total includes, and what it misses
 
@@ -554,8 +533,7 @@ output rate. There is exactly one model in the loop—no helper, no judge, no to
 the frames are text, so there are no image positions to separate and `tokens` is the whole
 counted workload rather than a text remainder.
 
-**Retries are not a source of bias in either direction**, contrary to what the first
-submission said. `benchmarking/agent.py` accumulates the usage of every attempt within a
+**Retries are not a source of bias in either direction.** `benchmarking/agent.py` accumulates the usage of every attempt within a
 turn before recording it:
 
 ```python
@@ -578,9 +556,8 @@ provider-billed work exceeds what these rows record.
 
 ## Performance and comparison
 
-**`above` for the six Provider Adapter rows** (coordinator's ruling of 2026-09-13, on the
-independent review; the first submission carried `match`). The benchmark's metric is
-normalised so that 100% is the median human who completed the level, and these six score
+**`above` for the six Provider Adapter rows.** The benchmark's metric is
+normalized so that 100% is the median human who completed the level, and these six score
 96.7% to 99.95% over 55 environments—but **the metric is censored at parity by
 construction**, and it is visibly at the ceiling: `E(e)` is the minimum of the
 completion-fraction cap and the weighted mean of level scores, every level score is capped
@@ -593,16 +570,13 @@ Provider Adapter used **37.8% to 47.8% of the human baseline action count** depe
 effort and beat the baseline on **93.4% to 98.4%** of levels, a factor of
 roughly 2.1 to 2.6 against the upper-median human who completed the level, holding across
 all six efforts. ARC's own reading is that Astra "matched and surpassed human parity". All
-six move together, because the uncensored evidence is qualitatively identical across them,
-and each row's `performance_evidence` carries the censoring sentence and its own uncensored
-figures.
+six move together, because the uncensored evidence is qualitatively identical across them.
 
-`far_above` would be wrong. Its test is that the human basically does not do the job, and
-RHAE's denominator is by construction a human who completed the level; because the baseline
-is the upper-median of completers, about half the completing humans beat it on each level.
-The human does the job. The consequence for the dataset is the honest one: about 1e19 FLOPs
-per environment buys roughly twice the median completer's action efficiency, so parity
-costs somewhat less than these rows record.
+The human does the job: RHAE's denominator is by construction a human who completed the
+level, and because the baseline is the upper-median of completers, about half the
+completing humans beat it on each level. About 1e19 FLOPs per environment buys roughly
+twice the median completer's action efficiency, so parity costs somewhat less than these
+rows record.
 
 **`below` for the three Standard rows.** RHAE 0.6271, 0.5934 and 0.5482, against a human
 baseline of 1.0 and a chance floor of about zero: ratios of 0.63, 0.59 and 0.55, all above
@@ -633,15 +607,13 @@ environments outright. That is the "does the job somewhat worse" limb.
 Not used: `different_assessment`. Both sides are scored by the same per-level action
 counts against the same baselines, on environments neither had seen.
 
-**`task_category` is `games`, and the divergence from the Codex dataset's ARC-AGI-1 and 2
-rows, which are `mathematics_puzzles`, is deliberate** (coordinator's ruling, 2026-09-13).
+**`task_category` is `games`, and the divergence from the ARC-AGI-1 and 2
+rows, which are `mathematics_puzzles`, is deliberate.**
 ARC-AGI-1 and 2 present a rule-based transformation in full and ask for an answer;
 ARC-AGI-3 is an interactive turn-based environment played over hundreds of actions with no
 stated goal or mechanics, scored on action efficiency, and ARC calls them games throughout.
 COLUMNS says to classify the whole task rather than its subject or component skills, and
-the folder's other interactive rows—Portal, Factorio, Crafter—are all `games`. The
-merge plan should record the split as intended so that a consistency pass does not align
-ARC-AGI-3 to the ARC-AGI-1 and 2 rows.
+the dataset's other interactive rows—Portal, Factorio, Crafter—are all `games`.
 
 One weakness of the source that is not a `comparison_issues` value, and is the reason ARC
 built the semi-private set: a public-set score would be contaminated, because those 25
@@ -650,30 +622,18 @@ what the official leaderboard exists to protect.
 
 ## Model record
 
-`gpt-6-astra` is reused unchanged, copied byte for byte from this folder's accepted
-`models.csv`: release date 2026-09-03 from the OpenAI API changelog, **300B active
-parameters and 6e11 FLOPs per token**, basis `estimated`, under Damon's parameter-prior
-ruling of 2026-09-13 with a stated 100-600B sensitivity. No new model record is created by
-this study, and the row is identical to the one the Portal and Factorio rows use, so those
-three sets cannot drift apart.
+`gpt-6-astra` is the same model record the Portal and Factorio rows use: release date
+2026-09-03 from the OpenAI API changelog, **300B active parameters and 6e11 FLOPs per
+token**, basis `estimated`, with a 100-600B range.
 
 The ARC leaderboard's own `modelReleaseDate` for Astra is 2026-09-02 and the results page
 dates it 2 September; the registry keeps 2026-09-03, the API changelog's release entry,
 which is the date the model became generally available. The companion public-demo runs are
 timestamped 2026-08-31 and 2026-09-01, before public release: ARC had pre-release access,
-which is normal for its verification programme and is why `ai_cost_date` is the
+which is normal for its verification program and is why `ai_cost_date` is the
 2026-09-03 price-sheet date rather than a run date.
 
 ## Point entries
-
-All nine share: `task_category` games; `model_id` gpt-6-astra; `compute_scope` inference;
-`human_skill` typical; `human_time_scope` task_performance; `human_time` 486;
-`compute_evidence` derived_assumed_inputs; `human_time_evidence` task_timings;
-`human_time_statistic` median; `human_time_subset` successful; `human_attempts` blank;
-`human_time_method` other_calculation; `compute_method` params_tokens; `compute_statistic`
-mean; `compute_subset` all; `ai_attempts` 55; `tokens_accounting`
-input_cache_creation_output; `ai_cost_basis` reported; `ai_cost_date` 2026-09-03;
-`human_cost_usd` 12.78; `human_cost_basis` reported_payment.
 
 `compute_evidence` is `derived_assumed_inputs` rather than `transferred_workload`: the
 workload's magnitude is set by this run's own published spend, and only the mix that
@@ -724,8 +684,7 @@ per environment: 16,158,018 tokens, 9.6948e+18 FLOPs, $315.13
 
 This is the configuration ARC analysed: on the public demo set it used 6,485 actions
 against 17,135 human baseline actions, 37.8%, and beat the baseline on 97.3% of levels. ARC reports the same two statistics across both sets as 51.7% fewer actions
-per level and 96.0% of levels. `above`, with the public-set figures in
-`performance_evidence`.
+per level and 96.0% of levels. `above`.
 
 ### game-arcagi3-astra-pa-xhigh
 
@@ -867,8 +826,8 @@ provider's own state and compaction.
 
 ## Dispositions
 
-`candidates/arc-agi-3/dispositions.csv` records all 39 leaderboard entries and the 12
-public-demo configurations. Built by `research/arc-agi-3/build_dispositions.py`.
+`research/arc-agi-3/build_dispositions.py` lists all 39 leaderboard entries and the 12
+public-demo configurations with their dispositions.
 
 **Thirty leaderboard entries are not rows** because their RHAE is below half the human
 baseline on the benchmark's own metric, with a chance floor of about zero. The three
@@ -887,8 +846,7 @@ evaluations at $10,000 USD per run"); their scores are censored by that cap as w
 being far below the line. The Astra runs cost $17,000 to $50,000, so the published cap did
 not apply to them, and the policy page is presumably stale on that point.
 
-**The 12 public-demo configurations are not rows either**, and this is the disposition
-most worth a second look. They have better compute evidence than the rows that were
+**The 12 public-demo configurations are not rows either.** They have better compute evidence than the rows that were
 built—the token counters are measured per call rather than inverted—and a measured
 per-environment human duration from the released replays. They are not built because ARC
 states that it will never report public-set scores on the official leaderboard, that the
@@ -900,45 +858,32 @@ supports.
 
 ## Reproduction
 
-From this folder, in order. Each script takes explicit input and output paths and writes
-new files rather than modifying the retained evidence.
+In order. Each script takes explicit input and output paths and writes new files.
+`<results.html>` is the saved results page `arcprize.org/results/openai-gpt-6-astra`,
+`<v3.json>` the leaderboard payload generated 2026-09-04, `<cells.csv>` the parsed cell
+list and `<usage.csv>` the aggregated counters.
 
 ```
-python3 research/arc-agi-3/parse_results_page.py \
-  agent-work/sources/arc-agi-3/arcprize-results-openai-gpt-6-astra-2026-09-13.html \
-  /tmp/arc3-cells.csv
+python3 research/arc-agi-3/parse_results_page.py <results.html> <cells.csv>
 
-python3 research/arc-agi-3/fetch_sessions.py \
-  agent-work/sources/arc-agi-3/astra-public-demo-cells-2026-09-13.csv \
-  /tmp/arc3-sessions.json /tmp/arc3-runs.csv
+python3 research/arc-agi-3/fetch_sessions.py <cells.csv> <sessions.json> <runs.csv>
 
 python3 research/arc-agi-3/fetch_usage.py \
-  research/arc-agi-3/astra-public-demo-runs.csv /tmp/arc3-usage.csv
+  research/arc-agi-3/astra-public-demo-runs.csv <usage.csv>
 
-python3 research/arc-agi-3/human_durations.py \
-  <parquet-dir> /tmp/arc3-human-sessions.csv
+python3 research/arc-agi-3/human_durations.py <parquet-dir> <human-sessions.csv>
 
 python3 research/arc-agi-3/compute_arc3.py \
-  agent-work/sources/arc-agi-3/arc-agi-3-leaderboard-v3-2026-09-13.json \
-  agent-work/sources/arc-agi-3/astra-public-demo-usage-2026-09-13.csv \
-  research/arc-agi-3/astra-public-demo-runs.csv \
-  /tmp/arc3-calculations.json /tmp/arc3-inversion-summary.csv
+  <v3.json> <usage.csv> research/arc-agi-3/astra-public-demo-runs.csv \
+  <calculations.json> <inversion-summary.csv>
 
-python3 research/arc-agi-3/build_rows.py \
-  agent-work/derived/arc-agi-3/calculations.json /tmp/arc3-points.csv
+python3 research/arc-agi-3/build_rows.py <calculations.json> <points.csv>
 
-python3 research/arc-agi-3/build_dispositions.py \
-  agent-work/sources/arc-agi-3/arc-agi-3-leaderboard-v3-2026-09-13.json \
-  agent-work/sources/arc-agi-3/astra-public-demo-cells-2026-09-13.csv \
-  /tmp/arc3-dispositions.csv
+python3 research/arc-agi-3/build_dispositions.py <v3.json> <cells.csv> <dispositions.csv>
 ```
-
-`build_rows.py` writes `candidates/arc-agi-3/points.csv` and `build_dispositions.py`
-writes `candidates/arc-agi-3/dispositions.csv`; both are shown here writing elsewhere so a
-reproduction does not overwrite the candidate files.
 
 `human_durations.py` needs the released dataset's parquet shards; fetch them with
 `hf download magic-sword/arc_agi_3_public_demo_human_testing --repo-type dataset
 --local-dir <dir>` and pass `<dir>/data`. `fetch_sessions.py` and `fetch_usage.py` need
 network access to `arcprize.org`; the usage pass streams about 6.2 GB of recordings and
-retains none of it. The other three run offline against the retained sources.
+keeps none of it. The other scripts run offline.

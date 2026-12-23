@@ -1,10 +1,10 @@
 # VITS: five short narrated excerpts
 
-The work unit is one synthesis of each of the five texts in the original [single-speaker demo](https://jaywalnut310.github.io/vits-demo/index.html#ss). The output is natural-sounding narration, not voice identity matching. No new speech was generated. Retained WAV headers establish output lengths; the original code, configuration and cleaned test strings establish input dimensions.
+The work unit is one synthesis of each of the five texts in the original [single-speaker demo](https://jaywalnut310.github.io/vits-demo/index.html#ss). The output is natural-sounding narration, not voice identity matching. No new speech was generated. The demo WAV headers establish output lengths; the original code, configuration and cleaned test strings establish input dimensions.
 
 ## Model identity
 
-Use original VITS with its stochastic duration predictor, LJ Speech single-speaker configuration. Code is pinned to `2e561ba58618d021b5b8323d3765880f7e0ecfdb`. It is not the deterministic-duration ablation, the multi-speaker model or voice-conversion path. The first [README commit](https://github.com/jaywalnut310/vits/blob/2b91ceff252082644bd507d13476a49ea260cadf/README.md) on June 10, 2021 links pretrained models; the following same-day README moves that link nearer the top and changes its Drive folder. The retained commit history and README bytes support June 10 availability, instead of imputing June 11 from the paper's submission date. The model files themselves were not needed to count inference operations. The retained initial-to-pinned commit comparison changes only README and figures; configuration, cleaned strings, symbols and model code are unchanged from the June 10 release.
+Use original VITS with its stochastic duration predictor, LJ Speech single-speaker configuration. Code is pinned to `2e561ba58618d021b5b8323d3765880f7e0ecfdb`. It is not the deterministic-duration ablation, the multi-speaker model or voice-conversion path. The first [README commit](https://github.com/jaywalnut310/vits/blob/2b91ceff252082644bd507d13476a49ea260cadf/README.md) on June 10, 2021 links pretrained models; the following same-day README moves that link nearer the top and changes its Drive folder. The commit history and README bytes support June 10 availability, instead of imputing June 11 from the paper's submission date. The model files themselves were not needed to count inference operations. The initial-to-pinned commit comparison changes only README and figures; configuration, cleaned strings, symbols and model code are unchanged from the June 10 release.
 
 The [original paper](https://arxiv.org/abs/2106.06103) identifies the authors' Kakao Enterprise affiliation. The model registry has no common token coefficient: text positions, latent acoustic frames and waveform samples drive different layers.
 
@@ -23,11 +23,11 @@ The texts concern historical liquor allowances, a prison escape through wooden p
 
 Each demo text matches the original `ljs_audio_text_test_filelist.txt` and its `.cleaned` counterpart by LJ ID. The latter supplies phonetic symbols, including punctuation, stress and spacing; 720 is a symbol count, not a claim of 720 linguistic phonemes. Source `cleaned_text_to_sequence` maps every symbol and `add_blank` inserts one blank before/between/after, yielding `2 × symbols + 1` per excerpt. The CSV's 1,445 tokens are these encoder input positions only.
 
-Read the original WAV `fmt` and `data` headers: mono PCM16, 22,050 Hz. No duration is inferred from words-per-minute or synthesis latency. All sample counts divide exactly by the configuration's 256-fold waveform upsampling, giving the latent frame counts above. Headers were obtained with 4,096-byte range requests; the files are intentionally `.wav.header`, not complete playable audio. These lengths define the synthesis recipe; they do not reconstruct how many candidates the authors might have generated when selecting a demo.
+Read the original WAV `fmt` and `data` headers: mono PCM16, 22,050 Hz. No duration is inferred from words-per-minute or synthesis latency. All sample counts divide exactly by the configuration's 256-fold waveform upsampling, giving the latent frame counts above. Headers were obtained with 4,096-byte range requests. These lengths define the synthesis recipe; they do not reconstruct how many candidates the authors might have generated when selecting a demo.
 
 ## Inference arithmetic
 
-Reproduce with `python recompute_vits.py --sources SOURCE_DIR --output NEW_JSON`. Standard-library Python only; the program neither imports downloaded executable code nor needs trained weights. It refuses output overwrite. `vits-audit.json` records each excerpt, component and waveform-decoder stage.
+Reproduce with `python recompute_vits.py --sources SOURCE_DIR --output NEW_JSON`, where `SOURCE_DIR` holds the pinned repository's source files and the first 4,096 bytes of each demo WAV saved as `ss_NN_vits.wav.header`. Standard-library Python only; the program neither imports downloaded executable code nor needs trained weights. It refuses output overwrite, and records each excerpt, component and waveform-decoder stage.
 
 Count a multiply and addition as two FLOPs. The operation estimate covers all inference networks' dense/convolution arithmetic and the explicit alignment matrix multiplications. Lookup, data movement, padding allocation, scalar nonlinearities, normalization and random-number generation are not individually tallied. These are small beside the waveform convolution total; this is an architecture operation estimate, not a hardware profiler count. Weight normalization is treated as folded into its effective convolution weights.
 
@@ -50,7 +50,7 @@ The training posterior encoder, adversarial discriminator and monotonic-alignmen
 | Waveform decoder | 2,245,643,665,408 |
 | Total | **2,323,821,321,472** |
 
-The waveform decoder contributes 96.64%. Encoder/decoder registry counts are calculated from these source shapes, including biases and text embedding, with folded weight-normalization parameters: 6,326,784 for the text encoder and 14,327,424 for the waveform generator. These are not the total VITS training parameter count. Duration and prior networks are separately counted above. Parameters are labeled reported under COLUMNS.md because they are calculated from published architecture without assumed dimensions. The folded-weight component scope remains explicit; `compute_evidence=derived_supported_inputs` reflects the source-supported dimensions and work quantities.
+The waveform decoder contributes 96.64%. Encoder/decoder registry counts are calculated from these source shapes, including biases and text embedding, with folded weight-normalization parameters: 6,326,784 for the text encoder and 14,327,424 for the waveform generator. These are not the total VITS training parameter count. Duration and prior networks are separately counted above. Parameters are calculated from published architecture without assumed dimensions, and the dimensions and work quantities are source-supported.
 
 ## Human recording time
 
@@ -64,4 +64,4 @@ There is no whole-book mastering, chapter packaging, rights-holder review or set
 
 Original paper Table 1 reports LJ Speech naturalness MOS **4.43 ± 0.06** for VITS and **4.46 ± 0.06** for ground-truth recordings. These are broadly comparable. The human-time estimate explicitly targets similarly natural, intelligible delivery, so the row is match. This is neither a claim of identical voices nor a voice-identity evaluation.
 
-The MOS test used evaluated LJ Speech utterances, not a separately reported test on these five published demonstrations. The point flags that concrete assessment transfer. No five-clip MOS or human recording sample count is invented. `compute_subset` and attempts are not applicable because this is an operation recipe at source-established lengths; `compute_statistic=total` represents the five-clip bundle.
+The MOS test used evaluated LJ Speech utterances, not a separately reported test on these five published demonstrations. The point flags that concrete assessment transfer. No five-clip MOS or human recording sample count is invented. Compute is the total for the five-clip bundle, an operation recipe at source-established lengths.

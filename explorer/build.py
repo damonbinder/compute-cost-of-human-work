@@ -25,7 +25,7 @@ BLOB = "https://github.com/damonbinder/compute-cost-of-human-work/blob/main/data
 # Colour slots before a dimension folds its smallest values into "Other".
 # Eight is where hues stop being reliably separable on a scatter, so the long
 # tails — developers, source collections — fold there. Task category is a
-# closed set of ten that Damon wants shown whole, and takes two extra hues.
+# closed set of ten that is shown whole, and takes two extra hues.
 MAX_SLOTS = 8
 CATEGORY_SLOTS = 10
 
@@ -73,10 +73,25 @@ LABELS = {
     "ai_cost_date": "Price date",
     "human_cost_usd": "Human price (USD)",
     "human_cost_basis": "Human price basis",
+    "input_type": "Input type",
+    "input_bits": "Input read (bits)",
+    "input_bits_low": "Input, low",
+    "input_bits_high": "Input, high",
+    "input_sensor_bits": "Input before preprocessing (bits)",
+    "input_evidence": "Input evidence",
+    "human_visual_time": "Human looking time (s)",
 }
 
 # Terse. A reader gets a label, not a sentence.
 ENUMS = {
+    "input_type": {
+        "fixed": "Set by the task", "variable": "Set by what the AI did",
+    },
+    "input_evidence": {
+        "exact": "Counted from the inputs", "counted_from_task_files": "Rebuilt from task files",
+        "stated_format": "From the stated format", "transferred": "Carried over from matched runs",
+        "bounded": "Bounded",
+    },
     "task_category": {
         "research_analysis": "Research and analysis", "coding": "Software",
         "mathematics_puzzles": "Maths and puzzles",

@@ -1,17 +1,11 @@
 # Human learning time for the skill-acquisition rows
 
-*Created 2026-09-14 14:12.*
-
-*Last revised 2026-09-17 11:41.*
-
-Twenty-one `skill_acquisition` rows had a human time that answered the wrong
-question. Each estimated the hours a person would need to move a benchmark score
-from the base model's number to the adapted model's number, which is a
-test-preparation quantity with no published measurement behind it. This note
-replaces all twenty-one with the active hours a learner needs to reach the
-capability the training run demonstrably bought, read off a published
-hours-to-proficiency table and credited with the starting point the base model
-already had. The compute side is untouched.
+For twenty-one `skill_acquisition` rows the human time is the active hours a
+learner needs to reach the capability the training run demonstrably bought, read
+off a published hours-to-proficiency table and credited with the starting point
+the base model already had. It is not the hours a person would need to move a
+benchmark score from the base model's number to the adapted model's number, a
+test-preparation quantity with no published measurement behind it.
 
 ## Summary
 
@@ -25,63 +19,51 @@ rows, and measured daily language-interaction hours against developmental age fo
 the child first-language rows —but the three steps are the same everywhere, and within each
 group every row goes through the same arithmetic with no per-row judgment.
 
-**The adult language rows move by factors of one to eight, the code rows by one to
-three, and the child grammar rows by three to a hundred.** The child rows move most
-because the earlier estimates charged a second-language learner's course budget to
-a process that runs for years. They are still active learning time, on the same
-accounting as every other row: a child's hours of actual language interaction, not
-the waking hours those interactions are spread across.
+The child grammar rows are active learning time on the same accounting as every
+other row: a child's hours of actual language interaction, not the waking hours
+those interactions are spread across.
 
-| Point | Capability the run bought | Old hours | New hours | Table |
-|---|---|---:|---:|---|
-| `lang-xfer-ja-swallow7b` | Read everyday written Japanese, partial comprehension | 100 | 310 | FSI / HABE |
-| `lang-xfer-ja-swallow70b` | Read everyday written Japanese, near-native | 60 | 510 | FSI / HABE |
-| `lang-xfer-ar-acegpt7b-base` | Read Modern Standard Arabic, minimal | 60 | 99 | FSI / HABE |
-| `lang-xfer-ar-acegpt13b-base` | Read academic Modern Standard Arabic, elementary | 100 | 170 | FSI / HABE |
-| `lang-xfer-et-llammas-base` | Read short Estonian factual passages, elementary | 150 | 220 | FSI / HABE |
-| `lang-xfer-eu-latxa13b` | Read written Basque, lower intermediate | 500 | 580 | FSI / HABE |
-| `lang-xfer-eu-latxa70b` | Read written Basque, intermediate | 1,000 | 1,200 | FSI / HABE |
-| `agen-codexfer-codex300m` | Write short correct Python functions, 13.2% first-submission | 35 | 95 | Rainfall |
-| `agen-codexfer-codex2p5b` | Write short correct Python functions, 21.4% first-submission | 70 | 150 | Rainfall |
-| `agen-codexfer-codex12b` | Write short correct Python functions, 28.8% first-submission | 110 | 190 | Rainfall |
-| `agen-codexfer-codellama7b` | Write short correct Python functions, 33.5% first-submission | 90 | 130 | Rainfall |
-| `agen-codexfer-codellama34b` | Write short correct Python functions, 48.8% first-submission | 140 | 150 | Rainfall |
-| `agen-codexfer-kotlin7b` | Write short correct Kotlin functions, 42.2% first-submission | 8 | 19 | Rainfall |
-| `agen-codexfer-mplt-ocaml1b` | Write short correct OCaml functions, 9.7% first-submission | 10 | 12 | Rainfall |
-| `agen-codexfer-mplt-ocaml15b` | Write short correct OCaml functions, 19.9% first-submission | 20 | 17 | Rainfall |
-| `agen-codexfer-mplt-racket15b` | Write short correct Racket functions, 21.0% first-submission | 12 | 12 | Rainfall |
-| `lang-lacq-blimp-lstm` | English grammatical competence of a 3.6-year-old | 900 | 2,500 | interaction hours |
-| `lang-lacq-zorro-babyberta` | English grammatical competence of a 7.1-year-old | 40 | 4,900 | interaction hours |
-| `lang-lacq-blimp-gptbert10m` | English grammatical competence of a 7.5-year-old | 1,600 | 5,200 | interaction hours |
-| `lang-lacq-blimp-elcbert100m` | English grammatical competence of a 9.7-year-old | 2,400 | 6,700 | interaction hours |
-| `lang-lacq-blimp-gptbert100m` | English grammatical competence of a 10.2-year-old | 2,400 | 7,100 | interaction hours |
+| Point | Capability the run bought | Hours | Table |
+|---|---|---:|---|
+| `lang-xfer-ja-swallow7b` | Read everyday written Japanese, partial comprehension | 310 | FSI / HABE |
+| `lang-xfer-ja-swallow70b` | Read everyday written Japanese, near-native | 510 | FSI / HABE |
+| `lang-xfer-ar-acegpt7b-base` | Read Modern Standard Arabic, minimal | 99 | FSI / HABE |
+| `lang-xfer-ar-acegpt13b-base` | Read academic Modern Standard Arabic, elementary | 170 | FSI / HABE |
+| `lang-xfer-et-llammas-base` | Read short Estonian factual passages, elementary | 220 | FSI / HABE |
+| `lang-xfer-eu-latxa13b` | Read written Basque, lower intermediate | 580 | FSI / HABE |
+| `lang-xfer-eu-latxa70b` | Read written Basque, intermediate | 1,200 | FSI / HABE |
+| `agen-codexfer-codex300m` | Write short correct Python functions, 13.2% first-submission | 95 | Rainfall |
+| `agen-codexfer-codex2p5b` | Write short correct Python functions, 21.4% first-submission | 150 | Rainfall |
+| `agen-codexfer-codex12b` | Write short correct Python functions, 28.8% first-submission | 190 | Rainfall |
+| `agen-codexfer-codellama7b` | Write short correct Python functions, 33.5% first-submission | 130 | Rainfall |
+| `agen-codexfer-codellama34b` | Write short correct Python functions, 48.8% first-submission | 150 | Rainfall |
+| `agen-codexfer-kotlin7b` | Write short correct Kotlin functions, 42.2% first-submission | 19 | Rainfall |
+| `agen-codexfer-mplt-ocaml1b` | Write short correct OCaml functions, 9.7% first-submission | 12 | Rainfall |
+| `agen-codexfer-mplt-ocaml15b` | Write short correct OCaml functions, 19.9% first-submission | 17 | Rainfall |
+| `agen-codexfer-mplt-racket15b` | Write short correct Racket functions, 21.0% first-submission | 12 | Rainfall |
+| `lang-lacq-blimp-lstm` | English grammatical competence of a 3.6-year-old | 2,500 | interaction hours |
+| `lang-lacq-zorro-babyberta` | English grammatical competence of a 7.1-year-old | 4,900 | interaction hours |
+| `lang-lacq-blimp-gptbert10m` | English grammatical competence of a 7.5-year-old | 5,200 | interaction hours |
+| `lang-lacq-blimp-elcbert100m` | English grammatical competence of a 9.7-year-old | 6,700 | interaction hours |
+| `lang-lacq-blimp-gptbert100m` | English grammatical competence of a 10.2-year-old | 7,100 | interaction hours |
 
 Hours are rounded to two significant figures; `points.csv` carries the rounded
-hours in seconds. Every row keeps `performance_vs_human=match`: the human target
-is still the model's demonstrated endpoint, now expressed as a capability rather
-than as a score.
+hours in seconds. Every row has `performance_vs_human=match`: the human target is
+the model's demonstrated endpoint, expressed as a capability rather than as a
+score.
 
-## What was wrong with the old quantity
+## Method
 
 A continued-pretraining run is a targeted run — Swallow's hundred billion tokens
-buy Japanese, Code Llama's five hundred billion buy programming — so the compute
-cell is defensible. The human cell was not. It asked how long a person would take
-to raise a JCommonsenseQA score from 38.5% to 48.1%, or an Arabic MMLU score by
-2.7 points, and no learning study measures that. The estimates were therefore
-course-sized budgets chosen by judgment and attached to score deltas, with the
-odd result that two rows measuring the same skill to different levels could carry
-the same hours, and that a 2.7-point move on a translated multiple-choice test
-carried sixty hours on no evidence at all.
-
-The quantity that does have published measurements behind it is hours to a stated
+buy Japanese, Code Llama's five hundred billion buy programming. No learning study
+measures how long a person would take to raise a JCommonsenseQA score from 38.5% to
+48.1%, or an Arabic MMLU score by 2.7 points. The quantity that does have published measurements behind it is hours to a stated
 proficiency. Language ministries and foreign-service schools publish it; computing
 education measures program-writing performance at known amounts of instruction;
 child development measures waking hours and language input directly. Reading the
 model's demonstrated score as a proficiency, and charging the hours to that
 proficiency net of the base model's starting point, puts the human side on
 measured ground.
-
-## Method
 
 Three steps, applied identically within each group.
 
@@ -135,16 +117,13 @@ already established in the Latxa note.
 The unit is Cambridge's guided learning hours, and Cambridge defines those as
 learning in a classroom or as part of a programme, including homework and other
 directed language-learning activity; only unguided private study sits outside
-them. An earlier version of this note read them as class hours only and doubled
-them for homework on that basis, which was wrong, so that upper scenario goes.
-What is left is the score-to-CEFR placement, a stipulation with no measured
+them. What is left is the score-to-CEFR placement, a stipulation with no measured
 dispersion to read a bound off, and the FSI scale factor, whose one checkable
 point—FSI's 600 to 750 class hours for Category I against Cambridge's 700 to 800
 guided hours at C1—constrains the bridge rather than the method. The seven Table L
 rows therefore assert no bounds.
 
-Reviewed again on 2026-09-17, and the invariance is now arithmetic rather than an
-assertion. Cambridge publishes its guided learning hours as bands, 90-100 at A1,
+Cambridge publishes its guided learning hours as bands, 90-100 at A1,
 180-200 at A2, 350-400 at B1, 500-600 at B2, 700-800 at C1 and 1,000-1,200 at C2,
 so the midpoints could in principle be moved to the band ends. But a row's hours are
 `H(level) x FSI / H(C1)`, and the C1 band is the divisor, so what matters is the
@@ -166,23 +145,10 @@ other directed activity, which would make the scale factor's numerator too small
 note's one cross-check, FSI's 600-750 Category I class hours against Cambridge's
 700-800 guided hours at C1, says the two units are empirically close, so there is
 nothing to read a bound off there either. What is left is the score-to-CEFR
-placement, and no source puts a dispersion on it. These seven stay blank pending
-either a measured placement or Damon's ruling that a stipulation may carry a bar.
-
-**The A1 and A2 midpoints were wrong and are now corrected.** Until 2026-09-17 the
-hours row above took 70 at A1 and 180 at A2, against published bands of 90-100 and
-180-200 whose midpoints are 95 and 190; the other four levels always matched. The
-row now carries 95 and 190, and the five rows whose base or adapted score falls at
-or below B1 are recomputed below. The two rows that sit entirely above B1 —
-`lang-xfer-ja-swallow70b`, and `lang-xfer-eu-latxa70b`, which starts at zero
-comprehension and so charges the whole ladder up to a B1-to-B2 endpoint — are
-untouched, because the ladder is piecewise linear and neither row's endpoints
-interpolate against the A1 or A2 anchors.
+placement, and no source puts a dispersion on it, so these seven rows carry no
+bounds.
 
 ### Table P — learning to write short correct functions
-
-*Rebuilt 2026-09-16. The construction this replaces is recorded at the end of this
-section.*
 
 **Score to proficiency.** HumanEval pass@1 is itself the proficiency coordinate.
 There is no chance floor to subtract: no guessing strategy passes hidden tests.
@@ -267,23 +233,15 @@ the ladder's hours, from the scale of the transfer teaching the
 [code learning note](code-learning/human-learning.md) documents: UW CSE413 covers
 Racket basics in five scheduled contact hours for students who already program, and
 Cornell CS3110's warmup of three documented OCaml functions took a mean 6.4 hours
-with a standard deviation of 3.4. It is an assumption, not a measurement, but the
-rebuild makes it agree with those two anchors where the old construction did not:
-the four transfer rows now charge 12 to 19 hours, against the 65 hours the old curve
-charged the Kotlin row. The five Python rows take no credit, because their learner
+with a standard deviation of 3.4. It is an assumption, not a measurement, and it
+agrees with those two anchors: the four transfer rows charge 12 to 19 hours. The five Python rows take no credit, because their learner
 is learning Python.
 
-**Superseded: the ITiCSE 2001 construction.** Until 2026-09-16 Table P ran through
 [McCracken et al. (2001)](https://kar.kent.ac.uk/13514/4/a_multinational_ulti-institutional_mccracken.pdf)
-at 200 hours and 20.8%, and a judgment point at 2,000 hours and 90%, giving
-β = 0.636 and hours of 97, 210, 330, 340, 540, 65, 11, 30 and 24. Damon withdrew it
-on two defects. The measured anchor was the wrong task: McCracken's students wrote a
-whole calculator program in 60 or 90 minutes, scored out of 110 on a rubric, and
-placing that 20.8% on the HumanEval axis stretched every increment above it. And the
-upper anchor was a judgment with no evidence, which set the slope through exactly the
-range where Code Llama 34B and the Kotlin row sat. McCracken survives as a
-cross-check rather than an anchor: a harder task at more hours returning the same
-20.8% is what the new curve predicts, since 200 hours of the new curve reaches 30% on
+is a cross-check rather than an anchor. Their students wrote a whole calculator
+program in 60 or 90 minutes, scored out of 110 on a rubric, and reached 20.8% at
+about 200 hours, which is the wrong task to place on the HumanEval axis. A harder
+task at more hours returning 20.8% is what the curve predicts, since 200 hours of the curve reaches 30% on
 Rainfall and the calculator rubric is the harsher scorer.
 
 ### Table C — child first-language grammar
@@ -305,7 +263,7 @@ is a model at chance on islands and negative polarity with solid agreement and
 anaphora; GPT-BERT small at 7.5 years, strong on local agreement and polarity with
 binding, island and quantifier gaps; and the two 100M models near 10 years,
 reliable across most categories with binding and quantifiers still weakest. Those
-are the right milestones for those ages, which is a genuine check because nothing
+are the right milestones for those ages, which is a real check because nothing
 in the mapping used them.
 
 **What counts as active learning time for a child: 1.9 hours a day.** Human time in
@@ -355,8 +313,8 @@ protocol.
 **Two rows sit where their benchmark carries almost no signal.** The Arabic MMLU
 moves are 2.7 and 6.7 points on a test whose own audit found 9.5% of its scored
 weight occupied by corrupted duplicate items, and both endpoints are close enough
-to the 25% floor that the comprehension fraction is small and noisy. The estimates
-are still the correct ones under this method; they are the least constrained.
+to the 25% floor that the comprehension fraction is small and noisy. They are the
+least constrained estimates under this method.
 
 **Zorro has no human ceiling.** BabyBERTa's 80.5% is scored against BLiMP's adult
 agreement because the Zorro paper itself proposes that comparison and collected no
@@ -386,12 +344,12 @@ here and not in the bounds.
 
 **No row in Table P is anchored above 50%.** Nothing in this dataset measures how
 long it takes a person to pass most of HumanEval first submission without running
-anything, and the rebuilt table no longer asserts it. A skill-acquisition row whose
+anything, and the table does not assert it. A skill-acquisition row whose
 model passes more than about half would need an anchor this note does not have.
 
 **Table L's unit already includes homework.** Cambridge counts homework and other
-directed activity inside its guided learning hours, so the adult language rows are
-not conservative in the way an earlier version of this note claimed.
+directed activity inside its guided learning hours, so the adult language rows add
+no separate homework allowance.
 
 ## Rows
 

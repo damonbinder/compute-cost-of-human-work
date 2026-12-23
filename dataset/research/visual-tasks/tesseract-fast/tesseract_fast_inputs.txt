@@ -1,0 +1,4 @@
+7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2  eng.traineddata
+d2241a1eb6d6cd2eb6544b8e228c2862c852b7467d16ed636caa32179b780692  phototest.tif
+76ef157baeb6ab275b7d90f310477a8060d5822aea2b2e05d480f459b016a6ed  phototest.gold.txt
+LSTM: network=[1,36,0,1Ct3,3,16Mp3,3Lfys48Lfx96Lrx96Lfx192O1c1], int_mode=1, recoding=1, iteration=6352400, sample_iteration=6352704, null_char=110, learning_rate=0.001, momentum=0.5, adam_beta=0.999

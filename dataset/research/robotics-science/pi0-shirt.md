@@ -2,7 +2,7 @@
 
 ## robo-shirt-pi0
 
-Primary source: [original pi0 paper](https://arxiv.org/html/2410.24164v1), Figures 5–7 and Appendices B, D and E. Original PDF/text retained as `agent-work/sources/pi0-v1.*`. Figure 7 was visually inspected on PDF page 7. Select the full 700k-step base model, evaluated without task-specific post-training on Bi-ARX. It succeeds on all ten shirt trials (four small shirts and one medium shirt, twice each). The task starts with a flat shirt and ends after folding both sleeves inward and making one half-fold along its length. Do not substitute complex laundry retrieval from a crumpled bin.
+Primary source: [original pi0 paper](https://arxiv.org/html/2410.24164v1), Figures 5–7 and Appendices B, D and E. Figure 7 is on PDF page 7. Select the full 700k-step base model, evaluated without task-specific post-training on Bi-ARX. It succeeds on all ten shirt trials (four small shirts and one medium shirt, twice each). The task starts with a flat shirt and ends after folding both sleeves inward and making one half-fold along its length. Do not substitute complex laundry retrieval from a crumpled bin.
 
 ## Completion duration and human work
 
@@ -31,6 +31,6 @@ The current author implementation [Gemma configuration](https://github.com/Physi
 
 ## Fields and release provenance
 
-The token field counts only the twenty language prompt positions across eighty calls: **1,600 input tokens**, input_output. Visual patch and continuous action positions remain separate in the component recipe. They are not added to text tokens. Model encoder_parameters is 400M for visual encoding; decoder_parameters is the approximately 2.3B combined language/action transformers, whose different workloads must remain separate. Both are nominal reported component counts; no single token coefficient applies to this recipe.
+The token field counts only the twenty language prompt positions across eighty calls: **1,600 input tokens**. Visual patch and continuous action positions are not added to text tokens. The encoder parameters are the 400M visual encoder; the decoder parameters are the approximately 2.3B combined language/action transformers. Both are nominal reported component counts; no single token coefficient applies to this recipe.
 
 The later openpi weight release does not by itself establish public availability of the exact full-700k model evaluated in the original Figure 7. Leave its model-release date blank.

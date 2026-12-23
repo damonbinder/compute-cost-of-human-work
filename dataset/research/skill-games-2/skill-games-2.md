@@ -1,7 +1,5 @@
 # Space Fortress, Suphx and Cicero: training compute against human learning time
 
-*Created 2026-09-14 14:35.*
-
 Three skill-acquisition rows. One pairs the PPO agent of
 [Agarwal et al. (2018)](https://arxiv.org/abs/1809.02206) against the 52 subjects
 who learned the Autoturn version of Space Fortress under a one-hour protocol; one
@@ -18,18 +16,14 @@ Cicero entered.
 | game-mahjong-train-suphx | 5.6984e18 | 1370 | above |
 | game-diplomacy-train-cicero | 1.0058e21 | 600 | match |
 
-Every figure comes from `research/skill-games-2/skill_games_2_calc.py`, whose
-retained output is
-`agent-work/derived/skill-games-2/skill-games-2-calc.json`. The script counts
+Every figure comes from `skill_games_2_calc.py`, beside this note. The script counts
 two FLOPs per multiply-add, charges a backward pass at twice the forward
 (three times where activation checkpointing is in force), and adds 3% for
 optimizer, normalization, activation and bookkeeping arithmetic, matching
-`research/game-learning/game-learning.md`.
+[game-learning.md](../game-learning/game-learning.md).
 
-Retained sources are under `agent-work/sources/skill-games-2/`: the three arXiv
-PDFs and their text extracts, the Cicero technical report PDF and extract, a
-capture of Tenhou's promotion-point table, and five hours of Tenhou's published
-score logs.
+The sources are the three arXiv papers, the Cicero technical report, Tenhou's
+promotion-point table, and five hours of Tenhou's published score logs.
 
 ## Space Fortress
 
@@ -64,14 +58,14 @@ single game by any subject:
 The row reads this as a learning budget with a measured endpoint: **15 games,
 2,700 seconds, produces a player scoring 1,989 on Autoturn**, that being the mean
 over the five games that follow. The duration is fixed by the protocol rather
-than by any completion-time sample, so the evidence class is `defined_duration`,
-and the 52 Autoturn subjects are the recorded attempts at that fixed duration.
+than by any completion-time sample, and the 52 Autoturn subjects are the recorded attempts at that fixed duration.
 The alternative reading — all 20 games, 3,600 seconds, at the all-games mean of
 1,810 — mixes the learning phase into the endpoint and is not used.
 
-Only the Autoturn leg becomes a row. The Youturn humans are still learning after
-their hour, and the row built against them is withheld; the reason and the
-derivation are in `agent-work/removed/skill-games-2/`.
+Only the Autoturn leg becomes a row. On the full five-action Youturn game the agent averages 2,356 with
+41 fortress destructions a game against a human mean of 216 and 14.36 destructions; the humans are still
+learning after their hour, so the two sides are not at the same proficiency, and no other Youturn human
+anchor exists at any duration.
 
 Table 1's caption says "102 humans" while its own N column and the body text say
 52 and 65. The N column is used.
@@ -137,21 +131,13 @@ from what the humans were given: the agent receives a per-step signal marking
 the two critical context switches, which the humans had to detect from the
 screen, while the agent's 84×84 grayscale observation omits the time elapsed
 since its last shot, which the paper says makes the task partially observed.
-Both differences are conditions of the same task, flagged
-`different_inputs_or_tools`.
+Both differences are conditions of the same task, flagged as different
+inputs or tools.
 
-### What is not built: the Youturn row and the 10-to-30-hour human curves
+### Why the 10-to-30-hour human curves give no row
 
-**Youturn.** The same recipe on the full five-action game was built as a row and
-then withheld at merge. The agent averages 2,356 with 41 fortress destructions a
-game against a human mean of 216 and 14.36 destructions, so the two sides are not
-at the same proficiency, and no other Youturn human anchor exists at any
-duration. The row, its model record and the derivation are in
-`agent-work/removed/skill-games-2/`.
-
-**The 10-to-30-hour human curves.** The classical Space Fortress literature
-trains subjects for 10 to 30 hours, and the 10-hour Israeli Air Force protocol is
-the best known learning curve in the field. No row is built from it, for two
+The classical Space Fortress literature trains subjects for 10 to 30 hours, and the 10-hour Israeli Air
+Force protocol is the best known learning curve in the field. No row is built from it, for two
 independent reasons.
 
 **The score scales do not meet.** The classical game reports a Total score built
@@ -341,9 +327,8 @@ the average human score and **ranked in the top 10% of participants who played
 more than one game, and second of the 19 who played five or more**. Participants
 played at most six games and were ranked on the mean of their best three.
 
-This row is the training run. It is kept separate from the inference question,
-which `agent-work/codex/reviews/cicero.md` closed as unresolvable and which
-explicitly left the training lead open.
+This row is the training run. Cicero's inference compute per game is not
+resolvable from the published material and has no row.
 
 ### Cicero compute
 
@@ -453,7 +438,7 @@ construction and the label is `match`. Cicero's score was more than double the
 league average, but the average player is not the comparator whose hours are
 counted.
 
-The row flags `different_inputs_or_tools`. Cicero ran on eight V100s with a
+The row flags different inputs or tools. Cicero ran on eight V100s with a
 separate machine controlling the dialogue with each recipient, so its six
 conversations proceeded wholly independently and in parallel; a human in a
 five-minute blitz turn is one person handling six correspondents in series. The
@@ -463,9 +448,11 @@ task and the scoring are the league's own on both sides.
 
 ```
 python3 dataset/research/skill-games-2/skill_games_2_calc.py \
-    --output agent-work/derived/skill-games-2/skill-games-2-calc.json \
-    --tenhou-logs agent-work/sources/skill-games-2/tenhou-logs
+    --output NEW_OUTPUT.json \
+    --tenhou-logs TENHOU_LOG_DIR
 ```
+
+`TENHOU_LOG_DIR` holds the five hours of Tenhou's published score logs.
 
 The script needs only the standard library. Without `--tenhou-logs` it falls back
 to the measured room durations recorded in its own `ROOM_MINUTES` table and

@@ -1,17 +1,12 @@
 # Who has published parameter-count estimates for frontier closed models
 
-*Created 2026-09-13 12:52.*
-
 Scope: every published estimate of total or active parameters located for the closed models in
-`../../models.csv` and `../../../AI Compute vs Human Time/dataset/models.csv` whose
-`active_parameters_basis` is `estimated`, with priority on the current frontier. This is a census of
+`models.csv` whose `active_parameters_basis` is `estimated`, with priority on the current frontier. This is a census of
 estimates and estimators, not a synthesis: the point is to show the whole field, including the parts of
-it that are empty. Machine-readable version in `estimate-survey.csv`, 102 rows, same content. Retained
-extracts in `agent-work/sources/model-priors/survey/`. Neither `models.csv` was touched, and the three
-existing reports (`openai.md`, `anthropic.md`, `google-xai-others.md`) were read but not edited; a
-section below records where I think they are wrong.
+it that are empty. Machine-readable version in `estimate-survey.csv`, 102 rows, same content. The provider notes
+(`openai.md`, `anthropic.md`, `google-xai-others.md`) give the priors themselves.
 
-## TL;DR
+## Summary
 
 **No, nobody has done this well, and the reason is structural rather than lazy.** Five instruments exist.
 One is a three-year-old insider leak covering one model. Two are serving-economics inversions, which are
@@ -33,7 +28,7 @@ estimates total rather than active, it reads safety-tuned models low by its own 
 entire Gemini 3.x family by construction, and it has no row for Claude Opus 5, Claude Fable 5.1, GPT-5.6
 Sol, or GPT-6 Astra.
 
-**Best available figures for the six models named in the brief:**
+**Best available figures for six frontier models:**
 
 | Model | Total (B) | Active (B) | Basis for the total | Basis for the active |
 |---|---|---|---|---|
@@ -63,10 +58,6 @@ whose unrestricted fit returned 2.3 quadrillion parameters. The "1.5T total, 200
 dominate search results cite a "Gemini 3 technical brief from Google Research" that does not exist. The
 only defensible statement about Gemini 3 Pro's active count is a serving bound of 70-320B, and the width
 of that comes from not knowing how many chips it is sharded over.
-
-Next action: nothing in this survey requires a dataset change on its own. What it should change is how the
-three prior reports' confidence grades are read, and it adds one source—the IKP paper—that the
-Anthropic and Google/xAI reports missed entirely.
 
 ## The five instruments, ranked
 
@@ -269,8 +260,8 @@ measurement anyone has made of this model is in someone's drawer.
 where two independent routes land within 1.4x of each other. IKP has the better method: it has a
 published calibration and a cross-validated interval, where the FT figure is unattributed "industry
 estimates". But IKP reads safety-tuned models low by its own analysis, which pushes the truth up toward
-the FT figure rather than down. I would take 3.5-5T total for the Fable/Mythos class and treat that as the
-best-supported total-parameter statement about any Anthropic model, ever.
+the FT figure rather than down. 3.5-5T total for the Fable/Mythos class is the best-supported
+total-parameter statement about any Anthropic model.
 
 **Claude Opus 4.6: unexcitedneurons 1.66-3.27T total against LifeArchitect 5T against IKP 1.6T.** The two
 quantitative routes agree at 1.6-3.3T and the 5T sits above both. LifeArchitect publishes no method, and
@@ -290,8 +281,8 @@ black-box instrument has been checked against a closed-model figure from the lab
 
 **Grok 3 and Grok 4: Epoch 3T total against IKP 2.0-2.1T against the kalomaze rumor of 2.4T.** All three sit
 inside each other's error bars, and the rumor is in the middle. Epoch's own Grok 4 note cites the 2.4T
-rumor and then records 3e12, so Epoch's published figure is 1.25x above the only evidence it names. I would
-use 2.4T and note that Epoch's Grok 3 row, at Likely rather than Speculative, is doing the real work.
+rumor and then records 3e12, so Epoch's published figure is 1.25x above the only evidence it names. 2.4T is the
+better figure, and Epoch's Grok 3 row, at Likely rather than Speculative, is doing the real work.
 
 **GPT-6 Astra: Zitron 4.8T against TokenGremlin 8T against the synthwavedd 10T.** Zitron's has the better
 basis, and the bar is low. It is the only one attributed to a source rather than presented as an estimate,
@@ -343,72 +334,12 @@ Artificial Analysis, which has the best throughput and price data in the field a
 everyone else's estimates, has never published a size. The only direction the supply has grown is xAI, and
 only because Musk posts.
 
-## Corrections and gaps in the three existing reports
-
-**`anthropic.md` and `google-xai-others.md` do not cite arXiv 2604.24827 at all.** This is the substantive
-gap. `openai.md` treats the IKP paper as the single most important new instrument in the field and builds
-several of its proposals on it; the other two reports were written within ten minutes of it and do not
-mention it. The paper carries 25 Claude rows, 11 Gemini rows, and 5 Grok rows. Concretely, this costs:
-
-- The Fable 5 corroboration. `anthropic.md` concludes that the FT's 8T/5T pair "cannot both be right" and
-  that only "the multi-trillion order of magnitude for the class" survives. IKP independently reads Fable 5
-  at 3.5T, which is inside its own 3.2x interval and within 1.4x of the FT's 5T. That is stronger than the
-  report's conclusion allows and it favors the Fable half of the FT pair over the Mythos half.
-- An independent check on Opus 4.5, 4.6, 4.7, and 4.8, and on Sonnet 4.6 and Sonnet 5, with the caveat that
-  the paper's own analysis says the Claude ordering tracks refusal policy.
-- The only quantitative estimate that exists for any Gemini Pro model (2.5 Pro at 3.0T total), and the
-  reason the Gemini 3.x figure circulating at ~7.3-7.5T should be discarded rather than merely doubted.
-- Corroboration of Musk's Grok 4.20 500B at 689B, and of the kalomaze 2.4T rumor for Grok 4 at 2.0T.
-
-**`openai.md` misses Carlini et al., arXiv 2403.06634.** Its list of academic black-box work names only the
-softmax-bottleneck hidden-size measurement and IKP. Carlini et al. (ICML 2024) is the stronger of the two
-hidden-size papers: it recovers the full embedding projection layer, confirms ada at h=1024 and babbage at
-h=2048, and recovers gpt-3.5-turbo's hidden dimension exactly, publishing everything except that last value
-at OpenAI's request. It does not produce a parameter count, so it changes no proposal, but it belongs in the
-methods section because it establishes that the measurement is cheap (under $2,000 for gpt-3.5-turbo) and
-that the reason we do not have the number is a lab's request rather than a technical limit.
-
-**`openai.md`'s IKP extract repeats an error in the paper.** The paper's full results table lists both
-gpt-oss models with `Arch = dense`. They are disclosed mixture-of-experts. The calibration check the report
-draws from them—IKP's 106B against a 116.83B total—is still the right comparison and still supports the
-report's reading that IKP estimates total. But the misclassification also means the paper has the two
-models it uses as OpenAI ground truth assigned to the wrong calibration subsets in its own Table 17, so the
-dense (n=52) and MoE (n=41) sub-fits it reports are both slightly wrong.
-
-**`openai.md`'s Astra section is superseded on one point.** It states there is "no disclosure, no leak of a
-size, and no academic estimate" for Astra. Ed Zitron posted a sourced 4.8T total around 2026-09-06, a week
-before the report was written. This does not change the report's proposal, which is about active parameters
-and rests on the serving ladder, and 4.8T total against a 200B active proposal implies 24x sparsity, which
-is close to OpenAI's disclosed 22.8x for gpt-oss-120b. So the leak, if real, supports the report's number
-rather than displacing it. That is worth adding to the record.
-
-**`anthropic.md` understates LifeArchitect's coverage.** It records Thompson's Claude estimates as stopping
-at March 2024. He had a February 2026 figure of ~5T total for Claude Opus 4.6, which reaches the public
-record only second-hand. The reason the report did not find it is that Thompson now gates his parameter
-column to institutional clients, which is itself worth a line in the report's "what would settle this"
-section.
-
-**Nothing else in the three reports looks wrong to me.** `google-xai-others.md`'s refusal to use the SEO
-claims about Gemini 3 Pro is correct and I reproduced the same search result. `openai.md`'s reading of the
-MEDEC paper as a literature compilation rather than a leak is correct and important. `anthropic.md`'s
-2.5x error bar on route T, derived from Anthropic's own fast mode, is the most useful methodological point
-in the three reports and is not made anywhere in the published literature.
-
 ## Sources
 
-Primary sources for each row are in the `source` column of `estimate-survey.csv`. Retained extracts with
-provenance and retrieval notes:
+Primary sources for each row are in the `source` column of `estimate-survey.csv`. The IKP rows come
+from the v2 HTML of arXiv 2604.24827.
 
-- `agent-work/sources/model-priors/survey/ikp-non-openai-rows.md` — the Anthropic, Google, xAI, and other
-  non-OpenAI rows of arXiv 2604.24827, extracted from the v2 HTML by direct download and table parsing.
-- `agent-work/sources/model-priors/survey/leaks-and-analyst-claims-2026.md` — Zitron, TokenGremlin, synthwavedd,
-  scaling01, LifeArchitect, aithinkerlab, kalomaze.
-- `agent-work/sources/model-priors/survey/non-disclosure-statements.md` — every located explicit statement that a
-  count is unknown.
-- `agent-work/sources/model-priors/openai/`, `../anthropic/`, `../google-xai-others/` — the extracts retained by
-  the three earlier reports, not duplicated here.
-
-Key URLs not already carried by the earlier reports: https://arxiv.org/abs/2604.24827 (IKP, v2 2026-07-05);
+Key URLs not already carried by the provider notes: https://arxiv.org/abs/2604.24827 (IKP, v2 2026-07-05);
 https://arxiv.org/abs/2403.06634 (Carlini et al., ICML 2024); https://arxiv.org/abs/2512.12443 (AI
 Transparency Atlas); https://epoch.ai/models/gpt-6-astra, https://epoch.ai/models/gemini-3-pro,
 https://epoch.ai/models/claude-fable-5 (all "Unknown"); https://artificialanalysis.ai/models/claude-fable-5;
@@ -417,6 +348,6 @@ https://x.com/scaling01/status/1990967279282987068;
 https://buttondown.com/dodatathings/archive/the-llm-parameter-lie-what-actually-matters-in/;
 https://unrote.com/ai/how-big-is-chatgpt/.
 
-Retrieval limitation to note: x.com returns HTTP 402 to the fetch tool, so the four X posts in this survey
-are recorded from search-index text and their dates are as reported by the index. Zitron's date in
+The four X posts in this survey are recorded from search-index text, and their dates are as reported by
+the index. Zitron's date in
 particular is inferred and should be treated as approximate.

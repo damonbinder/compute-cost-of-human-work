@@ -4,13 +4,13 @@
 
 One complete solve of Dan Schoenholz's March 23, 2021 NYT crossword: 15 × 15 cells, 76 clues and 185 letters. The work starts with the trained model and its prepared answer index, reads the clues and grid, and returns a filled grid. The released BP-only recipe costs **474,053,630,544 FLOPs**. Amy Reynaldo reported **4:00**, or **240 seconds**, for this exact puzzle.
 
-This is the 2022 Berkeley Crossword Solver (BCS) with local search disabled. It is separate from the original Dr.Fill and the 2021 tournament hybrid. It does not resolve the older Dr.Fill compute lead.
+This is the 2022 Berkeley Crossword Solver (BCS) with local search disabled. It is separate from the original Dr.Fill and the 2021 tournament hybrid.
 
 ### Evidence and configuration
 
 The [authors' repository](https://github.com/albertkx/Berkeley-Crossword-Solver/tree/3dc64ad2fb83eaa5b84062c3f37e9f2b1affd804) supplies the puzzle, solver and configuration. `master/README.md` specifies `max_candidates=500000` and `num_iters=10`. Set `iterative_improvement_steps=0` to take the return before `setup_t5_reranker` in `BPSolver.solve`. This removes the local-search stage ablated in [paper Table 4](https://aclanthology.org/2022.acl-long.219.pdf). ByT5 and the GPT-2 segmenter perform no calls in this configuration.
 
-The DPR submodule is pinned at `f0a2d940376987324d9a7d667ee1cdf7dc78e6c4`. Its `HFBertEncoder` loads BERT-base-uncased and returns the final CLS state. The original checkpoint's retained first 262,144 bytes contain the complete metadata pickle. Opcode inspection, without executing pickle code, recovers `sequence_length=32` and `projection_dim=0`. `BertTensorizer` pads every clue to 32 positions; batching does not reduce those positions. The workload is therefore **76 × 32 = 2,432 encoder positions**, including padding and special tokens. No text generation or token cache is involved.
+The DPR submodule is pinned at `f0a2d940376987324d9a7d667ee1cdf7dc78e6c4`. Its `HFBertEncoder` loads BERT-base-uncased and returns the final CLS state. The original checkpoint's first 262,144 bytes contain the complete metadata pickle. Opcode inspection, without executing pickle code, recovers `sequence_length=32` and `projection_dim=0`. `BertTensorizer` pads every clue to 32 positions; batching does not reduce those positions. The workload is therefore **76 × 32 = 2,432 encoder positions**, including padding and special tokens. No text generation or token cache is involved.
 
 The encoder has 12 layers, width 768, intermediate width 3,072 and 12 heads. Its 109,482,240 parameters include the pooler: the underlying BERT forward computes the pooler before the DPR wrapper discards that output. The separate answer encoder is not called during a solve; source instructions prepare its embeddings beforehand. The registered model is the crossword-trained clue encoder, with an encoder operation recipe rather than a shared 2P coefficient.
 
@@ -52,18 +52,18 @@ The released `solve` calls greedy decoding **twice**, restoring the candidate st
 
 Multiply-adds count as two operations regardless of precision. The scalar recipe counts exp, log, sqrt, erf and tanh as one operation each and uses an explicit mean/variance layer-normalization expression. Counting each special function as 20 operations gives **478,269,478,452 FLOPs**, 0.89% higher. Kernel-specific scalar algorithms are not measured. Five or twenty BP iterations give 471,177,344,549 or 479,806,202,534 FLOPs; those are alternative configurations, not uncertainty intervals with the reported accuracy held fixed. The central uses the released ten iterations.
 
-This is `derived_supported_inputs` and `operation_count`: source dimensions and workload determine the main arithmetic. It is an analytic recipe, not a recorded run; `compute_subset` and `ai_attempts` are `not_applicable`.
+Source dimensions and workload determine the main arithmetic. It is an analytic recipe, not a recorded run.
 
 ### Human time and quality
 
 [Amy's original write-up](https://crosswordfiend.com/2021/03/22/tuesday-march-23-2021/) labels the NYT solve `4:00 (Amy)` and publishes the completed grid. Its constructor, date and theme agree with the released puzzle. The unusual long fills append ION to familiar expressions; the shorter clues mix definitions, names, general knowledge and wordplay. This is a complete crossword solve, not 76 independent fact-recall questions.
 
-Use `human_skill=expert`. The [official 2021 ACPT standings](https://docs.google.com/spreadsheets/d/1lOyPqyAh6r2Q488U_Z_e2kUYerq0Op9QYBD_RBNwtn4/edit) identify Amy Reynaldo at rank 55, Division B, with one incorrect letter across seven attempted puzzles. Those tournament outcomes support her expertise; they do not contribute timing observations. The time field uses her one recorded solve of this puzzle, `task_timings`, `unit_conversion`, `point_estimate`, and `human_attempts=1`. `all` means the one published timed attempt, not all her lifetime solves. The blog timing is self-reported; start/stop events and an attention trace are not retained. No writing-up time is added.
+Use `human_skill=expert`. The [official 2021 ACPT standings](https://docs.google.com/spreadsheets/d/1lOyPqyAh6r2Q488U_Z_e2kUYerq0Op9QYBD_RBNwtn4/edit) identify Amy Reynaldo at rank 55, Division B, with one incorrect letter across seven attempted puzzles. Those tournament outcomes support her expertise; they do not contribute timing observations. The time field uses her one recorded solve of this puzzle. The blog timing is self-reported, with no start/stop events or attention trace. No writing-up time is added.
 
 Classify BCS BP-only **below**, as a transfer of puzzle-completion reliability. Table 4 reports **44.3% perfect puzzles** on its NYT 2021 ablation, while Amy completed this puzzle and her separate tournament record has six perfect puzzles out of seven. The ablation cohort includes a range of daily difficulties; this Tuesday is easier than the late-week puzzles. There is no released BP-only outcome for this particular input. `different_assessment` records the different evaluation sets. The label is not a claim that BCS failed this puzzle, nor that this human succeeds on every puzzle.
 
-The main-results table lists 234 NYT tests, but 44.3% is not obtainable by rounding an integer numerator over 234 to one decimal. The paper provides no separate ablation run list. Preserve its percentage without inventing a success count or treating the exact ablation denominator as resolved.
+The main-results table lists 234 NYT tests, but 44.3% is not obtainable by rounding an integer numerator over 234 to one decimal. The paper provides no separate ablation run list, so the percentage is used without a success count.
 
 ### Reproduction
 
-Run `python3 -B recompute.py --sources /absolute/path/to/sources --output /absolute/path/to/new-result.json`. Python 3.9+ and the standard library suffice. The output path must be new and outside the evidence tree. The calculator parses the original inputs, reports all components and sensitivities, and hashes the retained source files. It does not execute the solver, load model weights, or modify evidence. `calculations.json` is the retained result. The source manifest gives original locators and hashes; pinned source blobs and the released wordlist hash were also checked directly.
+Run `python3 -B recompute.py --sources <source folder> --output <new result file>`. Python 3.9+ and the standard library suffice. The output path must be new. The calculator parses the original puzzle, answer list and checkpoint metadata from the pinned repository and model upload, reports all components and sensitivities, and hashes the source files. It does not execute the solver or load model weights.

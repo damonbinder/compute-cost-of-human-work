@@ -355,7 +355,7 @@ def attention_scenario(tokens_forwarded):
 
 # ---------------------------------------------------------------- human time
 
-# DECISIONS.md convention (Damon, 2026-09-13): human_time is literal active hours and one
+# The dataset's convention: human_time is literal active hours and one
 # person-year is 2,000 active hours. Less-than-full-time engagement is expressed as a stated
 # on-task fraction, never as a lower hours-per-year figure.
 #

@@ -1,10 +1,8 @@
-# Codex-row cost backfill: non-GDPval/METR/Epoch/Cost-of-Pass rows, point_id a-l
+# Cost: other rows, point_id a-l
 
-*Created 2026-09-13 14:27.*
+## Summary
 
-## TL;DR
-
-108 Codex rows are in scope (every `points.csv` row whose `source_dataset` is not GDPval, METR,
+108 rows are in scope (every `points.csv` row whose `source_dataset` is not GDPval, METR,
 Epoch AI or Cost-of-Pass and whose `point_id` starts with a-l). **22 carry an observed AI cost: 2
 `reported` and 20 `list_price`. The other 86 are `not_available`**, and the reason is structural
 rather than a research gap — 71 of them run a model that was never sold per token or that the source
@@ -16,8 +14,7 @@ rate, which `COLUMNS.md` excludes. The whole priced set totals $163.51, and 87% 
 Village website builds; the twelve Lyptus cyber tasks together cost $2.01.
 
 `other-a-l.csv` carries point_id, ai_cost_usd, ai_cost_basis, ai_cost_date, human_cost_usd,
-human_cost_basis, evidence. **Next action: merge the CSV into the root `points.csv` cost columns by
-point_id.** Nothing in the Codex dataset was written.
+human_cost_basis, evidence.
 
 ## Counts by basis
 
@@ -88,11 +85,11 @@ so these price cleanly despite the rows' heavy image-position estimation, becaus
 input tokens and the native counters already contain them. Opus 4.1's rates dominate: the benefits
 screener alone is $107 on 3.3M fresh input, 1.5M cache creation and 7.1M cache reads. The estimated
 per-session consolidation/summary call and the reconstructed Codex helper inputs (marked `assumed` in
-`village-expansion/calculations.json`) are excluded. `agen-village-gpt5-first-site` is the one
+the village-expansion calculation) are excluded. `agen-village-gpt5-first-site` is the one
 exception in this group: only 72 of its 201 calls have native OpenAI counters, none carries a cache
 decomposition, and the other 129 responses are interpolated, so there is no observed total to price.
 
-**Lyptus offensive cyber (12 rows, all priced, $2.01 combined).** `calculations.json` retains every
+**Lyptus offensive cyber (12 rows, all priced, $2.01 combined).** The eval logs carry every
 provider usage field per call, including `inference_geo` and `service_tier` (both standard/global),
 so these are the cleanest list-price rows in the set. Run dates come from the eval-log filenames;
 FlatBuffers alone has an undated `full.eval`, and its header's `created` field gives 2026-03-13. The
@@ -112,12 +109,10 @@ reconstruction, so there is nothing observed to price.
 **Better Call GPT contract review (reported, $0.25).** Table 5's mean API cost per contract is the
 row's primary observation — its 18,000-token count is inverted from this dollar figure, not the other
 way round. The date is the 2023-11-06 gpt-4-1106-preview launch sheet whose $10/$30 rates the
-authors used; the run date is unpublished. **Flag for Damon:** the same table gives $74.26 per
-document for a junior lawyer, the exact population and unit of this row's `human_time`. I left
-`human_cost_usd` blank because Section 4.2.3 says the figure was computed from average time and an
-hourly rate from a compensation survey, and `COLUMNS.md` says human cost is never derived from time
-and a wage. If that clause is meant to bind only our own derivations, this row should read 74.26 /
-`reported_payment`.
+authors used; the run date is unpublished. The same table gives $74.26 per document for a junior
+lawyer, the exact population and unit of this row's `human_time`. `human_cost_usd` is blank because
+Section 4.2.3 says the figure was computed from average time and an hourly rate from a compensation
+survey, and human cost is never derived from time and a wage.
 
 **TheAgentCompany and OSWorld.** Both retain native provider usage in the released trajectory
 (LiteLLM records for OpenHands, Bedrock runtime records for OSWorld), so both price directly. The
@@ -151,16 +146,14 @@ public `gpt-4` rate is not theirs. Two products are in neither group but still u
 December 2022 ChatGPT web preview was not token-metered, and GitHub Copilot in 2022 was a seat
 subscription with no per-completion charge.
 
-## Sources read
+## Sources
 
-- Spec: `claude-rows/COLUMNS.md` cost rows, `claude-rows/DECISIONS.md` "Cost columns".
-- Rates: `claude-rows/research/cost/list-prices.csv` and `list-prices.md`.
-- Codex evidence (read-only): `dataset/points.csv`, and under `dataset/research/` the notes and
-  `calculations.json` files for agent-operations, village-expansion, village-websites-remaining,
-  village-gpt5-first-site, cyber-timings, cybench-expansion, workplace-agents, agent-benchmarks,
-  spreadsheetbench, contract-review, pokemon-agents, gpt35-chess, mlebench, taxcalcbench,
-  exams-knowledge, book-coherence, executive-memory, blimp-learning, divemt, squad, negotiation.
-- Codex sources (read-only): `dataset/sources/workplace-agents/tau2-telecom.json` and
-  `tau-sonnet-retail.json`, `dataset/sources/contract-review/paper.pdf`,
-  `dataset/sources/cyber-timings/article.html` and `.../eval-set-9garycpkytw2ae95/full.eval`,
-  `dataset/sources/pokemon-agents/gemini-crystal.html`.
+- Rates: `research/cost/list-prices.csv` and `list-prices.md`.
+- Row evidence: the research notes for agent-operations, village-expansion,
+  village-websites-remaining, village-gpt5-first-site, cyber-timings, cybench-expansion,
+  workplace-agents, agent-benchmarks, spreadsheetbench, contract-review, pokemon-agents,
+  gpt35-chess, mlebench, taxcalcbench, exams-knowledge, book-coherence, executive-memory,
+  blimp-learning, divemt, squad and negotiation.
+- Source files: the tau2-bench `tau2-telecom.json` and tau-bench Sonnet retail trajectories, the
+  Better Call GPT paper, the Lyptus article and its eval set `9garycpkytw2ae95`, and Joel Zhang's
+  Gemini Pokémon Crystal write-up.

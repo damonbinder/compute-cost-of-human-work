@@ -11,6 +11,10 @@ norms. Dependencies: Python 3.9+ standard library only.
         --output       .../candidates/lumen/points.csv
 
 --header supplies the column order; the file is read only for its first line.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's rows credit the caching a
+sensibly run version of the task would use (research/lumen.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the rows.
 """
 
 from __future__ import annotations

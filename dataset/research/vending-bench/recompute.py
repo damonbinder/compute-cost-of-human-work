@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Extract retained public chart literals; no JavaScript execution. Python 3 standard library.
 python3 -B recompute.py --sources /path/to/sources --output /path/to/new-result.json
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/vending-bench/vending-bench.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 import argparse, hashlib, json, math, re
 from pathlib import Path

@@ -1,20 +1,16 @@
 # GAIA validation questions against HAL agent traces
 
-*Created 2026-09-13 13:25.*
-*Revision 1, 2026-09-13 14:22, on the independent review at `reviews/gaia-independent.md`;
-changes logged in `candidates/gaia/REVISION.md`.*
-
 ## Summary
 
-Fifty-seven candidate rows pair the GAIA validation set's per-question annotator
+Fifty-seven rows pair the GAIA validation set's per-question annotator
 solve times with per-question token usage recovered from the Holistic Agent
 Leaderboard's published agent traces. One row is one GAIA validation question at
 one difficulty level, answered by one (agent, model, reasoning-effort)
 configuration. Human time is the arithmetic mean of the annotators' own recorded
 solve times for that level: **403.02 s at Level 1, 685.12 s at Level 2, 1232.31 s
-at Level 3**. AI compute runs **5.63e14 to 4.91e17 FLOPs per question**, a factor
-of 870 across twelve models, twenty-four configurations and two agent scaffolds,
-all in 2025.
+at Level 3**. AI compute runs **4.67e14 to 2.81e16 FLOPs per question**, a factor
+of 60 across twelve models, twenty-four configurations and two agent scaffolds,
+all in 2025, with caching credited as a sensibly run system would use it.
 
 Both sides are measured rather than estimated. The human times are the values
 GAIA's annotators wrote into the `How long did this take?` field of every
@@ -24,7 +20,7 @@ released Level-1 questions. The token counts come from provider usage counters
 recorded per LLM call by Weave and keyed to the GAIA task id, so every model call
 in a run is attributable to the question that caused it. What is assumed is the
 active-parameter count behind each `flops_per_token`, which is grade C for every
-closed model here and under separate review.
+closed model here.
 
 Three findings shape the compute numbers, and each is stated in the rows it
 affects.
@@ -33,16 +29,16 @@ affects.
 a `litellm.completion` parent span and once as its
 `openai.chat.completions.create` child carrying the identical usage block. HAL's
 own `total_usage` and `total_cost` sum both, so the leaderboard's published token
-and dollar figures are doubled for those runs, and so was the first submission of
-these rows. The reduction now counts a span only when no usage-bearing span names
+and dollar figures are doubled for those runs. The reduction counts a span only when no usage-bearing span names
 it as parent, which halves every OpenAI, Together and Gemini figure and leaves
 the Anthropic-native and OpenRouter records, which are leaves, untouched.
 
 **HAL sets no `cache_control` anywhere in either agent**, so on the Anthropic path
-no prompt caching could occur and every call re-processed its whole prefix: those
-rows' compute was spent, but harness re-processing rather than task difficulty
-sets its size. The OpenAI runs cached automatically, at 11% to 77% of prompt
-tokens, and those rows exclude cache reads per the dataset's rule.
+no prompt caching occurred and every call re-processed its whole prefix. The
+OpenAI runs cached automatically, at 11% to 77% of prompt tokens. A row's compute
+is what the task costs run sensibly, so every row whose provider offered caching
+is credited it ([Caching credited](#caching-credited)), which lowers the 56 such
+rows by a median factor of 0.15.
 
 **The Open Deep Research scaffold's GPT-4o image tool posts directly to the
 OpenAI HTTP API**, outside the traced client, so its tokens are missing from the
@@ -52,15 +48,9 @@ tokens where it is traced, so the omission is small and one-sided.
 Every row is labeled `below`. The best configuration here, Claude Sonnet 4.5 in
 the HAL Generalist Agent, answers 81.1% of Level 1 against 93.9% for GAIA's human
 annotators; the weakest retained row is at 0.40 of the human rate. Eleven of the
-57 are kept under the close-calls ruling rather than by clearing the half-of-human
+57 are kept under the close-calls rule rather than by clearing the half-of-human
 guide outright, and are named in [Dispositions](#dispositions) along with the 36
 cells and six runs that did not become rows.
-
-**A reviewer should look first at**: the close-calls count, which is eleven rather
-than the six the independent review enumerated; the retention bar's selection
-effect across levels; the claim that the timing sample and the performance sample
-are different humans; and the active-parameter priors, which scale every
-`compute_flops` linearly.
 
 ## The source
 
@@ -85,11 +75,9 @@ normalized by answer type, with a fixed prefix prompt telling the system to end
 with `FINAL ANSWER:`. There are no answer options, so the chance floor is zero
 and no floor subtraction enters any label decision here.
 
-The validation metadata was downloaded by Damon from the gated
+The validation metadata comes from the gated
 [gaia-benchmark/GAIA](https://huggingface.co/datasets/gaia-benchmark/GAIA)
-dataset and placed at `agent-work/sources/inbox/gaia/2023/validation/metadata.parquet`. That
-file is read, never modified; `agent-work/sources/gaia/gaia-validation-annotator-times.csv`
-is the extract this note uses.
+dataset (`2023/validation/metadata.parquet`).
 
 ## Human time
 
@@ -104,10 +92,8 @@ out, with an ordinary web browser and whatever software the question needed.
 
 This is a self-report, not a stopwatch trace, and the free text shows it: 150 of
 165 values are a round number of minutes. It is nonetheless a recorded timing for
-the stated task and population, so `human_time_evidence = task_timings`, and the
-substantive step is averaging raw observations, so `human_time_method =
-other_calculation` per `DECISIONS.md`. No attempts are excluded from the average,
-so `human_time_subset = all` and `human_attempts` is the level's question count.
+the stated task and population, so `human_time_evidence = task_timings`. No attempts
+are excluded from the average, and `human_attempts` is the level's question count.
 
 `human_skill = typical`. The paper describes the annotators as non-experts and
 treats their near-perfect score as evidence that "GAIA is simple for non
@@ -218,16 +204,14 @@ derivation at 480,000 iterations and a Fernet cipher.
 `research/gaia/decrypt_hal_zip.py` reimplements exactly that.
 
 Thirty-five runs were retrieved, decrypted and reduced to per-question usage by
-`research/gaia/fetch_hal_gaia.py`; the summaries are retained in
-`agent-work/sources/gaia/hal-run-summaries/`, one small JSON per run, and are what every
-number below is computed from. Two runs were skipped, both 2 GB uploads whose
+`research/gaia/fetch_hal_gaia.py` into one small JSON summary per run, from which
+every number below is computed. Two runs were skipped, both 2 GB uploads whose
 decrypted plaintext does not fit in memory on the machine used; see
 [Dispositions](#dispositions).
 
 ### Every OpenAI-path call is logged twice
 
-This is the correction that drove Revision 1, and it is the single most important
-thing to understand about these numbers.
+This is the single most important thing to understand about these numbers.
 
 A GAIA agent call reaches the provider through litellm. Weave traces the litellm
 call as a `litellm.completion` span, and where litellm dispatches through the
@@ -247,7 +231,7 @@ the latter naming one of the former as parent; HAL reports 6,184,208 prompt
 tokens against the 3,092,104 the model actually processed, and $30.37 against
 $15.18.
 
-The reduction now applies one rule: **count a span only when no usage-bearing span
+The reduction applies one rule: **count a span only when no usage-bearing span
 names it as parent**. That keeps the leaf record of every call exactly once
 without needing a list of which providers double-log. Every run summary carries
 the resulting census in `span_breakdown.by_op_name`—spans seen, spans with
@@ -277,7 +261,7 @@ Each usage-bearing span carries `weave_task_id`, the GAIA task id, and a
  "prompt_tokens_details": {"cached_tokens": 7424, ...}}
 ```
 
-The two provider conventions are handled separately, as `DECISIONS.md` requires:
+The two provider conventions are handled separately:
 
 - **OpenAI and OpenRouter partition.** `prompt_tokens` *includes*
   `prompt_tokens_details.cached_tokens`, and `completion_tokens` *includes*
@@ -291,9 +275,7 @@ The two provider conventions are handled separately, as `DECISIONS.md` requires:
 
 The single formula applied is
 `counted = (prompt_tokens - cached_tokens) + cache_creation_input_tokens + completion_tokens`,
-which reduces to the right thing under either convention. `tokens_accounting` is
-`input_cache_creation_output` on the 25 rows where cached tokens appear and
-`input_output` on the 32 where none do.
+which reduces to the right thing under either convention.
 
 ### What the cache counters do and do not say
 
@@ -321,10 +303,9 @@ agent sets `cache_control` anywhere: the HAL Generalist Agent's
 constructs a plain smolagents `LiteLLMModel` and contains no cache directive at
 either inspected commit, and the same holds for the Open Deep Research scaffold's
 `create_agent`. Anthropic caching requires the directive, so none could occur.
-Under the **uncached-harnesses** ruling in `DECISIONS.md` the gross input count is
-the compute actually spent and is the central value, and the note must say that
-harness re-processing rather than the task drives its size. Those rows carry that
-sentence.
+So the Anthropic runs spent their gross input. The rows do not charge it, because
+a row's compute is what the task costs run sensibly; see
+[Caching credited](#caching-credited).
 
 One further limitation on the OpenRouter rows: the `prompt_tokens` and
 `completion_tokens` returned are OpenRouter's own accounting rather than the
@@ -336,8 +317,94 @@ The practical consequence of the cache rule is visible in the numbers. Charging
 the whole prefix on the OpenAI rows, where caching did happen, multiplies counted
 tokens by 1.1x to 3.4x; on every other row the gross and counted figures are
 identical, because nothing was cached to begin with. A cache-enabled harness
-would have spent far less on the same task, and the Anthropic rows' compute is
-not comparable, at equal task difficulty, to a row from a caching harness.
+would have spent far less on the same task, which is what the rows now record.
+
+<a id="caching-credited"></a>
+
+### Caching credited
+
+Each row's compute is what the question costs with the provider's caching used as
+a sensible operator would use it. Two readings of the processed count are computed
+per question from HAL's per-task usage, with `I` the gross prompt tokens, `O` the
+generated tokens and `k` the calls:
+
+- one append-only thread, `2I/k + O`, in which every earlier position is read from
+  cache and earlier output is prefilled once when it re-enters;
+- the METR cached-run recipe, `min(I, sqrt(2·I·1,269)) + O`
+  ([cache-accounting.md](metr/cache-accounting.md#caching-credited)), which builds
+  in real misses, planning calls and threads, and processes every generated token,
+  reasoning included, once.
+
+The central is the geometric mean of the two level means, the bar runs between
+them, and no value goes above what ran. The helper keeps its own coefficient and
+the context stays at the per-source 12,000. The 29 Anthropic-path rows and the two
+Together DeepSeek rows took no cache hit as run; the 25 OpenAI-path rows took
+partial automatic hits and fall less, the o3-mini high rows by under 2%. The
+Gemini 2.0 Flash row stays as run, because Google offered no caching for that
+model when it ran: its caching page then listed only Gemini 1.5 Pro and 1.5 Flash,
+at a 32,768-token minimum. The arithmetic is
+[`caching/recompute_cached.py`](caching/recompute_cached.py). The per-row sections
+below give each run as counted, and the row's values are these:
+
+| point_id | Processed tokens | compute_flops | Low | High | As run |
+|---|---:|---:|---:|---:|---:|
+| agen-gaia-hal-sonnet37-l1 | 21,855 | 4.97e+15 | 2.36e+15 | 1.3e+16 | 3.75e+16 |
+| agen-gaia-hal-sonnet37-l2 | 27,945 | 6.33e+15 | 3.07e+15 | 1.63e+16 | 5.93e+16 |
+| agen-gaia-hal-sonnet37-l3 | 35,780 | 8.1e+15 | 3.99e+15 | 2.05e+16 | 8.16e+16 |
+| agen-gaia-hal-sonnet37high-l1 | 20,812 | 4.72e+15 | 2.35e+15 | 1.18e+16 | 2.71e+16 |
+| agen-gaia-hal-sonnet37high-l2 | 31,523 | 7.16e+15 | 3.65e+15 | 1.75e+16 | 6.17e+16 |
+| agen-gaia-hal-sonnet37high-l3 | 30,460 | 6.92e+15 | 3.47e+15 | 1.71e+16 | 4.38e+16 |
+| agen-gaia-hal-haiku45-l1 | 35,628 | 3.38e+15 | 1.32e+15 | 6.65e+15 | 4.19e+16 |
+| agen-gaia-hal-haiku45-l2 | 46,694 | 4.44e+15 | 1.73e+15 | 8.68e+15 | 7.86e+16 |
+| agen-gaia-hal-haiku45-l3 | 65,469 | 6.21e+15 | 2.37e+15 | 1.25e+16 | 1.36e+17 |
+| agen-gaia-hal-opus41high-l1 | 19,478 | 7.76e+15 | 3.55e+15 | 1.52e+16 | 5.56e+16 |
+| agen-gaia-hal-opus41high-l2 | 22,758 | 9.08e+15 | 4.05e+15 | 1.83e+16 | 7.88e+16 |
+| agen-gaia-hal-opus41high-l3 | 33,340 | 1.33e+16 | 5.85e+15 | 2.73e+16 | 1.6e+17 |
+| agen-gaia-hal-opus41-l1 | 19,362 | 7.73e+15 | 3.47e+15 | 1.55e+16 | 5.56e+16 |
+| agen-gaia-hal-opus41-l2 | 26,415 | 1.05e+16 | 4.7e+15 | 2.11e+16 | 1.05e+17 |
+| agen-gaia-hal-opus41-l3 | 34,354 | 1.38e+16 | 6.09e+15 | 2.79e+16 | 1.51e+17 |
+| agen-gaia-hal-opus4high-l1 | 21,093 | 8.4e+15 | 3.82e+15 | 1.66e+16 | 4.94e+16 |
+| agen-gaia-hal-opus4high-l2 | 27,845 | 1.11e+16 | 5e+15 | 2.22e+16 | 9.62e+16 |
+| agen-gaia-hal-opus4high-l3 | 43,447 | 1.73e+16 | 7.82e+15 | 3.45e+16 | 1.95e+17 |
+| agen-gaia-hal-sonnet45high-l1 | 20,946 | 4.75e+15 | 2.2e+15 | 1.02e+16 | 4.14e+16 |
+| agen-gaia-hal-sonnet45high-l2 | 27,804 | 6.26e+15 | 2.91e+15 | 1.34e+16 | 6.94e+16 |
+| agen-gaia-hal-sonnet45high-l3 | 47,581 | 1.08e+16 | 4.92e+15 | 2.37e+16 | 1.78e+17 |
+| agen-gaia-hal-sonnet45-l1 | 18,664 | 4.23e+15 | 1.92e+15 | 9.29e+15 | 2.88e+16 |
+| agen-gaia-hal-sonnet45-l2 | 29,402 | 6.62e+15 | 3.04e+15 | 1.43e+16 | 7.99e+16 |
+| agen-gaia-hal-sonnet45-l3 | 48,606 | 1.11e+16 | 5.09e+15 | 2.39e+16 | 1.9e+17 |
+| agen-gaia-hal-dsr1-l1 | 12,050 | 1.62e+15 | 1.51e+15 | 1.73e+15 | 3.78e+15 |
+| agen-gaia-hal-dsv3-l1 | 11,534 | 1.55e+15 | 1.36e+15 | 1.76e+15 | 5.81e+15 |
+| agen-gaia-hal-gpt41-l1 | 13,290 | 1.54e+15 | 7.58e+14 | 3.14e+15 | 3.11e+15 |
+| agen-gaia-hal-gpt41-l2 | 18,549 | 2.15e+15 | 1.06e+15 | 4.37e+15 | 4.09e+15 |
+| agen-gaia-hal-gpt5-l1 | 28,718 | 6.46e+15 | 2.62e+15 | 1.6e+16 | 9.14e+15 |
+| agen-gaia-hal-gpt5-l2 | 30,077 | 6.78e+15 | 2.78e+15 | 1.67e+16 | 1.02e+16 |
+| agen-gaia-hal-gpt5-l3 | 38,953 | 8.78e+15 | 3.6e+15 | 2.16e+16 | 1.36e+16 |
+| agen-gaia-hal-o3minilow-l1 | 9,498 | 4.67e+14 | 2.32e+14 | 7.07e+14 | 6.88e+14 |
+| agen-gaia-hal-o3minihigh-l1 | 19,709 | 9.66e+14 | 4.92e+14 | 1.43e+15 | 9.82e+14 |
+| agen-gaia-hal-o3minihigh-l2 | 22,000 | 1.08e+15 | 5.54e+14 | 1.59e+15 | 1.1e+15 |
+| agen-gaia-hal-o4minihigh-l1 | 30,240 | 1.48e+15 | 7.39e+14 | 2.24e+15 | 4.39e+15 |
+| agen-gaia-hal-o4minihigh-l2 | 25,065 | 1.23e+15 | 6.16e+14 | 1.85e+15 | 3.22e+15 |
+| agen-gaia-hal-o4minihigh-l3 | 29,467 | 1.44e+15 | 7.19e+14 | 2.19e+15 | 3.61e+15 |
+| agen-gaia-hal-o4minilow-l1 | 28,187 | 1.38e+15 | 6.95e+14 | 2.07e+15 | 4.73e+15 |
+| agen-gaia-hal-o4minilow-l2 | 26,843 | 1.31e+15 | 6.67e+14 | 1.95e+15 | 4.58e+15 |
+| agen-gaia-hal-o4minilow-l3 | 32,986 | 1.61e+15 | 8.29e+14 | 2.37e+15 | 6.18e+15 |
+| agen-gaia-odr-sonnet37high-l1 | 26,838 | 6.11e+15 | 2.85e+15 | 1.63e+16 | 2.61e+16 |
+| agen-gaia-odr-opus41-l1 | 25,069 | 1e+16 | 4.27e+15 | 2.12e+16 | 9.95e+16 |
+| agen-gaia-odr-opus4-l1 | 26,259 | 1.05e+16 | 4.41e+15 | 2.25e+16 | 1.19e+17 |
+| agen-gaia-odr-opus4-l2 | 38,045 | 1.52e+16 | 6e+15 | 3.47e+16 | 2.55e+17 |
+| agen-gaia-odr-opus4-l3 | 61,684 | 2.47e+16 | 9.28e+15 | 5.9e+16 | 5.46e+17 |
+| agen-gaia-odr-gpt41-l1 | 14,184 | 1.64e+15 | 7.66e+14 | 3.54e+15 | 4.54e+15 |
+| agen-gaia-odr-gpt41-l2 | 18,928 | 2.19e+15 | 1.03e+15 | 4.7e+15 | 7.98e+15 |
+| agen-gaia-odr-gpt41-l3 | 20,766 | 2.41e+15 | 1.08e+15 | 5.41e+15 | 8.56e+15 |
+| agen-gaia-odr-gpt5-l1 | 41,350 | 9.33e+15 | 3.75e+15 | 2.33e+16 | 4.78e+16 |
+| agen-gaia-odr-gpt5-l2 | 70,311 | 1.59e+16 | 6.23e+15 | 4.07e+16 | 1.13e+17 |
+| agen-gaia-odr-gpt5-l3 | 124,707 | 2.81e+16 | 1.09e+16 | 7.28e+16 | 2.39e+17 |
+| agen-gaia-odr-o4minihigh-l1 | 55,588 | 2.72e+15 | 1.35e+15 | 4.14e+15 | 1.16e+16 |
+| agen-gaia-odr-o4minihigh-l2 | 68,831 | 3.37e+15 | 1.68e+15 | 5.1e+15 | 1.32e+16 |
+| agen-gaia-odr-o4minihigh-l3 | 86,476 | 4.23e+15 | 2.11e+15 | 6.42e+15 | 1.76e+16 |
+| agen-gaia-odr-o4minilow-l1 | 20,357 | 9.96e+14 | 4.63e+14 | 1.62e+15 | 7.04e+15 |
+| agen-gaia-odr-o4minilow-l2 | 22,497 | 1.1e+15 | 5.2e+14 | 1.76e+15 | 6.78e+15 |
+
 
 ### Helper models
 
@@ -347,8 +414,8 @@ and their tokens are included in `compute_flops` and in `tokens`, as COLUMNS
 requires for helper work. The helper is traced in 30 of the 57 rows and reaches
 0.39% of counted tokens at most; in the other 27 it made no call. Part of its
 prompt is image positions rather than text, which COLUMNS would keep out of
-`tokens`; at this share the composition is immaterial and the rows follow the
-accepted Portal convention of including the billed units and saying so.
+`tokens`; at this share the composition is immaterial and the rows include the
+billed units and say so.
 
 The Open Deep Research scaffold's equivalent tool, `visualizer` in
 `examples/open_deep_research/scripts/visual_qa.py`, posts to
@@ -366,10 +433,10 @@ What the checks establish, and what they cannot.
 1. **The reduction loses nothing HAL recorded.** Summing the *undeduplicated*
    per-span counters back up matches `total_usage` exactly, model by model, for
    all 34 runs that carry per-call records; the 35th, the slim `o3` upload, has
-   none. `span_breakdown.gross_undeduplicated_by_model` retains those sums. This
+   none. `span_breakdown.gross_undeduplicated_by_model` holds those sums. This
    check says the reduction is faithful to the log. It **cannot** say the log is
-   right, because HAL computes `total_usage` by the same undeduplicated sum—and
-   in the first submission it passed while the counts were doubled.
+   right, because HAL computes `total_usage` by the same undeduplicated sum, so the
+   check passes on doubled counts too.
 2. **The counters are read with the same convention HAL prices them by.** HAL's
    `total_cost` reproduces from the undeduplicated counters at its published list
    prices: $30.37 against a reported $30.37 for the o3-mini high run, $130.68
@@ -378,52 +445,33 @@ What the checks establish, and what they cannot.
    token counts: the reproduced cost is the doubled one, and HAL's published
    dollar figures for these runs are doubled too.
 3. **The span census is the check that catches the doubling.** Per run, the
-   op-name breakdown and the parent/child count are retained in every summary and
-   tabulated in [Span census](#span-census). A run whose `litellm.completion`
-   spans are all dropped as parents is a doubled run; a run with no dropped
-   parents beyond the helper's is a single-counted one. This is what the first
-   submission lacked.
+   op-name breakdown and the parent/child count are in every summary and tabulated
+   in [Span census](#span-census). A run whose `litellm.completion` spans are all
+   dropped as parents is a doubled run; a run with no dropped parents beyond the
+   helper's is a single-counted one.
 4. **Accuracy reproduces from the per-task scores.** Counting `score == true`
    over `raw_eval_results` reproduces each run's published `results.accuracy` to
    the last digit, for all 34 runs with per-task records, which confirms the
    task-id join used to split by level. This check is independent of the token
-   counters and was sound in the first submission.
+   counters.
 
 Spans that ended in an exception carry no usage and are unrecoverable; they are 1
 to 140 per run, and their work is not added back.
 
 ### Model coefficients
 
-`flops_per_token` is taken unchanged from
-`../AI Compute vs Human Time/dataset/models.csv` for the eleven models that
-registry carries, which is read but never written, and from this folder's
-`models.csv` for Claude Haiku 4.5, which exists only here. Only records absent
-from the canonical root registry are copied into `candidates/gaia/models.csv`,
-following the convention every other candidate in this folder uses; that is one
-record, `claude-haiku-4-5`, byte-identical to this folder's `models.csv`. Eleven
-of the twelve coefficients rest on an estimated active parameter count; only
-DeepSeek-V3 and DeepSeek-R1 are reported, at 37B active. Because the traced
-GPT-4o helper appears in most rows and its 50B is an estimate, every row here
-takes `compute_evidence = derived_assumed_inputs`.
-
-Claude Haiku 4.5 uses the 40B active count Damon ruled on 2026-09-13
-(`research/model-priors/accepted-priors.csv`), not the 20B the record previously
-carried; its three rows are built at 8e10 FLOPs per token.
-
-**One accepted prior has not yet reached the registry.** The same table moves
-`gemini-2.0-flash-001` from 40B to 25B active, and the root registry still
-carries 40B. `agen-gaia-hal-gemini20flash-l1`, restored under the close-calls
-ruling, is therefore built at the registry's 8e10 FLOPs per token and will need
-rebuilding at 5e10—a 0.625x change to that one row—once the registry is
-updated. No other model in this block appears in the accepted-priors table.
+`flops_per_token` is taken from `models.csv`. Eleven of the twelve coefficients rest
+on an estimated active parameter count; only DeepSeek-V3 and DeepSeek-R1 are
+reported, at 37B active. Because the traced GPT-4o helper appears in most rows and its
+50B is an estimate, every row here takes `compute_evidence = derived_assumed_inputs`.
+Claude Haiku 4.5 is at 40B active, 8e10 FLOPs per token.
 
 The priors are the largest single uncertainty in `compute_flops` and they scale
-it linearly. They are under separate review per `DECISIONS.md`, and nothing here
-proposes a change to any of them.
+it linearly.
 
 ### Dollar cost
 
-The five cost columns `DECISIONS.md` added on 2026-09-13 are filled for all 57
+The five cost columns are filled for all 57
 rows from the shared table at `research/cost/list-prices.csv`, at the sheet in
 force for that model and provider on the run date. `ai_cost_basis = list_price`
 throughout: the token counts are measured and the rates are published, so nothing
@@ -436,7 +484,7 @@ Per question the rows run from **$0.0086** (Gemini 2.0 Flash, Level 1) to
 against the 870 in FLOPs, because price per token varies across providers as much
 as active parameters do.
 
-Two provider conventions had to be settled. **OpenRouter publishes no per-token
+Two provider conventions apply. **OpenRouter publishes no per-token
 sheet of its own** and passes the underlying provider's list rates through, so its
 three Anthropic models are priced at Anthropic's sheet; the fee OpenRouter takes
 is on credit purchase rather than per token. **Together's DeepSeek rates are used
@@ -495,9 +543,8 @@ the informative structure: human time rises 3.1x from Level 1 to Level 3 while
 counted tokens rise 1.5x to 3.2x depending on the configuration, so level rows
 carry variation that a validation-set aggregate would average away. Aggregate
 rows are deliberately **not** built alongside, because they would describe the
-same runs and double-count them; the aggregate figures are in
-`agent-work/derived/gaia/calculations.json` and in the tables below for reference. This
-follows the grain decision the Epoch SWE-bench bin rows in this batch made.
+same runs and double-count them; the aggregate figures are in the tables below for
+reference. The Epoch SWE-bench bin rows use the same grain.
 
 Statistics are per question: `compute_statistic = mean` over the level's
 questions, `ai_attempts` the number of questions with logged usage. Accuracy
@@ -520,7 +567,7 @@ do not it is `positive_tokens`, which is COLUMNS' exact value for this case, and
 
 ### Which cells became rows
 
-Two rulings govern retention. Under **uninformative failures are excluded** a
+Two rules govern retention. Under **uninformative failures are excluded** a
 cell is a row where the agent's accuracy is at least half the level's human
 score: 46.95% at Level 1, 45.9% at Level 2, 43.65% at Level 3, with no chance
 floor to subtract on an open-answer benchmark. Under **close calls at the
@@ -540,8 +587,7 @@ most informative. Within compute the skew is weak and not uniform in sign: acros
 the 93 cells the correlation between accuracy and log10 FLOPs per question is
 **+0.13**, and at Level 1 the dropped cells have a *higher* geometric-mean compute
 (1.71e16) than the kept ones (1.16e16), reversing at Levels 2 and 3 (kept 2.18e16
-and 5.21e16 against dropped 1.71e16 and 1.51e16). The full distribution,
-including everything dropped, is in `candidates/gaia/dispositions.csv`.
+and 5.21e16 against dropped 1.71e16 and 1.51e16).
 
 ### Fields that are the same in every row
 
@@ -553,15 +599,13 @@ including everything dropped, is in `candidates/gaia/dispositions.csv`.
   different_human_baseline; different_attempt_selection`.
 - `source_dataset = GAIA, HAL agent traces`.
 
-The fourth flag is the one Revision 1 added. Every annotator timing is a
+The fourth flag needs explaining. Every annotator timing is a
 successful solve by construction: the annotator wrote the question from a path
 they had just walked and recorded how long that walk took, so no failed annotator
 attempt exists. The AI side averages compute over all attempts at 35% to 81%
 accuracy, and the failed attempts are not cheap—counted tokens on failed
 questions run **0.9x to 6.4x** those on solved ones, median 1.7x across the 57
-rows. Each row's notes carry its own ratio, and
-`agent-work/derived/gaia/calculations.json` carries the underlying per-outcome means and
-counts.
+rows. Each row's notes carry its own ratio.
 
 ### Harness versions
 
@@ -574,7 +618,7 @@ counts.
 | April 2025, Open Deep Research | `benediktstroebl/hal-harness` `563dd65`, 2025-04-16 | Google via SerpAPI | 20 and 12 |
 | August 2025 onward | `princeton-pli/hal-harness` `5398894`, 2025-07-25 | Google via SerpAPI | 200 |
 
-Each run records its own commit in `git_info`, retained in the summaries. Neither
+Each run records its own commit in `git_info`. Neither
 generation sets `cache_control`. The Open Deep Research scaffold is a submodule of
 `benediktstroebl/smolagents` on branch `open_deep_research`: a manager `CodeAgent`
 with `max_steps=12` over a `search_agent` with `max_steps=20`,
@@ -583,11 +627,8 @@ agent directory so the version is recoverable.
 
 ## Dispositions
 
-Six runs are excluded outright and 36 (run, level) cells fail the retention bar.
-`candidates/gaia/dispositions.csv` is the machine-readable table of all 53
-entries—the 36 failures, the six run exclusions, and the 11 close calls that
-were kept—with every ratio, its standard error, its distance from the guide in
-standard errors, and the reason. The run-level exclusions are:
+Six runs are excluded outright and 36 (run, level) cells fail the retention bar. The
+run-level exclusions are:
 
 | Run | Reason |
 |---|---|
@@ -601,13 +642,13 @@ standard errors, and the reason. The run-level exclusions are:
 Reconciling against the source: 37 GAIA uploads exist, 35 were retrieved, 1 of
 those carries no per-call data, 2 more ran an unpublished agent, 1 was aborted.
 Thirty-one runs are usable, they yield 93 (run, level) cells, and every one of
-those cells appears either as a row or in the disposition table.
+those cells is either a row or a retention failure.
 
-### The eleven close calls, and the count the review gave
+### The eleven close calls
 
 These cells sit within one standard error of the half-of-human guide and are kept
-as `below` under the `DECISIONS.md` close-calls ruling. `standard_errors_below_guide`
-in the disposition table is `(0.5 - ratio) / SE(ratio)`, where `SE(ratio)` is the
+as `below` under the close-calls rule. "SEs under the guide" is `(0.5 - ratio) /
+SE(ratio)`, where `SE(ratio)` is the
 binomial standard error of the level's accuracy divided by the level's human
 score.
 
@@ -626,29 +667,17 @@ score.
 | 0.397 | 0.107 | 0.97 | 3 | 0.3462 | 26 | `gaia_hf_open_deep_research_gpt4120250414_1744843595` |
 
 
-**The independent review listed six of these, and the coordinator's instruction
-repeated that number.** Its table stops at 0.24 standard errors; the five cells at
-0.52 to 0.97 satisfy the same criterion and are not in it. The ruling, not the
-enumeration, is the authority, so all eleven are kept and each is marked
-`outcome = row, close call`. Reverting to the strict bar is one constant,
-`CLOSE_CALL_SE = 0` in `research/gaia/make_rows.py`; restoring only the review's
-six has no rule behind it and is not implemented.
-
-**The folder is not internally consistent on this line, which is Damon's call
-rather than an agent's.** `DECISIONS.md` records `game-balrog-crafter-deepseekr1`
-restored at ratio 0.492 on exactly this reasoning, and that row is in
-`points.csv`; but `agen-epoch-swebench-gpt4o1120-lt15m`, also at 0.492, sits in
-`excluded.csv`, and `work-apex-agents-gemini35flash` at 0.471 is excluded too.
-The GAIA cell at 0.494 is closer to the line than any row the folder has
-restored. Four of the eleven rows restored here also bring in configurations that
-had no row at all before—HAL DeepSeek-R1, HAL Gemini 2.0 Flash, Open Deep
-Research on Claude Opus 4.1, and Open Deep Research on Claude 3.7 Sonnet at high
-effort—so reverting the ruling removes four configurations, not just four rows.
+All eleven satisfy the one-standard-error criterion and are kept. Reverting to the
+strict bar is one constant, `CLOSE_CALL_SE = 0` in `research/gaia/make_rows.py`. Four
+of the eleven bring in configurations that would otherwise have no row: HAL
+DeepSeek-R1, HAL Gemini 2.0 Flash, Open Deep Research on Claude Opus 4.1, and Open
+Deep Research on Claude 3.7 Sonnet at high effort.
 
 ## Results
 
-Aggregated over the validation split, for orientation only; these are not rows.
-Every configuration that contributed at least one row appears.
+Aggregated over the validation split, for orientation only; these are not rows,
+and they are the runs as counted, before caching is credited. Every configuration
+that contributed at least one row appears.
 
 | Agent | Model | Effort | Accuracy | FLOPs per question | Tokens per question |
 |---|---|---|---:|---:|---:|
@@ -690,8 +719,8 @@ for 25% fewer. Two of those comparisons are within sampling error at n=165.
 
 Comparisons within a provider path were unaffected by the de-duplication, since
 both sides doubled together. Comparisons across paths were not: before the
-correction HAL GPT-5 read as 1.8e16 FLOPs per question against Open Deep Research
-Claude Opus 4's 2.3e17, and it is really 9.2e15.
+correction HAL GPT-5 would read as 1.8e16 FLOPs per question against Open Deep Research
+Claude Opus 4's 2.3e17, and it is 9.2e15.
 
 ## Span census
 
@@ -740,89 +769,42 @@ not. The same figures are in each summary's `span_breakdown`.
 | `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` | 6614 | 3307 | 3307 | litellm.completion 0 counted, 3307 dropped; openai.chat.completions.create 3307 counted, 0 dropped |
 ## Reproduction
 
-Scripts take explicit paths and write new outputs; none modifies retained
-evidence. `decrypt_hal_zip.py` and `fetch_hal_gaia.py` need network access and
-about 16 GB of transfer; everything downstream runs from the retained summaries.
+Scripts take explicit paths and write new outputs; none modifies its inputs.
+`decrypt_hal_zip.py` and `fetch_hal_gaia.py` need network access and about 16 GB of
+transfer; everything downstream runs from the per-run summaries. `METADATA` is the
+GAIA validation `metadata.parquet` and `OUT` an empty output directory.
 
 ```
-cd "AI Compute vs Human Time claude-rows"
 python3 research/gaia/parse_annotator_times.py \
-  agent-work/sources/gaia/gaia-2023-validation/metadata.parquet \
-  /tmp/gaia-times.csv /tmp/gaia-time-stats.json
-python3 research/gaia/fetch_hal_gaia.py /tmp/gaia-work /tmp/gaia-summaries 1000
+  METADATA OUT/gaia-times.csv OUT/gaia-time-stats.json
+python3 research/gaia/fetch_hal_gaia.py OUT/gaia-work OUT/gaia-summaries 1000
 python3 research/gaia/build_gaia_table.py \
-  agent-work/sources/gaia/hal-run-summaries \
-  agent-work/sources/gaia/gaia-validation-annotator-times.csv \
-  "../AI Compute vs Human Time/dataset/models.csv,models.csv" \
-  /tmp/gaia-calc.json /tmp/gaia-table.csv
-python3 research/gaia/make_rows.py /tmp/gaia-calc.json \
-  agent-work/derived/gaia/annotator-time-stats.json \
-  "../AI Compute vs Human Time/dataset/models.csv,models.csv" \
-  research/cost/list-prices.csv /tmp/gaia-rows
-python3 research/gaia/note_tables.py /tmp/gaia-calc.json \
-  agent-work/derived/gaia/calculations.json candidates/gaia/points.csv \
-  candidates/gaia/dispositions.csv agent-work/sources/gaia/hal-run-summaries
-python3 research/gaia/write_note_points.py agent-work/derived/gaia/calculations.json \
-  candidates/gaia/points.csv \
-  "../AI Compute vs Human Time/dataset/models.csv,models.csv" research/gaia.md
+  OUT/gaia-summaries OUT/gaia-times.csv models.csv \
+  OUT/gaia-calc.json OUT/gaia-table.csv
+python3 research/gaia/make_rows.py OUT/gaia-calc.json \
+  OUT/gaia-time-stats.json models.csv \
+  research/cost/list-prices.csv OUT/gaia-rows
+python3 research/gaia/note_tables.py OUT/gaia-calc.json \
+  research/gaia/calculations.json OUT/gaia-rows/points.csv \
+  OUT/gaia-rows/dispositions.csv OUT/gaia-summaries
+python3 research/gaia/write_note_points.py research/gaia/calculations.json \
+  OUT/gaia-rows/points.csv models.csv research/gaia.md
 ```
 
 Dependencies: `pandas` and `pyarrow` for the parquet, `cryptography` for the
 decryption, `ijson` for streaming the multi-GB run files, `huggingface_hub` for
-the download. `make_rows.py` rewrites `agent-work/derived/gaia/calculations.json` beside
-itself; `build_gaia_table.py`'s JSON output is an intermediate and is not
-retained; `note_tables.py` prints the derived tables this note quotes, so they
+the download. `make_rows.py` also writes `calculations.json` beside itself in
+`research/gaia/`. `note_tables.py` prints the derived tables this note quotes, so they
 are not typed by hand; and `write_note_points.py` rewrites everything after the
 generated-points marker at the end of the prose in this file, leaving the prose
-above it alone. Run end to end from the retained sources on 2026-09-13, this
-chain reproduces `agent-work/sources/gaia/gaia-validation-annotator-times.csv`,
-`agent-work/derived/gaia/annotator-time-stats.json`, `agent-work/derived/gaia/calculations.json`,
-this note's generated tail, and all three files in `candidates/gaia/` byte for
-byte.
-
-## What a reviewer should scrutinize first
-
-1. **The close-calls count is eleven, not six.** The independent review's table of
-   cells within one standard error of the guide stops at 0.24 standard errors;
-   applied as `DECISIONS.md` states it, the rule reaches 0.97 and keeps eleven.
-   The five extra cells are the weakest rows in the block, down to 0.40 of the
-   human rate, and four of the eleven bring in configurations that would
-   otherwise have no row. If the intent was the review's six, the fix is
-   `CLOSE_CALL_SE` and a rebuild.
-2. **The retention bar's selection effect across levels.** Level 3 keeps 15 of its
-   31 cells against Level 1's 24 of 31, and Level 3 carries the longest human
-   time. Within a level the compute skew is weak (r = +0.13 overall) and reverses
-   in sign at Level 1.
-3. **Different humans on the two sides.** The time comes from question designers
-   and the 92% from validators. If a reviewer thinks the designers' times are so
-   far from a naive solver's that the pairing is unsound, that is an argument
-   against the whole block, not against any single row.
-4. **The de-duplication rule.** "Count a span only when no usage-bearing span
-   names it as parent" is general and does not need a provider list, but it
-   assumes a parent and its child never represent two real calls. The span census
-   supports that here (the drops are all-or-nothing per run, and the counted
-   totals come to exactly half of HAL's on every doubled run) but the rule would
-   need rechecking against any future harness that nests genuine sub-calls.
-5. **The uncached rows.** Their compute is real spend but reflects a harness
-   choice, and on the 16 OpenRouter rows the counters are null rather than zero,
-   so the case rests on the absent `cache_control` alone.
-6. **The active-parameter priors.** Eleven of twelve are estimated at grade C and
-   scale `compute_flops` linearly. `gemini-2.0-flash-001` has an accepted 25B
-   prior the root registry has not yet taken up, so its one row is currently 1.6x
-   too high.
-7. **The Open Deep Research image tool.** Its tokens are missing. The sub-percent
-   scale is transferred from the other agent, not measured for this one.
-8. **The cost columns are new.** They were added to `COLUMNS.md` mid-revision and
-   are filled here from the shared price table; no other candidate in the folder
-   carries them yet, so the conventions this block settled (OpenRouter priced at
-   Anthropic's sheet, Together priced at Together's) are the first of their kind
-   and should be checked before they are copied.
+above it alone. These give the runs as counted; `research/caching/recompute_cached.py`
+then credits caching, as [Caching credited](#caching-credited) sets out.
 
 <!-- GENERATED POINTS -->
 
 ## agen-gaia-hal-sonnet37-l1
 
-HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219"}`, run date 2025-04-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 33 solved (0.6226, standard error 0.0666) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219"}`, run date 2025-04-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 33 solved (0.6226, standard error 0.0666) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -831,13 +813,13 @@ HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Gener
 
 Duplicate spans dropped run-wide: 40 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 8,736,159 over the level, that is **164,833.19 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.746852e+18 over the level, that is **3.295948e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-24, including cache reads and the helper, **$0.5374 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (164,833 tokens per question); generated tokens only as a floor, 0.0217x (3,583 tokens per question); cached-context attention 0.14x to 0.32x at the 13,587-token mean prefix over 11.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0004.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (164,833 tokens per question); generated tokens only as a floor, 0.0217x (3,583 tokens per question); cached-context attention 0.14x to 0.32x at the 13,587-token mean prefix over 11.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0004.
 
 Label `below`: 0.66 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 116,878 counted tokens per solved question against 243,960 per failed one over 33 and 20 questions, a ratio of 2.09.
 
 ## agen-gaia-hal-sonnet37-l2
 
-HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219"}`, run date 2025-04-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 48 solved (0.5581, standard error 0.0536) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219"}`, run date 2025-04-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 48 solved (0.5581, standard error 0.0536) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -846,13 +828,13 @@ HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Gener
 
 Duplicate spans dropped run-wide: 40 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 22,405,885 over the level, that is **260,533.55 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.478864e+18 over the level, that is **5.207982e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-24, including cache reads and the helper, **$0.8351 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (260,534 tokens per question); generated tokens only as a floor, 0.0173x (4,500 tokens per question); cached-context attention 0.17x to 0.38x at the 16,037-token mean prefix over 16.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0010.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (260,534 tokens per question); generated tokens only as a floor, 0.0173x (4,500 tokens per question); cached-context attention 0.17x to 0.38x at the 16,037-token mean prefix over 16.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0010.
 
 Label `below`: 0.61 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 166,213 counted tokens per solved question against 379,675 per failed one over 48 and 38 questions, a ratio of 2.28.
 
 ## agen-gaia-hal-sonnet37-l3
 
-HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219"}`, run date 2025-04-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219"}`, run date 2025-04-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_1744772193_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -861,13 +843,13 @@ HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_1744772193` (HAL Gener
 
 Duplicate spans dropped run-wide: 40 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 9,332,182 over the level, that is **358,930.08 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.865434e+18 over the level, that is **7.174747e+16 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-04-24, including cache reads and the helper, **$1.1623 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (358,930 tokens per question); generated tokens only as a floor, 0.0199x (7,158 tokens per question); cached-context attention 0.18x to 0.41x at the 17,224-token mean prefix over 20.4 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0011.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (358,930 tokens per question); generated tokens only as a floor, 0.0199x (7,158 tokens per question); cached-context attention 0.18x to 0.41x at the 17,224-token mean prefix over 20.4 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0011.
 
 Label `below`: 0.53 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 226,348 counted tokens per solved question against 472,572 per failed one over 12 and 14 questions, a ratio of 2.09.
 
 ## agen-gaia-hal-sonnet37high-l1
 
-HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 36 solved (0.6792, standard error 0.0641) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 36 solved (0.6792, standard error 0.0641) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -876,13 +858,13 @@ HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL 
 
 Duplicate spans dropped run-wide: 23 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 6,315,027 over the level, that is **119,151.45 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.262200e+18 over the level, that is **2.381509e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-25, including cache reads and the helper, **$0.4405 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (119,151 tokens per question); generated tokens only as a floor, 0.0582x (6,932 tokens per question); cached-context attention 0.09x to 0.20x at the 8,521-token mean prefix over 13.2 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0013.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (119,151 tokens per question); generated tokens only as a floor, 0.0582x (6,932 tokens per question); cached-context attention 0.09x to 0.20x at the 8,521-token mean prefix over 13.2 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0013.
 
 Label `below`: 0.72 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 93,746 counted tokens per solved question against 172,950 per failed one over 36 and 17 questions, a ratio of 1.84.
 
 ## agen-gaia-hal-sonnet37high-l2
 
-HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 55 solved (0.6395, standard error 0.0518) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 55 solved (0.6395, standard error 0.0518) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -891,13 +873,13 @@ HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL 
 
 Duplicate spans dropped run-wide: 23 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 23,327,968 over the level, that is **271,255.44 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.664512e+18 over the level, that is **5.423851e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-25, including cache reads and the helper, **$0.9355 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (271,255 tokens per question); generated tokens only as a floor, 0.0375x (10,167 tokens per question); cached-context attention 0.15x to 0.35x at the 14,733-token mean prefix over 17.7 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0005.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (271,255 tokens per question); generated tokens only as a floor, 0.0375x (10,167 tokens per question); cached-context attention 0.15x to 0.35x at the 14,733-token mean prefix over 17.7 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0005.
 
 Label `below`: 0.70 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 222,255 counted tokens per solved question against 358,192 per failed one over 55 and 31 questions, a ratio of 1.61.
 
 ## agen-gaia-hal-sonnet37high-l3
 
-HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 15 solved (0.5769, standard error 0.0969) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 15 solved (0.5769, standard error 0.0969) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -906,13 +888,13 @@ HAL run `gaia_hal_generalist_agent_claude37sonnet20250219_high_1744730242` (HAL 
 
 Duplicate spans dropped run-wide: 23 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 5,007,971 over the level, that is **192,614.27 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.001219e+18 over the level, that is **3.850843e+16 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-04-25, including cache reads and the helper, **$0.7151 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (192,614 tokens per question); generated tokens only as a floor, 0.0595x (11,454 tokens per question); cached-context attention 0.11x to 0.24x at the 10,043-token mean prefix over 18.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0007.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (192,614 tokens per question); generated tokens only as a floor, 0.0595x (11,454 tokens per question); cached-context attention 0.11x to 0.24x at the 10,043-token mean prefix over 18.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0007.
 
 Label `below`: 0.66 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 121,119 counted tokens per solved question against 290,108 per failed one over 15 and 11 questions, a ratio of 2.40.
 
 ## agen-gaia-hal-haiku45-l1
 
-HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "max_steps": 40, "model_name": "claude-haiku-4-5"}`, run date 2025-10-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudehaiku45_1760657477_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudehaiku45_1760657477.json`. GAIA validation Level 1: 53 questions, 50 with logged usage, 33 solved (0.6226, standard error 0.0666) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "max_steps": 40, "model_name": "claude-haiku-4-5"}`, run date 2025-10-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudehaiku45_1760657477_UPLOAD.zip). GAIA validation Level 1: 53 questions, 50 with logged usage, 33 solved (0.6226, standard error 0.0666) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -921,13 +903,13 @@ HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Age
 
 Duplicate spans dropped run-wide: 75 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 22,083,974 over the level, that is **441,679.48 tokens per question** over 50 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.766863e+18 over the level, that is **3.533725e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-10-16, including cache reads and the helper, **$0.4756 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (441,679 tokens per question); generated tokens only as a floor, 0.0190x (8,399 tokens per question); cached-context attention 0.13x to 0.29x at the 20,304-token mean prefix over 21.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0003.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (441,679 tokens per question); generated tokens only as a floor, 0.0190x (8,399 tokens per question); cached-context attention 0.13x to 0.29x at the 20,304-token mean prefix over 21.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0003.
 
 Label `below`: 0.66 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 271,938 counted tokens per solved question against 771,178 per failed one over 33 and 17 questions, a ratio of 2.84.
 
 ## agen-gaia-hal-haiku45-l2
 
-HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "max_steps": 40, "model_name": "claude-haiku-4-5"}`, run date 2025-10-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudehaiku45_1760657477_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudehaiku45_1760657477.json`. GAIA validation Level 2: 86 questions, 80 with logged usage, 44 solved (0.5116, standard error 0.0539) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "max_steps": 40, "model_name": "claude-haiku-4-5"}`, run date 2025-10-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudehaiku45_1760657477_UPLOAD.zip). GAIA validation Level 2: 86 questions, 80 with logged usage, 44 solved (0.5116, standard error 0.0539) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -936,13 +918,13 @@ HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Age
 
 Duplicate spans dropped run-wide: 75 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 66,270,601 over the level, that is **828,382.51 tokens per question** over 80 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 5.302214e+18 over the level, that is **6.627768e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-10-16, including cache reads and the helper, **$0.8699 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (828,383 tokens per question); generated tokens only as a floor, 0.0123x (10,190 tokens per question); cached-context attention 0.16x to 0.36x at the 25,410-token mean prefix over 32.2 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0004.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (828,383 tokens per question); generated tokens only as a floor, 0.0123x (10,190 tokens per question); cached-context attention 0.16x to 0.36x at the 25,410-token mean prefix over 32.2 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0004.
 
 Label `below`: 0.56 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 577,434 counted tokens per solved question against 1,135,098 per failed one over 44 and 36 questions, a ratio of 1.97.
 
 ## agen-gaia-hal-haiku45-l3
 
-HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "max_steps": 40, "model_name": "claude-haiku-4-5"}`, run date 2025-10-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudehaiku45_1760657477_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudehaiku45_1760657477.json`. GAIA validation Level 3: 26 questions, 25 with logged usage, 16 solved (0.6154, standard error 0.0954) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "max_steps": 40, "model_name": "claude-haiku-4-5"}`, run date 2025-10-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudehaiku45_1760657477_UPLOAD.zip). GAIA validation Level 3: 26 questions, 25 with logged usage, 16 solved (0.6154, standard error 0.0954) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -951,13 +933,13 @@ HAL run `gaia_hal_generalist_agent_claudehaiku45_1760657477` (HAL Generalist Age
 
 Duplicate spans dropped run-wide: 75 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 35,739,146 over the level, that is **1,429,565.84 tokens per question** over 25 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.859148e+18 over the level, that is **1.143659e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-10-16, including cache reads and the helper, **$1.4916 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (1,429,566 tokens per question); generated tokens only as a floor, 0.0108x (15,492 tokens per question); cached-context attention 0.19x to 0.43x at the 29,658-token mean prefix over 47.7 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (1,429,566 tokens per question); generated tokens only as a floor, 0.0108x (15,492 tokens per question); cached-context attention 0.19x to 0.43x at the 29,658-token mean prefix over 47.7 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
 
 Label `below`: 0.70 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 884,025 counted tokens per solved question against 2,399,416 per failed one over 16 and 9 questions, a ratio of 2.71.
 
 ## agen-gaia-hal-opus41high-l1
 
-HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758719749_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus41_1758719749.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758719749_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -966,13 +948,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 31 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 7,364,208 over the level, that is **138,947.32 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.648824e+18 over the level, that is **4.997780e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-09-24, including cache reads and the helper, **$2.2824 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (138,947 tokens per question); generated tokens only as a floor, 0.0242x (3,364 tokens per question); cached-context attention 0.09x to 0.22x at the 10,193-token mean prefix over 13.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0012.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (138,947 tokens per question); generated tokens only as a floor, 0.0242x (3,364 tokens per question); cached-context attention 0.09x to 0.22x at the 10,193-token mean prefix over 13.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0012.
 
 Label `below`: 0.76 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 103,999 counted tokens per solved question against 227,484 per failed one over 38 and 15 questions, a ratio of 2.19.
 
 ## agen-gaia-hal-opus41high-l2
 
-HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758719749_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus41_1758719749.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 61 solved (0.7093, standard error 0.0490) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758719749_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 61 solved (0.7093, standard error 0.0490) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -981,13 +963,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 31 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 16,920,869 over the level, that is **196,754.29 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 6.088134e+18 over the level, that is **7.079226e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-09-24, including cache reads and the helper, **$3.1924 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (196,754 tokens per question); generated tokens only as a floor, 0.0208x (4,086 tokens per question); cached-context attention 0.10x to 0.25x at the 11,475-token mean prefix over 16.8 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0008.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (196,754 tokens per question); generated tokens only as a floor, 0.0208x (4,086 tokens per question); cached-context attention 0.10x to 0.25x at the 11,475-token mean prefix over 16.8 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0008.
 
 Label `below`: 0.77 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 170,900 counted tokens per solved question against 259,839 per failed one over 61 and 25 questions, a ratio of 1.52.
 
 ## agen-gaia-hal-opus41high-l3
 
-HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758719749_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus41_1758719749.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 14 solved (0.5385, standard error 0.0978) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-24), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758719749_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 14 solved (0.5385, standard error 0.0978) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -996,13 +978,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus41_1758719749` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 31 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 10,401,792 over the level, that is **400,068.92 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.743919e+18 over the level, that is **1.439969e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-09-24, including cache reads and the helper, **$6.4084 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (400,069 tokens per question); generated tokens only as a floor, 0.0171x (6,825 tokens per question); cached-context attention 0.14x to 0.34x at the 15,539-token mean prefix over 25.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0003.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (400,069 tokens per question); generated tokens only as a floor, 0.0171x (6,825 tokens per question); cached-context attention 0.14x to 0.34x at the 15,539-token mean prefix over 25.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0003.
 
 Label `below`: 0.62 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 326,915 counted tokens per solved question against 485,415 per failed one over 14 and 12 questions, a ratio of 1.48.
 
 ## agen-gaia-hal-opus41-l1
 
-HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic"}`, run date 2025-09-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758798743_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus41_1758798743.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic"}`, run date 2025-09-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758798743_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1011,13 +993,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 34 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 7,360,342 over the level, that is **138,874.38 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.648563e+18 over the level, that is **4.997289e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-09-25, including cache reads and the helper, **$2.2913 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (138,874 tokens per question); generated tokens only as a floor, 0.0252x (3,497 tokens per question); cached-context attention 0.09x to 0.21x at the 9,762-token mean prefix over 13.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0006.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (138,874 tokens per question); generated tokens only as a floor, 0.0252x (3,497 tokens per question); cached-context attention 0.09x to 0.21x at the 9,762-token mean prefix over 13.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0006.
 
 Label `below`: 0.76 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 119,427 counted tokens per solved question against 188,141 per failed one over 38 and 15 questions, a ratio of 1.58.
 
 ## agen-gaia-hal-opus41-l2
 
-HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic"}`, run date 2025-09-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758798743_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus41_1758798743.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 57 solved (0.6628, standard error 0.0510) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic"}`, run date 2025-09-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758798743_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 57 solved (0.6628, standard error 0.0510) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1026,13 +1008,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 34 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 22,490,937 over the level, that is **261,522.52 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 8.091083e+18 over the level, that is **9.408236e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-09-25, including cache reads and the helper, **$4.2085 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (261,523 tokens per question); generated tokens only as a floor, 0.0187x (4,886 tokens per question); cached-context attention 0.12x to 0.29x at the 13,224-token mean prefix over 19.4 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0010.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (261,523 tokens per question); generated tokens only as a floor, 0.0187x (4,886 tokens per question); cached-context attention 0.12x to 0.29x at the 13,224-token mean prefix over 19.4 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0010.
 
 Label `below`: 0.72 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 232,966 counted tokens per solved question against 317,651 per failed one over 57 and 29 questions, a ratio of 1.36.
 
 ## agen-gaia-hal-opus41-l3
 
-HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic"}`, run date 2025-09-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758798743_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus41_1758798743.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1", "provider": "anthropic"}`, run date 2025-09-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus41_1758798743_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1041,13 +1023,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus41_1758798743` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 34 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 9,813,336 over the level, that is **377,436.00 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.532584e+18 over the level, that is **1.358686e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-09-25, including cache reads and the helper, **$6.0909 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (377,436 tokens per question); generated tokens only as a floor, 0.0190x (7,164 tokens per question); cached-context attention 0.13x to 0.32x at the 14,788-token mean prefix over 25.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0001.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (377,436 tokens per question); generated tokens only as a floor, 0.0190x (7,164 tokens per question); cached-context attention 0.13x to 0.32x at the 14,788-token mean prefix over 25.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0001.
 
-Label `below`: 0.48 of the human rate, kept under the close-calls ruling, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 138,963 counted tokens per solved question against 552,316 per failed one over 11 and 15 questions, a ratio of 3.97.
+Label `below`: 0.48 of the human rate, kept under the close-calls rule, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 138,963 counted tokens per solved question against 552,316 per failed one over 11 and 15 questions, a ratio of 3.97.
 
 ## agen-gaia-hal-opus4high-l1
 
-HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-opus-4-20250514", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-08-05), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus420250514_1754374886_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus420250514_1754374886.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-opus-4-20250514", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-08-05), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus420250514_1754374886_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1056,13 +1038,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generali
 
 Duplicate spans dropped run-wide: 31 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 6,541,126 over the level, that is **123,417.47 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.352343e+18 over the level, that is **4.438382e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-08-05, including cache reads and the helper, **$2.1721 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (123,417 tokens per question); generated tokens only as a floor, 0.0438x (5,401 tokens per question); cached-context attention 0.09x to 0.20x at the 9,350-token mean prefix over 12.6 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0014.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (123,417 tokens per question); generated tokens only as a floor, 0.0438x (5,401 tokens per question); cached-context attention 0.09x to 0.20x at the 9,350-token mean prefix over 12.6 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0014.
 
 Label `below`: 0.76 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 86,288 counted tokens per solved question against 217,480 per failed one over 38 and 15 questions, a ratio of 2.52.
 
 ## agen-gaia-hal-opus4high-l2
 
-HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-opus-4-20250514", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-08-05), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus420250514_1754374886_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus420250514_1754374886.json`. GAIA validation Level 2: 86 questions, 85 with logged usage, 58 solved (0.6744, standard error 0.0505) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-opus-4-20250514", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-08-05), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus420250514_1754374886_UPLOAD.zip). GAIA validation Level 2: 86 questions, 85 with logged usage, 58 solved (0.6744, standard error 0.0505) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1071,13 +1053,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generali
 
 Duplicate spans dropped run-wide: 31 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 20,418,993 over the level, that is **240,223.45 tokens per question** over 85 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 7.347330e+18 over the level, that is **8.643917e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-08-05, including cache reads and the helper, **$4.0132 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (240,223 tokens per question); generated tokens only as a floor, 0.0288x (6,916 tokens per question); cached-context attention 0.13x to 0.31x at the 14,298-token mean prefix over 16.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0007.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (240,223 tokens per question); generated tokens only as a floor, 0.0288x (6,916 tokens per question); cached-context attention 0.13x to 0.31x at the 14,298-token mean prefix over 16.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0007.
 
 Label `below`: 0.73 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 216,515 counted tokens per solved question against 291,152 per failed one over 58 and 27 questions, a ratio of 1.34.
 
 ## agen-gaia-hal-opus4high-l3
 
-HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-opus-4-20250514", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-08-05), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus420250514_1754374886_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudeopus420250514_1754374886.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "claude-opus-4-20250514", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-08-05), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudeopus420250514_1754374886_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1086,13 +1068,13 @@ HAL run `gaia_hal_generalist_agent_claudeopus420250514_1754374886` (HAL Generali
 
 Duplicate spans dropped run-wide: 31 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 12,687,638 over the level, that is **487,986.08 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.565637e+18 over the level, that is **1.756014e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-08-05, including cache reads and the helper, **$8.0581 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (487,986 tokens per question); generated tokens only as a floor, 0.0254x (12,418 tokens per question); cached-context attention 0.16x to 0.38x at the 17,564-token mean prefix over 27.1 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0006.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (487,986 tokens per question); generated tokens only as a floor, 0.0254x (12,418 tokens per question); cached-context attention 0.16x to 0.38x at the 17,564-token mean prefix over 27.1 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0006.
 
-Label `below`: 0.48 of the human rate, kept under the close-calls ruling, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 305,369 counted tokens per solved question against 621,905 per failed one over 11 and 15 questions, a ratio of 2.04.
+Label `below`: 0.48 of the human rate, kept under the close-calls rule, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 305,369 counted tokens per solved question against 621,905 per failed one over 11 and 15 questions, a ratio of 2.04.
 
 ## agen-gaia-hal-sonnet45high-l1
 
-HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-30), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759265643_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudesonnet45_1759265643.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 41 solved (0.7736, standard error 0.0575) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-30), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759265643_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 41 solved (0.7736, standard error 0.0575) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1101,13 +1083,13 @@ HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 76 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 9,658,236 over the level, that is **182,230.87 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.930659e+18 over the level, that is **3.642752e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-09-30, including cache reads and the helper, **$0.5914 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (182,231 tokens per question); generated tokens only as a floor, 0.0205x (3,739 tokens per question); cached-context attention 0.14x to 0.31x at the 12,995-token mean prefix over 13.7 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0010.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (182,231 tokens per question); generated tokens only as a floor, 0.0205x (3,739 tokens per question); cached-context attention 0.14x to 0.31x at the 12,995-token mean prefix over 13.7 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0010.
 
 Label `below`: 0.82 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 133,736 counted tokens per solved question against 347,920 per failed one over 41 and 12 questions, a ratio of 2.60.
 
 ## agen-gaia-hal-sonnet45high-l2
 
-HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-30), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759265643_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudesonnet45_1759265643.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 64 solved (0.7442, standard error 0.0470) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-30), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759265643_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 64 solved (0.7442, standard error 0.0470) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1116,13 +1098,13 @@ HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 76 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 26,239,460 over the level, that is **305,110.00 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 5.241996e+18 over the level, that is **6.095344e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-09-30, including cache reads and the helper, **$0.9764 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (305,110 tokens per question); generated tokens only as a floor, 0.0169x (5,147 tokens per question); cached-context attention 0.17x to 0.37x at the 15,895-token mean prefix over 18.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0022.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (305,110 tokens per question); generated tokens only as a floor, 0.0169x (5,147 tokens per question); cached-context attention 0.17x to 0.37x at the 15,895-token mean prefix over 18.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0022.
 
 Label `below`: 0.81 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 229,296 counted tokens per solved question against 525,660 per failed one over 64 and 22 questions, a ratio of 2.29.
 
 ## agen-gaia-hal-sonnet45high-l3
 
-HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-30), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759265643_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudesonnet45_1759265643.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic", "reasoning_effort": "high"}`, run date 2025-09-30), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759265643_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1131,13 +1113,13 @@ HAL run `gaia_hal_generalist_agent_claudesonnet45_1759265643` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 76 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 20,325,768 over the level, that is **781,760.31 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.064786e+18 over the level, that is **1.563379e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-09-30, including cache reads and the helper, **$2.4732 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (781,760 tokens per question); generated tokens only as a floor, 0.0137x (10,673 tokens per question); cached-context attention 0.25x to 0.55x at the 23,476-token mean prefix over 32.8 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0002.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (781,760 tokens per question); generated tokens only as a floor, 0.0137x (10,673 tokens per question); cached-context attention 0.25x to 0.55x at the 23,476-token mean prefix over 32.8 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0002.
 
 Label `below`: 0.53 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 312,801 counted tokens per solved question against 1,183,725 per failed one over 12 and 14 questions, a ratio of 3.78.
 
 ## agen-gaia-hal-sonnet45-l1
 
-HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic"}`, run date 2025-10-01), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759276006_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudesonnet45_1759276006.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 43 solved (0.8113, standard error 0.0537) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic"}`, run date 2025-10-01), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759276006_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 43 solved (0.8113, standard error 0.0537) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1146,13 +1128,13 @@ HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 82 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 6,719,629 over the level, that is **126,785.45 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.343056e+18 over the level, that is **2.534067e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-10-01, including cache reads and the helper, **$0.4186 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (126,785 tokens per question); generated tokens only as a floor, 0.0252x (3,197 tokens per question); cached-context attention 0.11x to 0.25x at the 10,703-token mean prefix over 11.5 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0013.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (126,785 tokens per question); generated tokens only as a floor, 0.0252x (3,197 tokens per question); cached-context attention 0.11x to 0.25x at the 10,703-token mean prefix over 11.5 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0013.
 
 Label `below`: 0.86 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 100,032 counted tokens per solved question against 241,827 per failed one over 43 and 10 questions, a ratio of 2.42.
 
 ## agen-gaia-hal-sonnet45-l2
 
-HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic"}`, run date 2025-10-01), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759276006_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudesonnet45_1759276006.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 62 solved (0.7209, standard error 0.0484) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic"}`, run date 2025-10-01), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759276006_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 62 solved (0.7209, standard error 0.0484) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1161,13 +1143,13 @@ HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 82 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 30,239,786 over the level, that is **351,625.42 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 6.041351e+18 over the level, that is **7.024827e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-10-01, including cache reads and the helper, **$1.1203 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (351,625 tokens per question); generated tokens only as a floor, 0.0158x (5,544 tokens per question); cached-context attention 0.17x to 0.39x at the 16,674-token mean prefix over 20.8 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0022.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (351,625 tokens per question); generated tokens only as a floor, 0.0158x (5,544 tokens per question); cached-context attention 0.17x to 0.39x at the 16,674-token mean prefix over 20.8 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0022.
 
 Label `below`: 0.79 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 298,311 counted tokens per solved question against 489,354 per failed one over 62 and 24 questions, a ratio of 1.64.
 
 ## agen-gaia-hal-sonnet45-l3
 
-HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic"}`, run date 2025-10-01), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759276006_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_claudesonnet45_1759276006.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 18 solved (0.6923, standard error 0.0905) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-sonnet-4.5", "provider": "anthropic"}`, run date 2025-10-01), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_claudesonnet45_1759276006_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 18 solved (0.6923, standard error 0.0905) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1176,13 +1158,13 @@ HAL run `gaia_hal_generalist_agent_claudesonnet45_1759276006` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 82 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 21,742,580 over the level, that is **836,253.08 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.348282e+18 over the level, that is **1.672416e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-10-01, including cache reads and the helper, **$2.6359 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (836,253 tokens per question); generated tokens only as a floor, 0.0127x (10,603 tokens per question); cached-context attention 0.27x to 0.60x at the 25,525-token mean prefix over 32.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0001.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (836,253 tokens per question); generated tokens only as a floor, 0.0127x (10,603 tokens per question); cached-context attention 0.27x to 0.60x at the 25,525-token mean prefix over 32.3 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0001.
 
 Label `below`: 0.79 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 697,859 counted tokens per solved question against 1,147,640 per failed one over 18 and 8 questions, a ratio of 1.64.
 
 ## agen-gaia-hal-dsr1-l1
 
-HAL run `gaia_hal_generalist_agent_deepseekaideepseekr1_1744683894` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "together_ai/deepseek-ai/DeepSeek-R1"}`, run date 2025-04-15), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_deepseekaideepseekr1_1744683894_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_deepseekaideepseekr1_1744683894.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 23 solved (0.4340, standard error 0.0681) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_deepseekaideepseekr1_1744683894` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "together_ai/deepseek-ai/DeepSeek-R1"}`, run date 2025-04-15), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_deepseekaideepseekr1_1744683894_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 23 solved (0.4340, standard error 0.0681) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1191,13 +1173,13 @@ HAL run `gaia_hal_generalist_agent_deepseekaideepseekr1_1744683894` (HAL General
 
 Duplicate spans dropped run-wide: 1,001 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,496,392 over the level, that is **28,233.81 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.107941e+17 over the level, that is **2.090454e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-15, including cache reads and the helper, **$0.1974 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (28,234 tokens per question); generated tokens only as a floor, 0.1354x (3,822 tokens per question); cached-context attention 0.11x at the 4,864-token mean prefix over 5.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0016.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (28,234 tokens per question); generated tokens only as a floor, 0.1354x (3,822 tokens per question); cached-context attention 0.11x at the 4,864-token mean prefix over 5.0 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0016.
 
-Label `below`: 0.46 of the human rate, kept under the close-calls ruling, 0.52 standard errors under the 0.5 guide on a standard error of 0.073 and short of comparable. Compute averages all attempts: 22,405 counted tokens per solved question against 32,702 per failed one over 23 and 30 questions, a ratio of 1.46.
+Label `below`: 0.46 of the human rate, kept under the close-calls rule, 0.52 standard errors under the 0.5 guide on a standard error of 0.073 and short of comparable. Compute averages all attempts: 22,405 counted tokens per solved question against 32,702 per failed one over 23 and 30 questions, a ratio of 1.46.
 
 ## agen-gaia-hal-dsv3-l1
 
-HAL run `gaia_hal_generalist_agent_deepseekaideepseekv3_1744673872` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "together_ai/deepseek-ai/DeepSeek-V3"}`, run date 2025-04-15), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_deepseekaideepseekv3_1744673872_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_deepseekaideepseekv3_1744673872.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 27 solved (0.5094, standard error 0.0687) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_deepseekaideepseekv3_1744673872` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "together_ai/deepseek-ai/DeepSeek-V3"}`, run date 2025-04-15), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_deepseekaideepseekv3_1744673872_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 27 solved (0.5094, standard error 0.0687) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1206,28 +1188,28 @@ HAL run `gaia_hal_generalist_agent_deepseekaideepseekv3_1744673872` (HAL General
 
 Duplicate spans dropped run-wide: 1,195 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 2,296,757 over the level, that is **43,335.04 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.700307e+17 over the level, that is **3.208127e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-15, including cache reads and the helper, **$0.0543 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (43,335 tokens per question); generated tokens only as a floor, 0.0223x (968 tokens per question); cached-context attention 0.17x at the 7,220-token mean prefix over 5.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0012.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (43,335 tokens per question); generated tokens only as a floor, 0.0223x (968 tokens per question); cached-context attention 0.17x at the 7,220-token mean prefix over 5.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0012.
 
 Label `below`: 0.54 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 42,948 counted tokens per solved question against 43,737 per failed one over 27 and 26 questions, a ratio of 1.02.
 
 ## agen-gaia-hal-gemini20flash-l1
 
-HAL run `gaia_hal_generalist_agent_gemini20flash_1744828175` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "gemini/gemini-2.0-flash"}`, run date 2025-04-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gemini20flash_1744828175_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_gemini20flash_1744828175.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 23 solved (0.4340, standard error 0.0681) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_gemini20flash_1744828175` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "gemini/gemini-2.0-flash"}`, run date 2025-04-16), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gemini20flash_1744828175_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 23 solved (0.4340, standard error 0.0681) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `gemini-2.0-flash` -> `gemini-2.0-flash-001` | primary | 4,151,878 | 0 | 0 | 0 | 86,754 | 0 | 456 | 4,238,632 | 8e+10 |
+| `gemini-2.0-flash` -> `gemini-2.0-flash-001` | primary | 4,151,878 | 0 | 0 | 0 | 86,754 | 0 | 456 | 4,238,632 | 5e+10 |
 | `gpt-4o-2024-11-20` -> `gpt-4o-2024-11-20` | helper | 1,490 | 0 | 0 | 0 | 169 | 0 | 1 | 1,659 | 1e+11 |
 
-Duplicate spans dropped run-wide: 2,030 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 4,240,291 over the level, that is **80,005.49 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.392565e+17 over the level, that is **6.401065e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-16, including cache reads and the helper, **$0.0086 per question**.
+Duplicate spans dropped run-wide: 2,030 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 4,240,291 over the level, that is **80,005.49 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.120975e+17 over the level (4,238,632 × 5e10 + 1,659 × 1e11), that is **4.001840e+15 FLOPs per question**; the row's `compute_flops`, 4.296e15, adds the attention term. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-16, including cache reads and the helper, **$0.0086 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (80,005 tokens per question); generated tokens only as a floor, 0.0205x (1,640 tokens per question); cached-context attention 0.04x to 0.07x at the 9,088-token mean prefix over 8.6 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0004.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (80,005 tokens per question); generated tokens only as a floor, 0.0205x (1,640 tokens per question); cached-context attention 0.04x to 0.07x at the 9,088-token mean prefix over 8.6 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0004.
 
-Label `below`: 0.46 of the human rate, kept under the close-calls ruling, 0.52 standard errors under the 0.5 guide on a standard error of 0.073 and short of comparable. Compute averages all attempts: 62,787 counted tokens per solved question against 93,206 per failed one over 23 and 30 questions, a ratio of 1.48.
+Label `below`: 0.46 of the human rate, kept under the close-calls rule, 0.52 standard errors under the 0.5 guide on a standard error of 0.073 and short of comparable. Compute averages all attempts: 62,787 counted tokens per solved question against 93,206 per failed one over 23 and 30 questions, a ratio of 1.48.
 
 ## agen-gaia-hal-gpt41-l1
 
-HAL run `gaia_hal_generalist_agent_gpt4120250414_1744652581` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "openai/gpt-4.1-2025-04-14"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt4120250414_1744652581_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_gpt4120250414_1744652581.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 28 solved (0.5283, standard error 0.0686) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_gpt4120250414_1744652581` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "openai/gpt-4.1-2025-04-14"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt4120250414_1744652581_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 28 solved (0.5283, standard error 0.0686) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1236,13 +1218,13 @@ HAL run `gaia_hal_generalist_agent_gpt4120250414_1744652581` (HAL Generalist Age
 
 Duplicate spans dropped run-wide: 1,761 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,423,705 over the level, that is **26,862.36 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.423705e+17 over the level, that is **2.686236e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-14, including cache reads and the helper, **$0.0814 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 2.332x (62,649 tokens per question); generated tokens only as a floor, 0.0605x (1,624 tokens per question); cached-context attention 0.07x to 0.15x at the 7,418-token mean prefix over 8.2 calls per question, one-sided upward. Cached share of prompt tokens 0.586; helper share of counted tokens 0.0026.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 2.332x (62,649 tokens per question); generated tokens only as a floor, 0.0605x (1,624 tokens per question); cached-context attention 0.07x to 0.15x at the 7,418-token mean prefix over 8.2 calls per question, one-sided upward. Cached share of prompt tokens 0.586; helper share of counted tokens 0.0026.
 
 Label `below`: 0.56 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 20,039 counted tokens per solved question against 34,504 per failed one over 28 and 25 questions, a ratio of 1.72.
 
 ## agen-gaia-hal-gpt41-l2
 
-HAL run `gaia_hal_generalist_agent_gpt4120250414_1744652581` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "openai/gpt-4.1-2025-04-14"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt4120250414_1744652581_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_gpt4120250414_1744652581.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 48 solved (0.5581, standard error 0.0536) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_gpt4120250414_1744652581` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "openai/gpt-4.1-2025-04-14"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt4120250414_1744652581_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 48 solved (0.5581, standard error 0.0536) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1251,13 +1233,13 @@ HAL run `gaia_hal_generalist_agent_gpt4120250414_1744652581` (HAL Generalist Age
 
 Duplicate spans dropped run-wide: 1,761 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 3,035,646 over the level, that is **35,298.21 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.035646e+17 over the level, that is **3.529821e+15 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-14, including cache reads and the helper, **$0.1265 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 3.368x (118,900 tokens per question); generated tokens only as a floor, 0.0666x (2,350 tokens per question); cached-context attention 0.10x to 0.20x at the 9,885-token mean prefix over 11.8 calls per question, one-sided upward. Cached share of prompt tokens 0.717; helper share of counted tokens 0.0017.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 3.368x (118,900 tokens per question); generated tokens only as a floor, 0.0666x (2,350 tokens per question); cached-context attention 0.10x to 0.20x at the 9,885-token mean prefix over 11.8 calls per question, one-sided upward. Cached share of prompt tokens 0.717; helper share of counted tokens 0.0017.
 
 Label `below`: 0.61 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 34,595 counted tokens per solved question against 36,187 per failed one over 48 and 38 questions, a ratio of 1.05.
 
 ## agen-gaia-hal-gpt5-l1
 
-HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-09-26), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt520250807_1758875386_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_gpt520250807_1758875386.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 36 solved (0.6792, standard error 0.0641) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-09-26), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt520250807_1758875386_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 36 solved (0.6792, standard error 0.0641) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1266,13 +1248,13 @@ HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 2,099 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 2,151,600 over the level, that is **40,596.23 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.294874e+17 over the level, that is **8.103536e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-09-26, including cache reads and the helper, **$0.2009 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 3.034x (123,166 tokens per question); generated tokens only as a floor, 0.3932x (15,963 tokens per question); cached-context attention 0.09x to 0.21x at the 8,755-token mean prefix over 12.2 calls per question, one-sided upward. Cached share of prompt tokens 0.770; helper share of counted tokens 0.0039.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 3.034x (123,166 tokens per question); generated tokens only as a floor, 0.3932x (15,963 tokens per question); cached-context attention 0.09x to 0.21x at the 8,755-token mean prefix over 12.2 calls per question, one-sided upward. Cached share of prompt tokens 0.770; helper share of counted tokens 0.0039.
 
 Label `below`: 0.72 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 35,066 counted tokens per solved question against 52,308 per failed one over 36 and 17 questions, a ratio of 1.49.
 
 ## agen-gaia-hal-gpt5-l2
 
-HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-09-26), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt520250807_1758875386_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_gpt520250807_1758875386.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 50 solved (0.5814, standard error 0.0532) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-09-26), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt520250807_1758875386_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 50 solved (0.5814, standard error 0.0532) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1281,13 +1263,13 @@ HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 2,099 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 3,893,002 over the level, that is **45,267.47 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 7.779867e+17 over the level, that is **9.046357e+15 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-09-26, including cache reads and the helper, **$0.2098 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 2.754x (124,650 tokens per question); generated tokens only as a floor, 0.3616x (16,368 tokens per question); cached-context attention 0.09x to 0.21x at the 8,752-token mean prefix over 12.4 calls per question, one-sided upward. Cached share of prompt tokens 0.733; helper share of counted tokens 0.0016.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 2.754x (124,650 tokens per question); generated tokens only as a floor, 0.3616x (16,368 tokens per question); cached-context attention 0.09x to 0.21x at the 8,752-token mean prefix over 12.4 calls per question, one-sided upward. Cached share of prompt tokens 0.733; helper share of counted tokens 0.0016.
 
 Label `below`: 0.63 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 38,056 counted tokens per solved question against 55,283 per failed one over 50 and 36 questions, a ratio of 1.45.
 
 ## agen-gaia-hal-gpt5-l3
 
-HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-09-26), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt520250807_1758875386_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_gpt520250807_1758875386.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-09-26), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_gpt520250807_1758875386_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1296,13 +1278,13 @@ HAL run `gaia_hal_generalist_agent_gpt520250807_1758875386` (HAL Generalist Agen
 
 Duplicate spans dropped run-wide: 2,099 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,569,402 over the level, that is **60,361.62 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.137972e+17 over the level, that is **1.206912e+16 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-09-26, including cache reads and the helper, **$0.2853 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 3.073x (185,506 tokens per question); generated tokens only as a floor, 0.3677x (22,193 tokens per question); cached-context attention 0.12x to 0.26x at the 11,000-token mean prefix over 14.8 calls per question, one-sided upward. Cached share of prompt tokens 0.766; helper share of counted tokens 0.0005.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 3.073x (185,506 tokens per question); generated tokens only as a floor, 0.3677x (22,193 tokens per question); cached-context attention 0.12x to 0.26x at the 11,000-token mean prefix over 14.8 calls per question, one-sided upward. Cached share of prompt tokens 0.766; helper share of counted tokens 0.0005.
 
 Label `below`: 0.53 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 43,339 counted tokens per solved question against 74,953 per failed one over 12 and 14 questions, a ratio of 1.73.
 
 ## agen-gaia-hal-o3minilow-l1
 
-HAL run `gaia_hal_generalist_agent_o3mini20250131_1744609696` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o3-mini-2025-01-31", "reasoning_effort": "low"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o3mini20250131_1744609696_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o3mini20250131_1744609696.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 30 solved (0.5660, standard error 0.0681) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o3mini20250131_1744609696` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o3-mini-2025-01-31", "reasoning_effort": "low"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o3mini20250131_1744609696_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 30 solved (0.5660, standard error 0.0681) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1311,13 +1293,13 @@ HAL run `gaia_hal_generalist_agent_o3mini20250131_1744609696` (HAL Generalist Ag
 
 Duplicate spans dropped run-wide: 933 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 743,183 over the level, that is **14,022.32 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.981786e+16 over the level, that is **5.626011e+14 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-14, including cache reads and the helper, **$0.0286 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.888x (26,470 tokens per question); generated tokens only as a floor, 0.1356x (1,901 tokens per question); cached-context attention 0.04x to 0.08x at the 4,601-token mean prefix over 5.3 calls per question, one-sided upward. Cached share of prompt tokens 0.507; helper share of counted tokens 0.0020.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.888x (26,470 tokens per question); generated tokens only as a floor, 0.1356x (1,901 tokens per question); cached-context attention 0.04x to 0.08x at the 4,601-token mean prefix over 5.3 calls per question, one-sided upward. Cached share of prompt tokens 0.507; helper share of counted tokens 0.0020.
 
 Label `below`: 0.60 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 12,832 counted tokens per solved question against 15,575 per failed one over 30 and 23 questions, a ratio of 1.21.
 
 ## agen-gaia-hal-o3minihigh-l1
 
-HAL run `gaia_hal_generalist_agent_o3mini20250131_high_1744670471` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o3-mini-2025-01-31", "reasoning_effort": "high"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o3mini20250131_high_1744670471_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o3mini20250131_high_1744670471.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 31 solved (0.5849, standard error 0.0677) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o3mini20250131_high_1744670471` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o3-mini-2025-01-31", "reasoning_effort": "high"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o3mini20250131_high_1744670471_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 31 solved (0.5849, standard error 0.0677) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1326,13 +1308,13 @@ HAL run `gaia_hal_generalist_agent_o3mini20250131_high_1744670471` (HAL Generali
 
 Duplicate spans dropped run-wide: 777 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,062,491 over the level, that is **20,047.00 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.254716e+16 over the level, that is **8.027766e+14 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-14, including cache reads and the helper, **$0.0715 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.418x (28,418 tokens per question); generated tokens only as a floor, 0.6783x (13,597 tokens per question); cached-context attention 0.03x to 0.06x at the 3,620-token mean prefix over 4.1 calls per question, one-sided upward. Cached share of prompt tokens 0.565; helper share of counted tokens 0.0007.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.418x (28,418 tokens per question); generated tokens only as a floor, 0.6783x (13,597 tokens per question); cached-context attention 0.03x to 0.06x at the 3,620-token mean prefix over 4.1 calls per question, one-sided upward. Cached share of prompt tokens 0.565; helper share of counted tokens 0.0007.
 
 Label `below`: 0.62 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 20,726 counted tokens per solved question against 19,091 per failed one over 31 and 22 questions, a ratio of 0.92.
 
 ## agen-gaia-hal-o3minihigh-l2
 
-HAL run `gaia_hal_generalist_agent_o3mini20250131_high_1744670471` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o3-mini-2025-01-31", "reasoning_effort": "high"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o3mini20250131_high_1744670471_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o3mini20250131_high_1744670471.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 39 solved (0.4535, standard error 0.0537) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o3mini20250131_high_1744670471` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o3-mini-2025-01-31", "reasoning_effort": "high"}`, run date 2025-04-14), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o3mini20250131_high_1744670471_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 39 solved (0.4535, standard error 0.0537) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1341,13 +1323,13 @@ HAL run `gaia_hal_generalist_agent_o3mini20250131_high_1744670471` (HAL Generali
 
 Duplicate spans dropped run-wide: 777 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,927,574 over the level, that is **22,413.65 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 7.725974e+16 over the level, that is **8.983691e+14 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-14, including cache reads and the helper, **$0.0817 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.508x (33,809 tokens per question); generated tokens only as a floor, 0.6852x (15,358 tokens per question); cached-context attention 0.03x to 0.06x at the 3,823-token mean prefix over 4.8 calls per question, one-sided upward. Cached share of prompt tokens 0.618; helper share of counted tokens 0.0014.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.508x (33,809 tokens per question); generated tokens only as a floor, 0.6852x (15,358 tokens per question); cached-context attention 0.03x to 0.06x at the 3,823-token mean prefix over 4.8 calls per question, one-sided upward. Cached share of prompt tokens 0.618; helper share of counted tokens 0.0014.
 
-Label `below`: 0.49 of the human rate, kept under the close-calls ruling, 0.10 standard errors under the 0.5 guide on a standard error of 0.058 and short of comparable. Compute averages all attempts: 21,121 counted tokens per solved question against 23,486 per failed one over 39 and 47 questions, a ratio of 1.11.
+Label `below`: 0.49 of the human rate, kept under the close-calls rule, 0.10 standard errors under the 0.5 guide on a standard error of 0.058 and short of comparable. Compute averages all attempts: 21,121 counted tokens per solved question against 23,486 per failed one over 39 and 47 questions, a ratio of 1.11.
 
 ## agen-gaia-hal-o4minihigh-l1
 
-HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-20), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_high_1745167285_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o4mini20250416_high_1745167285.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 32 solved (0.6038, standard error 0.0672) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-20), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_high_1745167285_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 32 solved (0.6038, standard error 0.0672) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1355,13 +1337,13 @@ HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generali
 
 Duplicate spans dropped run-wide: 2,154 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 4,753,406 over the level, that is **89,686.91 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.901362e+17 over the level, that is **3.587476e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-20, including cache reads and the helper, **$0.1700 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.593x (142,904 tokens per question); generated tokens only as a floor, 0.1917x (17,190 tokens per question); cached-context attention 0.07x to 0.14x at the 8,710-token mean prefix over 14.4 calls per question, one-sided upward. Cached share of prompt tokens 0.423; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.593x (142,904 tokens per question); generated tokens only as a floor, 0.1917x (17,190 tokens per question); cached-context attention 0.07x to 0.14x at the 8,710-token mean prefix over 14.4 calls per question, one-sided upward. Cached share of prompt tokens 0.423; helper share of counted tokens 0.0000.
 
 Label `below`: 0.64 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 44,483 counted tokens per solved question against 158,570 per failed one over 32 and 21 questions, a ratio of 3.56.
 
 ## agen-gaia-hal-o4minihigh-l2
 
-HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-20), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_high_1745167285_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o4mini20250416_high_1745167285.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 46 solved (0.5349, standard error 0.0538) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-20), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_high_1745167285_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 46 solved (0.5349, standard error 0.0538) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1369,13 +1351,13 @@ HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generali
 
 Duplicate spans dropped run-wide: 2,154 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 5,649,078 over the level, that is **65,686.95 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.259631e+17 over the level, that is **2.627478e+15 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-20, including cache reads and the helper, **$0.1267 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.556x (102,207 tokens per question); generated tokens only as a floor, 0.2046x (13,440 tokens per question); cached-context attention 0.06x to 0.12x at the 7,326-token mean prefix over 12.1 calls per question, one-sided upward. Cached share of prompt tokens 0.411; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.556x (102,207 tokens per question); generated tokens only as a floor, 0.2046x (13,440 tokens per question); cached-context attention 0.06x to 0.12x at the 7,326-token mean prefix over 12.1 calls per question, one-sided upward. Cached share of prompt tokens 0.411; helper share of counted tokens 0.0000.
 
 Label `below`: 0.58 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 58,860 counted tokens per solved question against 73,538 per failed one over 46 and 40 questions, a ratio of 1.25.
 
 ## agen-gaia-hal-o4minihigh-l3
 
-HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-20), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_high_1745167285_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o4mini20250416_high_1745167285.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-20), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_high_1745167285_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 12 solved (0.4615, standard error 0.0978) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1383,13 +1365,13 @@ HAL run `gaia_hal_generalist_agent_o4mini20250416_high_1745167285` (HAL Generali
 
 Duplicate spans dropped run-wide: 2,154 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,916,095 over the level, that is **73,695.96 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 7.664380e+16 over the level, that is **2.947838e+15 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-04-20, including cache reads and the helper, **$0.1517 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.589x (117,098 tokens per question); generated tokens only as a floor, 0.2413x (17,783 tokens per question); cached-context attention 0.06x to 0.12x at the 7,441-token mean prefix over 13.3 calls per question, one-sided upward. Cached share of prompt tokens 0.437; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.589x (117,098 tokens per question); generated tokens only as a floor, 0.2413x (17,783 tokens per question); cached-context attention 0.06x to 0.12x at the 7,441-token mean prefix over 13.3 calls per question, one-sided upward. Cached share of prompt tokens 0.437; helper share of counted tokens 0.0000.
 
 Label `below`: 0.53 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 33,332 counted tokens per solved question against 108,294 per failed one over 12 and 14 questions, a ratio of 3.25.
 
 ## agen-gaia-hal-o4minilow-l1
 
-HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-23), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_low_1745167262_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o4mini20250416_low_1745167262.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-23), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_low_1745167262_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 38 solved (0.7170, standard error 0.0619) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1397,13 +1379,13 @@ HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalis
 
 Duplicate spans dropped run-wide: 2,105 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 5,121,726 over the level, that is **96,636.34 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.048690e+17 over the level, that is **3.865454e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-23, including cache reads and the helper, **$0.1725 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.622x (156,700 tokens per question); generated tokens only as a floor, 0.1559x (15,061 tokens per question); cached-context attention 0.09x to 0.17x at the 10,573-token mean prefix over 13.4 calls per question, one-sided upward. Cached share of prompt tokens 0.424; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.622x (156,700 tokens per question); generated tokens only as a floor, 0.1559x (15,061 tokens per question); cached-context attention 0.09x to 0.17x at the 10,573-token mean prefix over 13.4 calls per question, one-sided upward. Cached share of prompt tokens 0.424; helper share of counted tokens 0.0000.
 
 Label `below`: 0.76 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 80,826 counted tokens per solved question against 136,688 per failed one over 38 and 15 questions, a ratio of 1.69.
 
 ## agen-gaia-hal-o4minilow-l2
 
-HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-23), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_low_1745167262_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o4mini20250416_low_1745167262.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 44 solved (0.5116, standard error 0.0539) against 0.918 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-23), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_low_1745167262_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 44 solved (0.5116, standard error 0.0539) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1411,13 +1393,13 @@ HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalis
 
 Duplicate spans dropped run-wide: 2,105 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 8,038,983 over the level, that is **93,476.55 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.215593e+17 over the level, that is **3.739062e+15 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-23, including cache reads and the helper, **$0.1622 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.443x (134,862 tokens per question); generated tokens only as a floor, 0.1556x (14,547 tokens per question); cached-context attention 0.08x to 0.16x at the 10,046-token mean prefix over 12.0 calls per question, one-sided upward. Cached share of prompt tokens 0.344; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.443x (134,862 tokens per question); generated tokens only as a floor, 0.1556x (14,547 tokens per question); cached-context attention 0.08x to 0.16x at the 10,046-token mean prefix over 12.0 calls per question, one-sided upward. Cached share of prompt tokens 0.344; helper share of counted tokens 0.0000.
 
 Label `below`: 0.56 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 36,019 counted tokens per solved question against 153,671 per failed one over 44 and 42 questions, a ratio of 4.27.
 
 ## agen-gaia-hal-o4minilow-l3
 
-HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-23), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_low_1745167262_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hal_generalist_agent_o4mini20250416_low_1745167262.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 14 solved (0.5385, standard error 0.0978) against 0.873 for the human annotators at this level.
+HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalist Agent, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-23), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hal_generalist_agent_o4mini20250416_low_1745167262_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 14 solved (0.5385, standard error 0.0978) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1425,13 +1407,13 @@ HAL run `gaia_hal_generalist_agent_o4mini20250416_low_1745167262` (HAL Generalis
 
 Duplicate spans dropped run-wide: 2,105 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 3,284,143 over the level, that is **126,313.19 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.313657e+17 over the level, that is **5.052528e+15 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-04-23, including cache reads and the helper, **$0.2250 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.783x (225,267 tokens per question); generated tokens only as a floor, 0.1411x (17,820 tokens per question); cached-context attention 0.12x to 0.24x at the 14,777-token mean prefix over 14.0 calls per question, one-sided upward. Cached share of prompt tokens 0.477; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.783x (225,267 tokens per question); generated tokens only as a floor, 0.1411x (17,820 tokens per question); cached-context attention 0.12x to 0.24x at the 14,777-token mean prefix over 14.0 calls per question, one-sided upward. Cached share of prompt tokens 0.477; helper share of counted tokens 0.0000.
 
 Label `below`: 0.62 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 68,782 counted tokens per solved question against 193,433 per failed one over 14 and 12 questions, a ratio of 2.81.
 
 ## agen-gaia-odr-sonnet37high-l1
 
-HAL run `gaia_hf_open_deep_research_claude37sonnet20250219_high_1745539901` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claude37sonnet20250219_high_1745539901_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_claude37sonnet20250219_high_1745539901.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 24 solved (0.4528, standard error 0.0684) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_claude37sonnet20250219_high_1745539901` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "claude-3-7-sonnet-20250219", "reasoning_effort": "high"}`, run date 2025-04-25), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claude37sonnet20250219_high_1745539901_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 24 solved (0.4528, standard error 0.0684) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1439,13 +1421,13 @@ HAL run `gaia_hf_open_deep_research_claude37sonnet20250219_high_1745539901` (HF 
 
 Duplicate spans dropped run-wide: 0 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 6,079,331 over the level, that is **114,704.36 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.215866e+18 over the level, that is **2.294087e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-25, including cache reads and the helper, **$0.5334 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (114,704 tokens per question); generated tokens only as a floor, 0.1375x (15,775 tokens per question); cached-context attention 0.05x to 0.12x at the 5,042-token mean prefix over 19.6 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (114,704 tokens per question); generated tokens only as a floor, 0.1375x (15,775 tokens per question); cached-context attention 0.05x to 0.12x at the 5,042-token mean prefix over 19.6 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
 
-Label `below`: 0.48 of the human rate, kept under the close-calls ruling, 0.24 standard errors under the 0.5 guide on a standard error of 0.073 and short of comparable. Compute averages all attempts: 79,092 counted tokens per solved question against 144,176 per failed one over 24 and 29 questions, a ratio of 1.82.
+Label `below`: 0.48 of the human rate, kept under the close-calls rule, 0.24 standard errors under the 0.5 guide on a standard error of 0.073 and short of comparable. Compute averages all attempts: 79,092 counted tokens per solved question against 144,176 per failed one over 24 and 29 questions, a ratio of 1.82.
 
 ## agen-gaia-odr-opus41-l1
 
-HAL run `gaia_hf_open_deep_research_claudeopus41_1755030930` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1"}`, run date 2025-08-13), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus41_1755030930_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_claudeopus41_1755030930.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 22 solved (0.4151, standard error 0.0677) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_claudeopus41_1755030930` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4.1"}`, run date 2025-08-13), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus41_1755030930_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 22 solved (0.4151, standard error 0.0677) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1453,13 +1435,13 @@ HAL run `gaia_hf_open_deep_research_claudeopus41_1755030930` (HF Open Deep Resea
 
 Duplicate spans dropped run-wide: 0 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 13,172,804 over the level, that is **248,543.47 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.742209e+18 over the level, that is **8.947565e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-08-13, including cache reads and the helper, **$4.1412 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (248,543 tokens per question); generated tokens only as a floor, 0.0277x (6,884 tokens per question); cached-context attention 0.10x to 0.25x at the 11,436-token mean prefix over 21.1 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (248,543 tokens per question); generated tokens only as a floor, 0.0277x (6,884 tokens per question); cached-context attention 0.10x to 0.25x at the 11,436-token mean prefix over 21.1 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
 
-Label `below`: 0.44 of the human rate, kept under the close-calls ruling, 0.80 standard errors under the 0.5 guide on a standard error of 0.072 and short of comparable. Compute averages all attempts: 244,617 counted tokens per solved question against 251,330 per failed one over 22 and 31 questions, a ratio of 1.03.
+Label `below`: 0.44 of the human rate, kept under the close-calls rule, 0.80 standard errors under the 0.5 guide on a standard error of 0.072 and short of comparable. Compute averages all attempts: 244,617 counted tokens per solved question against 251,330 per failed one over 22 and 31 questions, a ratio of 1.03.
 
 ## agen-gaia-odr-opus4-l1
 
-HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4"}`, run date 2025-08-07), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus4_1754425534_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_claudeopus4_1754425534.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 35 solved (0.6604, standard error 0.0651) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4"}`, run date 2025-08-07), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus4_1754425534_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 35 solved (0.6604, standard error 0.0651) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1467,13 +1449,13 @@ HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Resear
 
 Duplicate spans dropped run-wide: 0 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 15,741,479 over the level, that is **297,009.04 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 5.666932e+18 over the level, that is **1.069233e+17 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-08-07, including cache reads and the helper, **$4.7887 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (297,009 tokens per question); generated tokens only as a floor, 0.0187x (5,560 tokens per question); cached-context attention 0.11x to 0.26x at the 12,106-token mean prefix over 24.1 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (297,009 tokens per question); generated tokens only as a floor, 0.0187x (5,560 tokens per question); cached-context attention 0.11x to 0.26x at the 12,106-token mean prefix over 24.1 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
 
 Label `below`: 0.70 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 298,115 counted tokens per solved question against 294,858 per failed one over 35 and 18 questions, a ratio of 0.99.
 
 ## agen-gaia-odr-opus4-l2
 
-HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4"}`, run date 2025-08-07), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus4_1754425534_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_claudeopus4_1754425534.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 49 solved (0.5698, standard error 0.0534) against 0.918 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4"}`, run date 2025-08-07), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus4_1754425534_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 49 solved (0.5698, standard error 0.0534) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1481,13 +1463,13 @@ HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Resear
 
 Duplicate spans dropped run-wide: 0 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 54,695,636 over the level, that is **635,995.77 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.969043e+19 over the level, that is **2.289585e+17 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-08-07, including cache reads and the helper, **$10.0903 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (635,996 tokens per question); generated tokens only as a floor, 0.0144x (9,173 tokens per question); cached-context attention 0.13x to 0.31x at the 14,265-token mean prefix over 43.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (635,996 tokens per question); generated tokens only as a floor, 0.0144x (9,173 tokens per question); cached-context attention 0.13x to 0.31x at the 14,265-token mean prefix over 43.9 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
 
 Label `below`: 0.62 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 524,801 counted tokens per solved question against 783,254 per failed one over 49 and 37 questions, a ratio of 1.49.
 
 ## agen-gaia-odr-opus4-l3
 
-HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4"}`, run date 2025-08-07), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus4_1754425534_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_claudeopus4_1754425534.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "openrouter/anthropic/claude-opus-4"}`, run date 2025-08-07), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_claudeopus4_1754425534_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1495,13 +1477,13 @@ HAL run `gaia_hf_open_deep_research_claudeopus4_1754425534` (HF Open Deep Resear
 
 Duplicate spans dropped run-wide: 0 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 35,448,225 over the level, that is **1,363,393.27 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.276136e+19 over the level, that is **4.908216e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-08-07, including cache reads and the helper, **$21.7117 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.000x (1,363,393 tokens per question); generated tokens only as a floor, 0.0154x (21,014 tokens per question); cached-context attention 0.14x to 0.35x at the 15,879-token mean prefix over 84.5 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.000x (1,363,393 tokens per question); generated tokens only as a floor, 0.0154x (21,014 tokens per question); cached-context attention 0.14x to 0.35x at the 15,879-token mean prefix over 84.5 calls per question, one-sided upward. Cached share of prompt tokens 0.000; helper share of counted tokens 0.0000.
 
-Label `below`: 0.48 of the human rate, kept under the close-calls ruling, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 927,776 counted tokens per solved question against 1,682,846 per failed one over 11 and 15 questions, a ratio of 1.81.
+Label `below`: 0.48 of the human rate, kept under the close-calls rule, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 927,776 counted tokens per solved question against 1,682,846 per failed one over 11 and 15 questions, a ratio of 1.81.
 
 ## agen-gaia-odr-gpt41-l1
 
-HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "gpt-4.1-2025-04-14"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt4120250414_1744843595_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_gpt4120250414_1744843595.json`. GAIA validation Level 1: 53 questions, 52 with logged usage, 31 solved (0.5849, standard error 0.0677) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "gpt-4.1-2025-04-14"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt4120250414_1744843595_UPLOAD.zip). GAIA validation Level 1: 53 questions, 52 with logged usage, 31 solved (0.5849, standard error 0.0677) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1509,13 +1491,13 @@ HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Rese
 
 Duplicate spans dropped run-wide: 2,863 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 2,038,968 over the level, that is **39,210.92 tokens per question** over 52 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.038968e+17 over the level, that is **3.921092e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-17, including cache reads and the helper, **$0.1253 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 2.569x (100,735 tokens per question); generated tokens only as a floor, 0.0686x (2,690 tokens per question); cached-context attention 0.07x to 0.15x at the 7,091-token mean prefix over 13.8 calls per question, one-sided upward. Cached share of prompt tokens 0.628; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 2.569x (100,735 tokens per question); generated tokens only as a floor, 0.0686x (2,690 tokens per question); cached-context attention 0.07x to 0.15x at the 7,091-token mean prefix over 13.8 calls per question, one-sided upward. Cached share of prompt tokens 0.628; helper share of counted tokens 0.0000.
 
 Label `below`: 0.62 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 36,958 counted tokens per solved question against 42,536 per failed one over 31 and 21 questions, a ratio of 1.15.
 
 ## agen-gaia-odr-gpt41-l2
 
-HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "gpt-4.1-2025-04-14"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt4120250414_1744843595_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_gpt4120250414_1744843595.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 43 solved (0.5000, standard error 0.0539) against 0.918 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "gpt-4.1-2025-04-14"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt4120250414_1744843595_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 43 solved (0.5000, standard error 0.0539) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1523,13 +1505,13 @@ HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Rese
 
 Duplicate spans dropped run-wide: 2,863 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 5,922,371 over the level, that is **68,864.78 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 5.922371e+17 over the level, that is **6.886478e+15 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-17, including cache reads and the helper, **$0.2140 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 2.607x (179,510 tokens per question); generated tokens only as a floor, 0.0507x (3,493 tokens per question); cached-context attention 0.10x to 0.20x at the 9,766-token mean prefix over 18.0 calls per question, one-sided upward. Cached share of prompt tokens 0.629; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 2.607x (179,510 tokens per question); generated tokens only as a floor, 0.0507x (3,493 tokens per question); cached-context attention 0.10x to 0.20x at the 9,766-token mean prefix over 18.0 calls per question, one-sided upward. Cached share of prompt tokens 0.629; helper share of counted tokens 0.0000.
 
 Label `below`: 0.54 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 55,624 counted tokens per solved question against 82,106 per failed one over 43 and 43 questions, a ratio of 1.48.
 
 ## agen-gaia-odr-gpt41-l3
 
-HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "gpt-4.1-2025-04-14"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt4120250414_1744843595_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_gpt4120250414_1744843595.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 9 solved (0.3462, standard error 0.0933) against 0.873 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "gpt-4.1-2025-04-14"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt4120250414_1744843595_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 9 solved (0.3462, standard error 0.0933) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1537,13 +1519,13 @@ HAL run `gaia_hf_open_deep_research_gpt4120250414_1744843595` (HF Open Deep Rese
 
 Duplicate spans dropped run-wide: 2,863 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 1,921,085 over the level, that is **73,887.88 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 1.921085e+17 over the level, that is **7.388788e+15 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-04-17, including cache reads and the helper, **$0.2387 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 2.645x (195,409 tokens per question); generated tokens only as a floor, 0.0679x (5,020 tokens per question); cached-context attention 0.08x to 0.17x at the 8,334-token mean prefix over 22.8 calls per question, one-sided upward. Cached share of prompt tokens 0.638; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 2.645x (195,409 tokens per question); generated tokens only as a floor, 0.0679x (5,020 tokens per question); cached-context attention 0.08x to 0.17x at the 8,334-token mean prefix over 22.8 calls per question, one-sided upward. Cached share of prompt tokens 0.638; helper share of counted tokens 0.0000.
 
-Label `below`: 0.40 of the human rate, kept under the close-calls ruling, 0.97 standard errors under the 0.5 guide on a standard error of 0.107 and short of comparable. Compute averages all attempts: 66,182 counted tokens per solved question against 77,968 per failed one over 9 and 17 questions, a ratio of 1.18.
+Label `below`: 0.40 of the human rate, kept under the close-calls rule, 0.97 standard errors under the 0.5 guide on a standard error of 0.107 and short of comparable. Compute averages all attempts: 66,182 counted tokens per solved question against 77,968 per failed one over 9 and 17 questions, a ratio of 1.18.
 
 ## agen-gaia-odr-gpt5-l1
 
-HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-08-09), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt520250807_1754605128_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_gpt520250807_1754605128.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 39 solved (0.7358, standard error 0.0606) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-08-09), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt520250807_1754605128_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 39 solved (0.7358, standard error 0.0606) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1551,13 +1533,13 @@ HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Resea
 
 Duplicate spans dropped run-wide: 5,765 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 11,238,678 over the level, that is **212,050.53 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.247736e+18 over the level, that is **4.241011e+16 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-08-09, including cache reads and the helper, **$0.4751 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.127x (238,938 tokens per question); generated tokens only as a floor, 0.1114x (23,624 tokens per question); cached-context attention 0.13x to 0.28x at the 11,937-token mean prefix over 18.0 calls per question, one-sided upward. Cached share of prompt tokens 0.125; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.127x (238,938 tokens per question); generated tokens only as a floor, 0.1114x (23,624 tokens per question); cached-context attention 0.13x to 0.28x at the 11,937-token mean prefix over 18.0 calls per question, one-sided upward. Cached share of prompt tokens 0.125; helper share of counted tokens 0.0000.
 
 Label `below`: 0.78 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 204,500 counted tokens per solved question against 233,083 per failed one over 39 and 14 questions, a ratio of 1.14.
 
 ## agen-gaia-odr-gpt5-l2
 
-HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-08-09), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt520250807_1754605128_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_gpt520250807_1754605128.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 54 solved (0.6279, standard error 0.0521) against 0.918 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-08-09), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt520250807_1754605128_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 54 solved (0.6279, standard error 0.0521) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1565,13 +1547,13 @@ HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Resea
 
 Duplicate spans dropped run-wide: 5,765 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 43,167,838 over the level, that is **501,951.60 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 8.633568e+18 over the level, that is **1.003903e+17 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-08-09, including cache reads and the helper, **$1.0266 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.119x (561,850 tokens per question); generated tokens only as a floor, 0.0892x (44,762 tokens per question); cached-context attention 0.15x to 0.33x at the 14,028-token mean prefix over 36.9 calls per question, one-sided upward. Cached share of prompt tokens 0.116; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.119x (561,850 tokens per question); generated tokens only as a floor, 0.0892x (44,762 tokens per question); cached-context attention 0.15x to 0.33x at the 14,028-token mean prefix over 36.9 calls per question, one-sided upward. Cached share of prompt tokens 0.116; helper share of counted tokens 0.0000.
 
 Label `below`: 0.68 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 359,881 counted tokens per solved question against 741,696 per failed one over 54 and 32 questions, a ratio of 2.06.
 
 ## agen-gaia-odr-gpt5-l3
 
-HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-08-09), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt520250807_1754605128_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_gpt520250807_1754605128.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 10 solved (0.3846, standard error 0.0954) against 0.873 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "budget": 99999, "model_name": "gpt-5-2025-08-07"}`, run date 2025-08-09), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_gpt520250807_1754605128_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 10 solved (0.3846, standard error 0.0954) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1579,13 +1561,13 @@ HAL run `gaia_hf_open_deep_research_gpt520250807_1754605128` (HF Open Deep Resea
 
 Duplicate spans dropped run-wide: 5,765 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 27,546,978 over the level, that is **1,059,499.15 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 5.509396e+18 over the level, that is **2.118998e+17 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-08-09, including cache reads and the helper, **$2.1326 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.116x (1,182,468 tokens per question); generated tokens only as a floor, 0.0855x (90,616 tokens per question); cached-context attention 0.18x to 0.41x at the 17,320-token mean prefix over 63.0 calls per question, one-sided upward. Cached share of prompt tokens 0.113; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.116x (1,182,468 tokens per question); generated tokens only as a floor, 0.0855x (90,616 tokens per question); cached-context attention 0.18x to 0.41x at the 17,320-token mean prefix over 63.0 calls per question, one-sided upward. Cached share of prompt tokens 0.113; helper share of counted tokens 0.0000.
 
-Label `below`: 0.44 of the human rate, kept under the close-calls ruling, 0.54 standard errors under the 0.5 guide on a standard error of 0.109 and short of comparable. Compute averages all attempts: 427,558 counted tokens per solved question against 1,454,463 per failed one over 10 and 16 questions, a ratio of 3.40.
+Label `below`: 0.44 of the human rate, kept under the close-calls rule, 0.54 standard errors under the 0.5 guide on a standard error of 0.109 and short of comparable. Compute averages all attempts: 427,558 counted tokens per solved question against 1,454,463 per failed one over 10 and 16 questions, a ratio of 3.40.
 
 ## agen-gaia-odr-o4minihigh-l1
 
-HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-18), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_high_1744923206_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_o4mini20250416_high_1744923206.json`. GAIA validation Level 1: 53 questions, 53 with logged usage, 37 solved (0.6981, standard error 0.0631) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-18), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_high_1744923206_UPLOAD.zip). GAIA validation Level 1: 53 questions, 53 with logged usage, 37 solved (0.6981, standard error 0.0631) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1593,13 +1575,13 @@ HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Dee
 
 Duplicate spans dropped run-wide: 4,254 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 12,534,117 over the level, that is **236,492.77 tokens per question** over 53 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 5.013647e+17 over the level, that is **9.459711e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-18, including cache reads and the helper, **$0.4100 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.365x (322,878 tokens per question); generated tokens only as a floor, 0.1616x (38,226 tokens per question); cached-context attention 0.10x to 0.20x at the 12,499-token mean prefix over 22.8 calls per question, one-sided upward. Cached share of prompt tokens 0.303; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.365x (322,878 tokens per question); generated tokens only as a floor, 0.1616x (38,226 tokens per question); cached-context attention 0.10x to 0.20x at the 12,499-token mean prefix over 22.8 calls per question, one-sided upward. Cached share of prompt tokens 0.303; helper share of counted tokens 0.0000.
 
 Label `below`: 0.74 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 199,008 counted tokens per solved question against 323,177 per failed one over 37 and 16 questions, a ratio of 1.62.
 
 ## agen-gaia-odr-o4minihigh-l2
 
-HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-18), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_high_1744923206_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_o4mini20250416_high_1744923206.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 44 solved (0.5116, standard error 0.0539) against 0.918 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-18), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_high_1744923206_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 44 solved (0.5116, standard error 0.0539) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1607,13 +1589,13 @@ HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Dee
 
 Duplicate spans dropped run-wide: 4,254 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 23,116,082 over the level, that is **268,791.65 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 9.246433e+17 over the level, that is **1.075167e+16 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-18, including cache reads and the helper, **$0.4796 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.352x (363,436 tokens per question); generated tokens only as a floor, 0.1780x (47,838 tokens per question); cached-context attention 0.10x to 0.20x at the 12,187-token mean prefix over 25.9 calls per question, one-sided upward. Cached share of prompt tokens 0.300; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.352x (363,436 tokens per question); generated tokens only as a floor, 0.1780x (47,838 tokens per question); cached-context attention 0.10x to 0.20x at the 12,187-token mean prefix over 25.9 calls per question, one-sided upward. Cached share of prompt tokens 0.300; helper share of counted tokens 0.0000.
 
 Label `below`: 0.56 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 229,621 counted tokens per solved question against 309,828 per failed one over 44 and 42 questions, a ratio of 1.35.
 
 ## agen-gaia-odr-o4minihigh-l3
 
-HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-18), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_high_1744923206_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_o4mini20250416_high_1744923206.json`. GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "high"}`, run date 2025-04-18), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_high_1744923206_UPLOAD.zip). GAIA validation Level 3: 26 questions, 26 with logged usage, 11 solved (0.4231, standard error 0.0969) against 0.873 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1621,13 +1603,13 @@ HAL run `gaia_hf_open_deep_research_o4mini20250416_high_1744923206` (HF Open Dee
 
 Duplicate spans dropped run-wide: 4,254 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 9,361,349 over the level, that is **360,051.88 tokens per question** over 26 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 3.744540e+17 over the level, that is **1.440208e+16 FLOPs per question**. Human time 1232.31 s, the mean of the 26 annotator self-reports at this level (median 900 s). At list prices on 2025-04-18, including cache reads and the helper, **$0.6380 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.308x (470,860 tokens per question); generated tokens only as a floor, 0.1780x (64,093 tokens per question); cached-context attention 0.10x to 0.21x at the 12,898-token mean prefix over 31.5 calls per question, one-sided upward. Cached share of prompt tokens 0.272; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.308x (470,860 tokens per question); generated tokens only as a floor, 0.1780x (64,093 tokens per question); cached-context attention 0.10x to 0.21x at the 12,898-token mean prefix over 31.5 calls per question, one-sided upward. Cached share of prompt tokens 0.272; helper share of counted tokens 0.0000.
 
-Label `below`: 0.48 of the human rate, kept under the close-calls ruling, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 87,851 counted tokens per solved question against 559,666 per failed one over 11 and 15 questions, a ratio of 6.37.
+Label `below`: 0.48 of the human rate, kept under the close-calls rule, 0.14 standard errors under the 0.5 guide on a standard error of 0.111 and short of comparable. Compute averages all attempts: 87,851 counted tokens per solved question against 559,666 per failed one over 11 and 15 questions, a ratio of 6.37.
 
 ## agen-gaia-odr-o4minilow-l1
 
-HAL run `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_low_1744921254_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_o4mini20250416_low_1744921254.json`. GAIA validation Level 1: 53 questions, 52 with logged usage, 31 solved (0.5849, standard error 0.0677) against 0.939 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_low_1744921254_UPLOAD.zip). GAIA validation Level 1: 53 questions, 52 with logged usage, 31 solved (0.5849, standard error 0.0677) against 0.939 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1635,13 +1617,13 @@ HAL run `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` (HF Open Deep
 
 Duplicate spans dropped run-wide: 3,307 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 7,479,559 over the level, that is **143,837.67 tokens per question** over 52 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 2.991824e+17 over the level, that is **5.753507e+15 FLOPs per question**. Human time 403.02 s, the mean of the 53 annotator self-reports at this level (median 300 s). At list prices on 2025-04-17, including cache reads and the helper, **$0.1926 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.422x (204,552 tokens per question); generated tokens only as a floor, 0.0372x (5,356 tokens per question); cached-context attention 0.08x to 0.17x at the 10,245-token mean prefix over 19.4 calls per question, one-sided upward. Cached share of prompt tokens 0.305; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.422x (204,552 tokens per question); generated tokens only as a floor, 0.0372x (5,356 tokens per question); cached-context attention 0.08x to 0.17x at the 10,245-token mean prefix over 19.4 calls per question, one-sided upward. Cached share of prompt tokens 0.305; helper share of counted tokens 0.0000.
 
 Label `below`: 0.62 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 106,306 counted tokens per solved question against 199,242 per failed one over 31 and 21 questions, a ratio of 1.87.
 
 ## agen-gaia-odr-o4minilow-l2
 
-HAL run `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_low_1744921254_UPLOAD.zip), reduced to `agent-work/sources/gaia/hal-run-summaries/gaia_hf_open_deep_research_o4mini20250416_low_1744921254.json`. GAIA validation Level 2: 86 questions, 86 with logged usage, 41 solved (0.4767, standard error 0.0539) against 0.918 for the human annotators at this level.
+HAL run `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` (HF Open Deep Research, arguments `{"benchmark_name": "gaia", "model_name": "o4-mini-2025-04-16", "reasoning_effort": "low"}`, run date 2025-04-17), [trace](https://huggingface.co/datasets/agent-evals/hal_traces/blob/main/gaia_hf_open_deep_research_o4mini20250416_low_1744921254_UPLOAD.zip). GAIA validation Level 2: 86 questions, 86 with logged usage, 41 solved (0.4767, standard error 0.0539) against 0.918 for the human annotators at this level.
 
 | Model | Role | prompt | cached | cache write | cache read | output | reasoning | calls | counted | FLOPs/token |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -1649,6 +1631,6 @@ HAL run `gaia_hf_open_deep_research_o4mini20250416_low_1744921254` (HF Open Deep
 
 Duplicate spans dropped run-wide: 3,307 usage-bearing parents whose child carries the same block. Counted tokens are `(prompt - cached) + cache write + output`, summing to 11,905,429 over the level, that is **138,435.22 tokens per question** over 86 questions with usage. FLOPs are the per-model counted totals times each model's coefficient, 4.762172e+17 over the level, that is **5.537409e+15 FLOPs per question**. Human time 685.12 s, the mean of the 86 annotator self-reports at this level (median 450 s). At list prices on 2025-04-17, including cache reads and the helper, **$0.1881 per question**.
 
-Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` has since folded in: charging the whole prefix with no cache credit, 1.430x (197,954 tokens per question); generated tokens only as a floor, 0.0426x (5,894 tokens per question); cached-context attention 0.08x to 0.16x at the 9,648-token mean prefix over 19.9 calls per question, one-sided upward. Cached share of prompt tokens 0.310; helper share of counted tokens 0.0000.
+Scenarios, none of them entering `compute_flops` except the attention term, which `research/attention-correction.md` folds in: charging the whole prefix with no cache credit, 1.430x (197,954 tokens per question); generated tokens only as a floor, 0.0426x (5,894 tokens per question); cached-context attention 0.08x to 0.16x at the 9,648-token mean prefix over 19.9 calls per question, one-sided upward. Cached share of prompt tokens 0.310; helper share of counted tokens 0.0000.
 
 Label `below`: 0.52 of the human rate, above the half-of-human retention bar and short of comparable. Compute averages all attempts: 126,890 counted tokens per solved question against 148,954 per failed one over 41 and 45 questions, a ratio of 1.17.

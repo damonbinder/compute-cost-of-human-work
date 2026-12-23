@@ -1,7 +1,5 @@
 # How long a human mathematician takes — a calibration for `human_time` on research-level proofs
 
-*Created 2026-09-16 11:04.*
-
 ## Summary
 
 **Thirty-five resolved research problems and twelve formalization projects, assembled so that
@@ -30,21 +28,19 @@ own time, eight of them in the fit; the rest are dated windows with a fraction I
   is **4,362 active hours, 2.18 person-years**. The fellowship's £186,809 a year funds 1.5 to
   2.0 FTE at UK full economic cost, and 2.04 funded years have elapsed, so the money buys 3.1
   to 4.1 person-years — **6,101 to 8,200 hours against 4,362 observed**.
-- **Applying the method to the eight dataset rows moves five of them up by 1.2 to 1.8×, leaves
-  Navier–Stokes where it is (1.08×), and cuts Fermat by a factor of three.** FLT is the one
-  large change, and it is the head-count finding: `research/flt-anthropic.md` prices a funded
-  programme, and the observed work record is smaller than the funding implies.
+- **Ten dataset rows are priced by this method.** Eight are worked at the end of this note; the
+  zeta-zeros and Köthe rows are worked in their own notes. For Fermat the observed work record is
+  about a third of what pricing the funded program implies, which is the head-count finding.
 
 The arithmetic is in `research/math-human-time/compute_math_human_time.py`, reading
-`solve-time.csv` and `formalization.csv` in the same folder and writing
-`agent-work/derived/math-human-time/calculations.json`. Nothing in this note edits a row.
+`solve-time.csv` and `formalization.csv` in the same folder.
 
 <a id="quantity"></a>
 
 ## The quantity, and what never counts
 
-Per Damon's ruling of 2026-09-16 and the worked precedent in
-`research/frontiermath-erdos/frontiermath-erdos.md#human-time`: `human_time` on a
+As in [the FrontierMath Erdős note](../frontiermath-erdos/frontiermath-erdos.md#human-time),
+`human_time` on a
 research-level mathematics row is **the summed active hours of the people who do solve the
 problem, from sitting down with it to a written proof of the same result, conditional on their
 succeeding**, plus, where the deliverable includes a machine-checked formalization, the hours
@@ -59,7 +55,7 @@ Never used, anywhere below:
 - **Prize status and prize money.** Erdős's $500 on problem 1 and $100 on problem 548 rank them
   the wrong way round against every other difficulty signal on record.
 - **The field's cumulative effort, and the count of failed prior attempts.** Both count other
-  people's failures, which the ruled quantity excludes.
+  people's failures, which the quantity excludes.
 - **Grant totals.** Money appears exactly once, as a cross-check on head-count in the FLT row,
   and it sets no figure.
 - **The AI system's own wall clock.** The FrontierMath harness's "working time" measures a
@@ -136,10 +132,10 @@ the factors, not the conclusion: `active hours = person-days × 8 × fraction`, 
 | *duffin-schaeffer* | number theory | large | 2 | 730 | 1460 | 0.30 | assumed | 46 | timeline | no | *3504* | 11680 | *76.2* |
 
 Italic rows are reported and not used. Perelman is dropped because **no statement of his time
-allocation exists** — the brief's own condition — so the 0.50 is unanchored on a seven-year
+allocation exists**, so the 0.50 is unanchored on a seven-year
 window, which is where the figure comes from. Viazovska's dimension-8 row is dropped because
 the only duration on record ("more than a year of hard work until the solution was complete in
-dimension eight") describes the team's joint programme and not her solo window, so the start
+dimension eight") describes the team's joint program and not her solo window, so the start
 date is my invention. Duffin–Schaeffer is dropped because I found no dated start at all and the
 two-year window is a guess.
 
@@ -195,7 +191,7 @@ That is the table's main structural fact, and it is not what a naive reading wou
 Kakeya paper costs four times that and a 59-page Ramsey paper costs twenty-five times it. The
 break is not about page density. It is that short and medium results are, with two exceptions,
 **single ideas found and written inside one burst**, while everything above sixty pages is a
-multi-year programme in which most of the time goes to machinery that never appears as a page.
+multi-year program in which most of the time goes to machinery that never appears as a page.
 
 **Which features predict hours**, as log-log correlations over the thirty rows in the fit:
 
@@ -209,9 +205,9 @@ multi-year programme in which most of the time goes to machinery that never appe
 largest team in the table, Polymath1's twenty-seven, produced 639 hours; the smallest, Wiles
 alone, produced 15,147. Teams form around problems that are *tractable in a burst*, so adding
 people correlates with the problem being easy about as strongly as it correlates with more
-labour being spent. Any estimate that scales up by assumed head-count is therefore scaling on
-the weakest available signal, and this is exactly the defect in the superseded Navier–Stokes
-construction ("five experts over thirteen years") that Damon struck out.
+labor being spent. Any estimate that scales up by assumed head-count is therefore scaling on
+the weakest available signal, which is the defect in a head-count construction such as
+"five experts over thirteen years" for Navier–Stokes.
 
 **Elapsed days is the best single predictor, and that is partly circular** — active hours are
 built from elapsed days times a fraction that varies over a range of only 13× while elapsed
@@ -263,7 +259,7 @@ review and Zulip discussion leave no commit. The band runs `× 2 × 1.2` to `× 
 of 6.7 wide, and that band is carried in the CSV. **What survives the band is the ratio between
 projects**, which is what the rates below use.
 
-Three projects cannot use it: the Odd Order and Four Colour repositories are later ports whose
+Three projects cannot use it: the Odd Order and Four Color repositories are later ports whose
 commit histories postdate the work by a decade, and the cap set repository is a twenty-commit
 import. Those fall back to `people × elapsed days × 8 × fraction`.
 
@@ -308,10 +304,10 @@ measured the same way land between 8.6 and 15.0, and the two Coq-era projects la
 5.4. The Lean-era median of 12.9 against the Coq-era 5.3 is a 2.4× tooling improvement over
 fifteen years, and it is the right direction and the right size.
 
-**12.6 lines per hour supersedes both rates currently in circulation in this collection.** It
-sits between `research/flt-anthropic.md`'s Imperial figure of 5.88 and the
-`research/frontiermath-erdos/frontiermath-erdos.md` figure of 31.7 taken from Li's
-formalization. The Imperial 5.88 is low because it divides measured lines by a *funded
+**12.6 lines per hour is used in place of two other rates.** It sits between
+[the FLT note](../flt-anthropic.md)'s Imperial figure of 5.88 and
+[the FrontierMath Erdős note](../frontiermath-erdos/frontiermath-erdos.md)'s figure of 31.7
+taken from Li's formalization. The Imperial 5.88 is low because it divides measured lines by a *funded
 head-count* rather than by observed work, which the next section quantifies. The 31.7 is high
 because its numerator is an estimate — Li never published a line count, so 4,160 lines was
 inferred from 26 pages at Odd Order's 160 lines per page, and the note that built it flagged
@@ -357,8 +353,7 @@ peaked in 2025H1 and has been declining since; 2026H2 is a third of the peak.
                                                 =  3.1 to 4.1 person-years
                                                 =  6,101 to 8,200 hours
 
-**The grant overstates the work by 1.4 to 1.9×.** That is the answer to the question Damon
-posed, and its direction matters more than its size: money bought more capacity than the project
+**The grant overstates the work by 1.4 to 1.9×.** Its direction matters more than its size: money bought more capacity than the project
 consumed. Three things explain the gap and none of them is a defect in the project. The
 fellowship buys out Buzzard's teaching and administration, and a bought-out professor does not
 spend every bought-out hour on the one project. Funded postdoc time goes partly to Mathlib
@@ -373,9 +368,9 @@ overstates by 2.1 to 2.8×; at 9 it is 6,543 and the grant understates slightly.
 that makes the two accounts consistent, which is weak evidence for it and the only evidence
 available.
 
-`research/flt-anthropic.md` currently uses the funded side: 4 to 6 all-in person-years, which is
-above even the top of the funded band above, because it adds a volunteer-tail judgment on top of
-the funded FTE. The observed record does not support it.
+A funded-side pricing of 4 to 6 all-in person-years, as in [the FLT note](../flt-anthropic.md),
+sits above even the top of the funded band above, because it adds a volunteer-tail judgment on
+top of the funded FTE. The observed record does not support it.
 
 <a id="method"></a>
 
@@ -395,7 +390,7 @@ per page** instead. Record which ratio was used, because they differ by 1.8× an
 the largest single discretionary step in the whole method.
 
 **3. Classify.** Area, character (construction or counterexample, short argument, structural
-theorem, programme), and size class from the page count: **short ≤ 12, medium 13–60, large > 60**.
+theorem, program), and size class from the page count: **short ≤ 12, medium 13–60, large > 60**.
 
 **4. Look for a direct record on this problem, and prefer it to everything else.** An author
 statement about time spent, a dated collaboration log, a blog post that times the individual
@@ -406,14 +401,14 @@ there.
 
 **5. Otherwise apply the class rate**, `hours = pages × 8.0` for short, `× 8.3` for medium,
 `× 56.6` for large. Then cross-check against the two nearest individual rows by area and
-character, and if the rate and the neighbours disagree by more than 3×, say so in the note and
-take the neighbours.
+character, and if the rate and the neighbors disagree by more than 3×, say so in the note and
+take the neighbors.
 
 **6. Add the formalization term if the deliverable includes one.** `hours = human-idiom Lean
 lines ÷ 12.6`, where human-idiom lines come from the page count at step 2's ratio. **Do not
 divide a machine-written line count by a human-written rate** without saying so: the rate's
 numerator is Mathlib-idiom Lean, and a machine artifact is not. Where only the machine artifact
-is measured, the resulting term is an upper bound and should be labelled one.
+is measured, the resulting term is an upper bound and should be labeled one.
 
 **7. State the range as the class's own dispersion, not as a confidence interval.** Low is the
 class minimum rate, high is the class maximum, which is a factor of 10 to 18 on hours per page.
@@ -428,67 +423,49 @@ wrongly.
 
 ## Worked illustration: the eight dataset rows
 
-**No row is edited by this note.** These are what the method yields, next to the values the rows
-currently carry.
+These are the values the method yields for the eight rows.
 
-| Row | Pages | Class | Solve h | Solve basis | Lean lines | Lean h | **Method h** | Current h | Ratio |
-|---|---:|---|---:|---|---:|---:|---:|---:|---:|
-| `reas-erdos1-astra` | 5.8 | short | 47 | 8.0 × 5.8 | 2427 | 193 | **239** | 194 | 1.23 |
-| `reas-erdos74-astra` | 6.0 | short | 48 | 8.0 × 6.0 | 2516 | 200 | **248** | 158 | 1.57 |
-| `reas-erdos126-astra` | 7.3 | short | 59 | 8.0 × 7.3 | 3058 | 243 | **301** | 175 | 1.72 |
-| `reas-erdos548-astra` | 3.0 | short | 61 | direct record | 1243 | 99 | **160** | 101 | 1.58 |
-| `reas-erdos571-astra` | 24.9 | medium | 207 | 8.3 × 24.9 | 10390 | 825 | **1031** | 563 | 1.83 |
-| `reas-navier-stokes-openai` | 166 | large | 9396 | 56.6 × 166 | 69255 | 5496 | **14892** | 13825 | 1.08 |
-| `reas-flt-lean-anthropic-internal` | — | large | 7931 | scaled work record | — | 19827 | **27758** | 84000 | 0.33 |
-| `reas-lean-textbook-algcomb-opus45` | 500 | large | 0 | no new mathematics | 117350 | 9313 | **9313** | 12000 | 0.78 |
+| Row | Pages | Class | Solve h | Solve basis | Lean lines | Lean h | **Method h** |
+|---|---:|---|---:|---|---:|---:|---:|
+| `reas-erdos1-astra` | 5.8 | short | 47 | 8.0 × 5.8 | 2427 | 193 | **239** |
+| `reas-erdos74-astra` | 6.0 | short | 48 | 8.0 × 6.0 | 2516 | 200 | **248** |
+| `reas-erdos126-astra` | 7.3 | short | 59 | 8.0 × 7.3 | 3058 | 243 | **301** |
+| `reas-erdos548-astra` | 3.0 | short | 61 | direct record | 1243 | 99 | **160** |
+| `reas-erdos571-astra` | 24.9 | medium | 207 | 8.3 × 24.9 | 10390 | 825 | **1031** |
+| `reas-navier-stokes-openai` | 166 | large | 9396 | 56.6 × 166 | 69255 | 5496 | **14892** |
+| `reas-flt-lean-anthropic-internal` | — | large | 7931 | scaled work record | — | 19827 | **27758** |
+| `reas-lean-textbook-algcomb-opus45` | 500 | large | 0 | no new mathematics | 117350 | 9313 | **9313** |
 
 The arithmetic line for each:
 
 - **Erdős 1, 74, 126.** Pages from the measured Lean at 417 lines/page, then the short-class rate
   and the 12.6 lines/hour formalization rate. `2427/417 = 5.8 pp; 5.8 × 8.0 = 47 h;
-  2427/12.6 = 193 h; total 239 h.` The rows currently sit at 194, 158 and 175, built from the
-  Erdős note's A3 anchor times a multiplier plus Li's 31.7 lines/hour. **The method moves them up
-  by 1.2 to 1.7×, and essentially all of the move is the formalization rate**: 12.6 against 31.6
-  is a factor of 2.5 on a term that is already half of each row.
+  2427/12.6 = 193 h; total 239 h.` The formalization term is about half of each row.
 - **Erdős 548.** The direct record supersedes the class rate at step 4, so the solve term is the
-  Erdős note's own 61 hours — Riordan and Scott's 51-hour window times its 1.2 multiplier — and
-  only the Lean term changes. `61 + 1243/12.6 = 160 h` against 101.
+  Erdős note's own 61 hours — Riordan and Scott's 51-hour window times its 1.2 multiplier — plus
+  the Lean term. `61 + 1243/12.6 = 160 h`.
 - **Erdős 571.** At 10,390 lines the artifact crosses into the medium class at 24.9 estimated
-  pages. `24.9 × 8.3 = 207 h solve; 10390/12.6 = 825 h Lean; total 1031 h` against 563. **This is
-  the row where the method and the current value disagree most in the Erdős batch**, and the
-  reason is that the current 563 applies a judgment multiplier of 3 to a 78-hour anchor while the
-  method reads the size off the artifact. The method's figure is the more defensible of the two,
-  because 24.9 pages is a measurement and the 3 was flagged in its own note as "the least
-  defensible" figure there.
-- **Navier–Stokes.** `166 pages × 56.6 h/page = 9,396 h` for the mathematics, against the row's
-  current 9,308 built from the Chen–Hou anchor times 1.5. **The two routes agree to within 1%,
-  which is the strongest single corroboration in this note** and is not built in: the current
-  figure comes from one neighbouring PDE paper's elapsed window, the method's from the median
-  hours-per-page of eight large results across four fields. The formalization term rises from
-  4,517 to 5,496 because 166 × 417 / 12.6 sits above the Imperial-rate route the row used. Total
-  14,892 against 13,825, a change of 8%, which is inside any reasonable band.
+  pages. `24.9 × 8.3 = 207 h solve; 10390/12.6 = 825 h Lean; total 1031 h`. The size is read off
+  the artifact, a measurement, rather than from a judgment multiplier on an anchor.
+- **Navier–Stokes.** `166 pages × 56.6 h/page = 9,396 h` for the mathematics. An independent
+  route, the Chen–Hou anchor times 1.5, gives 9,308. **The two routes agree to within 1%, which
+  is the strongest single corroboration in this note** and is not built in: one comes from a
+  neighboring PDE paper's elapsed window, the other from the median hours-per-page of eight large
+  results across four fields. The formalization term is `166 × 417 / 12.6 = 5,496 h`; total
+  14,892.
 - **Fermat.** No page count applies: there is no informal paper and the Imperial blueprint covers
   only the reduction. So the row is priced by scaling the one project aimed at the same
   deliverable. `4,362 observed active hours / 0.55 of the reduction delivered = 7,931 h for the
   whole reduction; × (1 + 2.5) for the remainder the Anthropic artifact additionally proves =
   27,758 h.` The 0.55 is my assumption, from 70 `sorry` still open against 2,014 theorem
   declarations and `PROOF-PATH.md`'s restricted forms at 2.83 years of a five-year plan; the 2.5
-  remainder multiplier is unchanged from `research/flt-anthropic.md`. **Against the row's 84,000
-  this is a factor of three down, and the whole of it is the head-count finding**: the current
-  value prices funded person-years, the method prices observed work, and the grant runs 1.4 to
-  1.9× above the record.
+  remainder multiplier is from [the FLT note](../flt-anthropic.md). Pricing funded person-years
+  instead gives 84,000, a factor of three higher, and the whole of the difference is the
+  head-count finding: the grant runs 1.4 to 1.9× above the record.
 - **Meta textbook.** The mathematics already exists in Grinberg, so there is no solve term. About
   500 pages of main text at the blueprint ratio is 117,350 human-idiom lines, and
-  `117350/12.6 = 9,313 h` against the row's 12,000. **The two agree to within 22%**, which is the
-  second independent corroboration here, because the row's own figure comes from 90,000
-  human-equivalent lines at 15,000 lines per person-year — a different numerator and a different
-  rate.
-
-**The pattern across the eight.** Five small rows move up by 1.2 to 1.8× on the formalization
-rate, two large rows are confirmed to within 22%, and one large row falls by a factor of three
-on an evidence question that has nothing to do with the rates. That is the shape you want from a
-calibration: it should mostly agree with careful case-by-case work and disagree exactly where the
-case-by-case work used a weaker input.
+  `117350/12.6 = 9,313 h`. An independent route, 90,000 human-equivalent lines at 15,000 lines
+  per person-year, gives 12,000, **within 22%**, with a different numerator and a different rate.
 
 <a id="gaps"></a>
 
@@ -500,9 +477,9 @@ case-by-case work used a weaker input.
 - **Algebra is missing from Table 1.** The thirty-five rows are combinatorics, number theory,
   analysis and geometry. I could not find a resolved algebra problem with both a dated window
   and a page count at this level; the nearest candidates (Kervaire invariant, the telescope
-  conjecture) have multi-decade programmes behind them with no usable start date for the
+  conjecture) have multi-decade programs behind them with no usable start date for the
   successful episode. The class rates should be treated as untested in algebra.
-- **The four colour theorem's effort is not on record anywhere I could reach.** The AMS *Notices*
+- **The four color theorem's effort is not on record anywhere I could reach.** The AMS *Notices*
   PDF returns 403 and the `coq-community/fourcolor` repository is a 2018 port. Gonthier's start
   date, his collaborator's share, and the 60,000-line figure usually quoted are all second-hand,
   which is why that row is reported and not used.

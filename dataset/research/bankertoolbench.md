@@ -1,26 +1,24 @@
 # BankerToolBench — end-to-end investment banking deliverables
 
-*Created 2026-09-13 17:15.*
-*Last revised 2026-09-13 18:02, applying Revision 1: the four required fixes and all six optional suggestions from `reviews/bankertoolbench-independent.md`. No number changed; change log in `candidates/bankertoolbench/REVISION.md`.*
-
 ## Summary
 
-Four candidate rows, one per published (model, agent-harness) cell of BankerToolBench's harness
+Four rows, one per published (model, agent-harness) cell of BankerToolBench's harness
 comparison. The human side is the strongest in the legal-and-finance domain: **every one of the
 100 tasks was completed by the investment banker who wrote it, at a published mean of 5 hours
 and a maximum of 21 hours**, and that completion is the benchmark's reference deliverable. The AI
 side is **cost-only** — the paper publishes no token counters for any model, and the only compute
-figures anywhere in it are four per-run dollar amounts in Section B.2 — so the rows are built
-under the `DECISIONS.md` cost-inversion ruling.
+figures anywhere in it are four per-run dollar amounts in Section B.2 — so the token counts are
+inverted from cost.
 
-| point_id | Model | Harness | Score | Cost/run | Billed units | compute_flops | Label |
+The `Weight FLOPs` column is the parameter term `2 · N_active · B`; `compute_flops` adds the
+attention term from [the attention note](attention-correction.md).
+
+| point_id | Model | Harness | Score | Cost/run | Billed units | Weight FLOPs | Label |
 |---|---|---|---:|---:|---:|---:|---|
 | work-btb-opus46-opencode | Claude Opus 4.6 | OpenCode | 53.2 | $2.00 | 121,479 | 2.430e16 | below |
 | work-btb-opus46-openhands | Claude Opus 4.6 | OpenHands | 53.0 | $2.60 | 176,138 | 3.523e16 | below |
 | work-btb-gpt52-opencode | GPT-5.2 | OpenCode | 56.1 | $1.10 | 295,879 | 5.918e16 | below |
 | work-btb-gpt52-openhands | GPT-5.2 | OpenHands | 54.5 | $2.32 | 630,998 | 1.262e17 | below |
-
-All four carry `human_time = 18000` seconds, the longest measured human anchor in this domain.
 
 **The central judgment is which metric the rows are labelled on**, and it is stated at
 [The performance reading](#the-performance-reading). The AI is read against the banker deliverable
@@ -28,10 +26,9 @@ on BTB's own weighted rubric `Score`, where the gold is 100 by construction, a d
 is 0, and the four cells sit at 0.530 to 0.561 of the human. That clears the half-of-human
 exclusion guide, by 1.2 to 3.0 standard errors on a task-sampling basis. On the paper's headline
 `Pass Rate` the best model reaches 16% and bankers rate
-0% of AI deliverables sendable as-is, which would send every row to dispositions instead. The
-`Score` reading is taken, following the APEX-Agents ruling in `DECISIONS.md` that a
-criterion-level score is preferred to a whole-task pass rate where both exist. A reviewer who
-disagrees should start here; nothing else in the entry changes.
+0% of AI deliverables sendable as-is, which would exclude every row. The `Score` reading is
+taken because a criterion-level score is preferred to a whole-task pass rate where both exist,
+as for APEX-Agents. Nothing else in the entry depends on this choice.
 
 **The second judgment is the cost-to-token inversion**, at [Compute](#compute). It follows the
 Factorio recipe: two defensible transfers of one measured donor, centred on their geometric mean.
@@ -44,13 +41,12 @@ grade-C factor of roughly three, which dominates both.
 
 Nothing else in the source supports a row. Nine models are scored but only two have a published
 cost; the post-training experiment publishes real training FLOPs but reaches 11-14% of the
-rubric. All of that is in `candidates/bankertoolbench/dispositions.csv`.
+rubric.
 
 ## What the source publishes
 
 BankerToolBench (BTB) is Handshake AI's benchmark of junior investment-banking workflows,
-arXiv:2604.11304v1, submitted 13 April 2026. Extracts are retained at
-`agent-work/sources/bankertoolbench/btb-paper-extracts.md` with provenance beside them.
+arXiv:2604.11304v1, submitted 13 April 2026.
 
 - **100 tasks.** Each is a senior banker's request, a data room of preloaded Excel, PDF,
   PowerPoint and image files, three MCP tools (a market-data API, an SEC EDGAR API, a company
@@ -78,14 +74,11 @@ time required by a human expert to attempt one task from the benchmark", listed 
 BTB against 7 for GDPval, 1.4 for APEX-Agents and 16 minutes for Finance Agent. So the statistic
 is a mean over the 100 tasks, one banker completion each, and the conversion is 5 x 3600 = 18,000.
 
-**`human_time_method` is `other_calculation`, not `reported`**, under the `DECISIONS.md` ruling
-that a source-published mean is a statistic over recorded timings. `human_time_evidence` is
-`task_timings`: these are recorded completions of the stated task by the stated population, not
-estimates. `human_time_statistic` is `mean`; `human_attempts` is 100.
+`human_time_evidence` is `task_timings`: these are recorded completions of the stated task by the
+stated population. `human_attempts` is 100.
 
-**Why not `source_estimate`, and how close the call is.** Damon's 2026-09-13 ruling adds
-`source_estimate` for a duration the source estimated rather than observed. This is roughly a
-60/40 call for `task_timings`, and `source_estimate` is the conservative alternative.
+**Why not `source_estimate`.** This is roughly a 60/40 call for `task_timings`, and
+`source_estimate` is the conservative alternative.
 
 For `task_timings`: Section 3.1 asserts what the work took the people who did it — "Each task *was
 completed* by human bankers, taking them an average of 5 hours and up to 21 hours" — rather than
@@ -97,10 +90,9 @@ instrument it documents is the Job Task Analysis survey's 11-point self-report s
 workflow, not per task. Section 4.2's "cumulatively working for over 5,700 hours" is a project
 total and says nothing about how per-task time was recorded. Table 1's gloss is "the average time
 required by a human expert to *attempt* one task", harmonised across a row that includes GDPval's
-7 hours, which the Codex dataset carries as an estimate. And 5 hours is round where 21 is not.
+7 hours, which this dataset carries as an estimate. And 5 hours is round where 21 is not.
 
-Nothing else in the row turns on it: `source_estimate` with `human_time_method = estimated`
-validates, and the 18,000 seconds does not move either way.
+The 18,000 seconds does not move either way.
 
 **`human_time_subset` is `successful`, and this is a judgment.** Section 4.4's pipeline requires
 at least four bankers per task; final reviewers "assess the *expected deliverable* created by the
@@ -134,8 +126,7 @@ underlying work before — an advantage over the agent that is stated here rathe
 `product`, `workflow_cat`, `workflow_subcat`, `aggregated_rubric_json` and `canary`, and no time
 field. The Job Task Analysis survey (n=193) rates workflow duration on an 11-point scale from
 under 15 minutes to over a year, but per workflow category rather than per task, so it cannot
-supply a distribution either. `DECISIONS.md` forbids contacting the authors. The 5 hours is a
-rounded published figure and is used as it stands.
+supply a distribution either. The 5 hours is a rounded published figure and is used as it stands.
 
 ## The performance reading
 
@@ -148,7 +139,7 @@ human attempt was scored. So the human's position on the benchmark's own metric 
 The chance floor is zero and the paper says so directly: "Agents which do nothing will trivially
 receive a `Score` of 0 in BTB, since they will not have generated deliverable files."
 
-**Ruling: the rows are labelled on `Score`.** The above-chance ratios are then
+**The rows are labelled on `Score`.** The above-chance ratios are then
 
 | Cell | Score | Ratio to human | Replicate SD over 3 runs | Replicate SE of the mean | Replicate SE margins above the 0.5 guide | Task-sampling SE margins |
 |---|---:|---:|---:|---:|---:|---:|
@@ -166,9 +157,8 @@ consequence, giving a sampling SE over 100 tasks of 1.5 to 2.5 points. On that b
 rows sit 1.2 to 3.0 standard errors above the guide, which is the last column.
 
 All four are `below` on either reading: the agent produced the deliverable set and satisfied a
-little over half of the banker's criteria, which is Damon's "basically does the job, somewhat
-worse than the human". The close-call rule in `DECISIONS.md` bites only below the guide, so it
-does not apply to any of them, and no label turns on which standard error is used.
+little over half of the banker's criteria: it basically does the job, somewhat worse than the
+human. No label turns on which standard error is used.
 
 **Three reasons for taking `Score` rather than `Pass Rate`.**
 
@@ -176,9 +166,9 @@ does not apply to any of them, and no label turns on which standard error is use
    the aforementioned `Score`, which we recommend for fine-grained model comparison", and it is
    the metric with "high construct validity". `Pass Rate` is a transform of `Score` thresholded
    at T = 0.8 to predict banker acceptability.
-2. `DECISIONS.md` has already ruled this way once. The APEX-Agents acceptance judged models on
-   Mercor's criterion-level mean pass rate where it existed and fell back to pass@1 only where it
-   did not, because pass@1 fails a task on any single missed criterion and understates work done.
+2. The APEX-Agents rows are judged the same way, on Mercor's criterion-level mean pass rate where
+   it exists and on pass@1 only where it does not, because pass@1 fails a task on any single
+   missed criterion and understates work done.
    BTB's `Score` is exactly the criterion-level quantity; its `Pass Rate` is the whole-task one.
 3. The exclusion rule's purpose is to drop rows where the AI basically did not do the job. `Pass
    Rate` answers "would a banker ship this", which is a different question from "how much of this
@@ -189,9 +179,8 @@ GPT-5.4, passes 16% of tasks against a human 100% by construction, a ratio of 0.
 critical-weight criteria the figure is 1-2%. On the bankers' own readiness question, "0% of AI
 deliverables are rated Sendable as-is", and Section 6.3 records that Claude Opus 4.6's
 spreadsheets have "most of the key values hard-coded rather than formula-backed, which is
-absolutely unacceptable in IB". Any of these would exclude all four rows. This is the same metric
-asymmetry `DECISIONS.md` already records for APEX-Agents, and it is recorded in
-`candidates/bankertoolbench/dispositions.csv` so the coordinator can flip the block in one place.
+absolutely unacceptable in IB". Any of these would exclude all four rows. APEX-Agents has the
+same metric asymmetry.
 
 **Verifier error, and why it does not move the label.** Appendix D grades the verifier against a
 two-banker consensus over 1,356 criteria: accuracy 88.22%, recall 0.933, false-positive rate
@@ -210,14 +199,11 @@ The central takes neither: the recorded metric is the verifier `Score` as publis
 what every model in the benchmark is ranked on and the only measurement the human side has any
 claim on at all. The de-biased reading assumes the verifier's error rates on AI deliverables
 transfer to a gold deliverable that is well-formed by construction, which is unlikely and
-unmeasured. It is recorded here because three of the four rows sit close enough to the line that
-a coordinator should see it. Note also that the de-biased reading moves GPT-5.4, which is not a
-row, to 0.529, so it does not change which models would survive by much.
+unmeasured. The de-biased reading moves GPT-5.4, which is not a row, to 0.529.
 
 ## Compute
 
-All arithmetic is in `research/bankertoolbench/compute_btb.py`, whose output is retained at
-`agent-work/derived/bankertoolbench/calculations.json`. The reproduction command is at
+All arithmetic is in `research/bankertoolbench/compute_btb.py`. The reproduction command is at
 [Reproduction](#reproduction).
 
 ### What the source gives, and what the row needs
@@ -257,26 +243,22 @@ is not applied: the paper does not say where it ran, and the effect is at most 1
 
 ### What the harness code establishes, and for which provider
 
-This is the assumption that would silently corrupt every number if wrong, and it is the one the
-APEX-Agents row turned on in the opposite direction (Stirrup sets no `cache_control` anywhere, so
-its Anthropic input was gross). **It resolves differently for the two models, and the section must
-say so: the breakpoint evidence covers Claude Opus 4.6 only.**
+Every number depends on whether the harness cached; for APEX-Agents it resolved the other way
+(Stirrup sets no `cache_control` anywhere, so its Anthropic input was gross). **It resolves
+differently for the two models here: the breakpoint evidence covers Claude Opus 4.6 only.**
 
 **Anthropic side — both harnesses set breakpoints, and both list this model.**
 
 - **OpenCode**, `packages/opencode/src/provider/transform.ts`, function `applyCaching`: it takes
   the first two system messages and the last two non-system messages and attaches
-  `anthropic: { cacheControl: { type: "ephemeral" } }` to each. Retained at HEAD
-  (`opencode-applycaching.ts.txt`, commit 631f67a9f330e2e0b1c064db358e67133a053655) and at the
-  run-era commit 63035f977ff3 of 2026-04-11, two days before the paper's submission
-  (`opencode-applycaching-runera.ts.txt`). The two differ only by a later `alibaba` entry.
+  `anthropic: { cacheControl: { type: "ephemeral" } }` to each. This holds at commit
+  631f67a9f330e2e0b1c064db358e67133a053655 and at the run-era commit 63035f977ff3 of 2026-04-11,
+  two days before the paper's submission. The two differ only by a later `alibaba` entry.
 - **OpenHands**, `openhands-sdk/openhands/sdk/llm/llm.py`, method `_apply_prompt_caching`: it
   marks the static system block and "the last user/tool message so the cached prefix extends every
-  turn". Retained at HEAD (`openhands-applypromptcaching.py.txt`, commit
-  15a9b8609c12635abacefa1f91beacedd7798296). The pass runs only when `is_caching_prompt_active()`,
-  which is a match against `PROMPT_CACHE_MODELS`; `claude-opus-4-6` is in that list at the run-era
-  commit 5f106d052b40 of 2026-03-23, retained at
-  `agent-work/sources/bankertoolbench/openhands-promptcachemodels-runera.py.txt`.
+  turn", at commit 15a9b8609c12635abacefa1f91beacedd7798296. The pass runs only when
+  `is_caching_prompt_active()`, which is a match against `PROMPT_CACHE_MODELS`; `claude-opus-4-6`
+  is in that list at the run-era commit 5f106d052b40 of 2026-03-23.
 
 Both are the sliding-breakpoint pattern that produces near-full prefix reuse across turns, the
 same pattern the Anthropic donor below runs.
@@ -287,17 +269,17 @@ retention parameter on OpenAI's own automatic cache rather than a breakpoint mec
 `applyCaching` provider options carry `anthropic`, `openrouter`, `bedrock`, `openaiCompatible` and
 `copilot` and no native `openai` key. So the claim for the two GPT-5.2 rows is the weaker and
 correct one: **OpenAI caches automatically at 1,024+ tokens and neither harness disables it**,
-which is exactly `DECISIONS.md`'s default-on caching case, and OpenHands additionally extends the
-retention of that automatic cache. The GPT-5.2 rows do not lean on this much in any event: their
+which is the default-on caching case, and OpenHands additionally extends the retention of that
+automatic cache. The GPT-5.2 rows do not lean on this much in any event: their
 alpha comes from measured OpenAI cache-read counters in the donor, and their no-cache-read ceiling
 is only 1.15 to 1.16 times the central.
 
 ### The donors
 
 The structure is transferred from measured runs of **the same two models** in agentic
-tool-calling harnesses, taken from evidence already retained in this folder,
-`agent-work/sources/epoch-swebench-bins/epoch-swebench-perinstance.csv`. A call is half the transcript
-length, the convention `research/epoch-swebench-bins.md` uses for the same logs.
+tool-calling harnesses, from Epoch AI's per-instance SWE-bench Verified logs described in
+[the Epoch SWE-bench note](epoch-swebench-bins.md). A call is half the transcript length, the
+convention that note uses for the same logs.
 
 | Donor run | Harness | Model | B per instance | alpha | fresh / cache-write / output share | Calls | Cached prefix per call | Seconds per call |
 |---|---|---|---:|---:|---|---:|---:|---:|
@@ -319,7 +301,7 @@ length, the convention `research/epoch-swebench-bins.md` uses for the same logs.
 
 **Truncation in the donors.** Epoch's Inspect runs carry a 2,000,000-token budget. It binds on
 72 of 484 instances (14.9%) in the Opus donor and 103 of 484 (21.3%) in the GPT-5.2 donor, which
-is minority censoring and is kept under the `DECISIONS.md` harness-cap ruling. Restricting each
+is minority censoring, and a harness cap that binds on a minority of runs is kept. Restricting each
 donor to its uncensored instances lowers alpha (to 11.21 and 1.39, because the truncated runs are
 the long-prefix ones) and therefore raises `B` by 1.13x to 1.25x. That is the
 `uncensored_only_donor` scenario. The all-instance structure is central because BTB runs are long
@@ -327,7 +309,7 @@ and have no equivalent cap.
 
 ### Two transfers, and the geometric mean
 
-Following the `DECISIONS.md` ruling used for the Astra Factorio row. Write `P_new` for the dollar
+This follows the method used for the Astra Factorio row. Write `P_new` for the dollar
 price of a million billed units excluding the cache-read term, `P_new = u*P_in + w*P_cw +
 beta*P_out` at the donor's shares: **$8.2326 per million for Opus 4.6** and **$3.2033 for
 GPT-5.2**.
@@ -342,15 +324,15 @@ GPT-5.2**.
 Neither is privileged by the evidence, so the central is their geometric mean, reported at the
 single alpha that reproduces it so tokens, cache reads and FLOPs stay consistent.
 
-| Cell | Transfer A | Transfer B | Central B | Central alpha | Calls | compute_flops |
+| Cell | Transfer A | Transfer B | Central B | Central alpha | Calls | Weight FLOPs |
 |---|---:|---:|---:|---:|---:|---:|
 | Opus 4.6, OpenCode | 125,648 | 117,448 | 121,479 | 16.46 | 51 | 2.4296e16 |
 | Opus 4.6, OpenHands | 163,342 | 189,936 | 176,138 | 13.06 | 58 | 3.5228e16 |
 | GPT-5.2, OpenCode | 295,631 | 296,127 | 295,879 | 2.94 | 61 | 5.9176e16 |
 | GPT-5.2, OpenHands | 623,512 | 638,575 | 630,998 | 2.71 | 120 | 1.2620e17 |
 
-`compute_flops` is `B * 2e11`, the shared coefficient for both models at the registry's 100B
-active parameters.
+The last column is `B * 2e11`, the shared coefficient for both models at the registry's 100B
+active parameters, before the attention term is added.
 
 **The two transfers agree far better here than at Factorio, and the reason is checkable.** They
 coincide exactly when the target's dollars per second of runtime equals the donor's. The Opus
@@ -366,9 +348,8 @@ donors' own 2,564 and 4,799.
 
 ### Compute scenarios
 
-Ratios to each row's central. `DECISIONS.md` requires the cached-context attention scenario for
-any run re-reading more than about 10,000 tokens per call; the mean prefixes here are 39,500
-(Opus) and 14,200 (GPT-5.2) tokens, so both qualify.
+Ratios to each row's central weight-matrix figure. The mean prefixes are 39,500 (Opus) and
+14,200 (GPT-5.2) tokens.
 
 | Scenario | Opus 4.6 OpenCode | Opus 4.6 OpenHands | GPT-5.2 OpenCode | GPT-5.2 OpenHands |
 |---|---:|---:|---:|---:|
@@ -395,9 +376,9 @@ prefix over the implied 105 calls would cost more than the $2.00 the run actuall
 cadence therefore cannot have been much faster than the donor's, which is a constraint the cost
 figure imposes on the transfer rather than an assumption added to it.
 
-Cached-context attention, since folded into `compute_flops` (`research/attention-correction.md`)
-and one-sided upward, at
-`4 * L * d_model * N_context` per appended position:
+Cached-context attention at two illustrative shapes, `4 * L * d_model * N_context` per appended
+position; the term in `compute_flops` uses the shape and context in
+[the attention note](attention-correction.md):
 
 | Cell | Mean prefix | L=64, d=8192 | L=96, d=12288 |
 |---|---:|---|---|
@@ -412,19 +393,15 @@ and one-sided upward, at
   exactly the fresh-input-plus-cache-creation-plus-output definition the rule uses.
 - `tokens_accounting` is `input_cache_creation_output`. For GPT-5.2 the cache-creation term is
   structurally zero: OpenAI's counters partition input into ordinary and cached with no separate
-  cache-write charge, the counter form `DECISIONS.md` records as distinct from Anthropic's
-  additive one.
+  cache-write charge, unlike Anthropic's additive form.
 - `tokens` is treated as text only. Five of the 100 tasks carry an image or PNG input file
   (Table A3), and the agents read the data room through `pdfplumber`, `openpyxl` and `pillow` in
   the sandbox rather than through a vision channel, so no image-billing split is separated out.
-- `compute_evidence` is `derived_assumed_inputs`, matching the Factorio row: the workload's
-  magnitude is set by this cell's own measured spend, and only the mix converting it is assumed.
-  It is not `transferred_workload`, which COLUMNS.md reserves for a workload borrowed from
-  another task; the dollars belong to this work unit.
+- `compute_evidence` is `derived_assumed_inputs`: the workload's magnitude is set by this cell's
+  own measured spend, and only the mix converting it is assumed.
 - `ai_cost_date` is 2026-04-13, the paper's arXiv submission date, used as a proxy because the
-  paper gives no run dates. Precedent `reported` rows in this folder use the run date. It is
-  harmless here: both price windows open before every candidate run date and neither has closed,
-  so any date between the models' releases and the submission gives the same prices.
+  paper gives no run dates. Both price windows open before every possible run date and neither
+  has closed, so any date between the models' releases and the submission gives the same prices.
 - `compute_statistic` is `mean` and `ai_attempts` is 300. Table 4's Score and runtime are
   explicitly means over three runs of the 100 tasks. The cost sentence in Section B.2 describes
   the same cells but does not restate the averaging basis, so 300 rather than 100 is a reading of
@@ -432,17 +409,13 @@ and one-sided upward, at
 
 ## Model records
 
-Both model IDs already exist in the Codex registry at
-`../AI Compute vs Human Time/dataset/models.csv` and are reused unchanged, so
-`candidates/bankertoolbench/models.csv` carries only its header.
-
 | model_id | flops_per_token | active_parameters | Basis |
 |---|---:|---:|---|
 | claude-opus-4-6 | 2.0e11 | 1.0e11 | estimated; shared record |
 | gpt-5.2-2025-12-11 | 2.0e11 | 1.0e11 | estimated; shared record |
 
-Neither appears in `research/model-priors/accepted-priors.csv`, so Damon's 2026-09-13 priors
-ruling leaves both at 100B active. Both are grade C with roughly threefold ranges, which is the
+Neither has a model-specific prior in `research/model-priors/accepted-priors.csv`, so both stay
+at the 100B active default. Both are grade C with roughly threefold ranges, which is the
 largest single source of uncertainty in these rows and larger than the whole cost-inversion band.
 
 ## Comparison issues
@@ -474,20 +447,19 @@ From this folder:
 
 ```
 python3 research/bankertoolbench/compute_btb.py \
-    --cells  agent-work/sources/bankertoolbench/btb-table4-harness.csv \
+    --cells  <Table 4 harness cells CSV> \
     --prices research/cost/list-prices.csv \
-    --donors agent-work/sources/epoch-swebench-bins/epoch-swebench-perinstance.csv \
-    --out    agent-work/derived/bankertoolbench/calculations.json
+    --donors <Epoch SWE-bench per-instance CSV> \
+    --out    <calculations.json>
 
 python3 research/bankertoolbench/build_rows.py \
-    --calculations agent-work/derived/bankertoolbench/calculations.json \
+    --calculations <calculations.json> \
     --columns      COLUMNS.md \
-    --out          candidates/bankertoolbench/points.csv
+    --out          <points.csv>
 ```
 
 Both need only the Python standard library. `build_rows.py` reads the column order out of
-COLUMNS.md, asserts the CSV text-length norms from `DECISIONS.md`, and checks that no cited path
-ends in punctuation. Writing to a different `--out` reproduces without touching retained evidence.
+COLUMNS.md and checks that no cited path ends in punctuation.
 
 ## work-btb-opus46-opencode
 
@@ -503,7 +475,7 @@ B: calls = 701.6 / 13.3826 = 52.43
    new content       = 0.018443 / 8.2326 * 1e6 = 2,240.2 billed units per call
    B = 52.43 * 2,240.2 = 117,448     alpha = 39,411.8 / 2,240.2 = 17.59
 central B = sqrt(125,648 * 117,448) = 121,478.5   alpha = 16.4625   calls ~ 51
-compute_flops = 121,478.5 * 2e11 = 2.4295709e16
+weight FLOPs  = 121,478.5 * 2e11 = 2.4295709e16
 ```
 
 Ratio to the human baseline 0.532: 11.1 replicate standard errors above the exclusion guide on Table 4's run-to-run SD, or 1.3 to 2.1 on a task-sampling basis at a plausible per-task Score SD of 15 to 25 points. See [The performance reading](#the-performance-reading) for which is which; the label is the same on both.
@@ -517,7 +489,7 @@ A: B = 2.60 / 15.9175 * 1e6 = 163,342
 B: calls = 703.8 / 13.3826 = 52.59 ; USD per call 0.049439 ; cached prefix 0.019706
    new content 0.029733 / 8.2326 * 1e6 = 3,611.6 per call ; B = 189,936 ; alpha = 10.91
 central B = sqrt(163,342 * 189,936) = 176,137.6   alpha = 13.0572   calls ~ 58
-compute_flops = 176,137.6 * 2e11 = 3.5227518e16
+weight FLOPs  = 176,137.6 * 2e11 = 3.5227518e16
 ```
 
 This cell is the widest of the four, a 16% spread between the transfers, because it spends 21%
@@ -535,7 +507,7 @@ A: P_eff = 2.9573*0.175 + 3.2033 = 3.7209   B = 1.10 / 3.7209 * 1e6 = 295,631
 B: calls = 977.3 / 16.0333 = 60.95 ; USD per call 0.018046 ; cached prefix 14,194.1*0.175/1e6 = 0.002484
    new content 0.015562 / 3.2033 * 1e6 = 4,858.2 per call ; B = 296,127 ; alpha = 2.92
 central B = sqrt(295,631 * 296,127) = 295,878.6   alpha = 2.9395   calls ~ 61
-compute_flops = 295,878.6 * 2e11 = 5.9175727e16
+weight FLOPs  = 295,878.6 * 2e11 = 5.9175727e16
 ```
 
 The two transfers agree to 0.2%, because this cell's $0.00112555 per second of runtime is within
@@ -551,7 +523,7 @@ A: B = 2.32 / 3.7209 * 1e6 = 623,512
 B: calls = 1771.4 / 16.0333 = 110.48 ; USD per call 0.020999 ; cached prefix 0.002484
    new content 0.018515 / 3.2033 * 1e6 = 5,779.9 per call ; B = 638,575 ; alpha = 2.46
 central B = sqrt(623,512 * 638,575) = 630,998.4   alpha = 2.7050   calls ~ 120
-compute_flops = 630,998.4 * 2e11 = 1.2619969e17
+weight FLOPs  = 630,998.4 * 2e11 = 1.2619969e17
 ```
 
 The highest-compute row in the set, and the clearest illustration of the harness effect: 1.8
@@ -560,27 +532,20 @@ points. Section B.2 attributes it to OpenHands generating "large monolithic scri
 spend[ing] the bulk of its runtime in a code-execute-debug loop". Ratio to the human baseline
 0.545.
 
-## Dispositions
-
-`candidates/bankertoolbench/dispositions.csv` holds 20 records. In summary:
+## Configurations without a row
 
 - **Two Goose cells** (Opus 4.6 at `Score` 52.9, GPT-5.2 at 56.7). Both would clear the exclusion
   line; the paper states Goose does not expose cost data, so they have no compute evidence at all.
 - **Seven models from the primary nine-model evaluation** — Opus 4.5 (52.3), Gemini 3.1 Pro
   Preview (53.6), GPT-5.4 (58.1), GLM 5 (46.8), Qwen 3.5 397B (42.6), Grok 4 (31.4), Gemini 2.5
   Pro (29.4). No cost and no tokens are published outside the two-model harness comparison. Three
-  of the seven would also fall under the exclusion guide on `Score`. The loss of GPT-5.4, the
-  benchmark's best model, is the most annoying of these.
+  of the seven would also fall under the exclusion guide on `Score`.
 - **Six post-training records** (Qwen 3 4B and 32B, base plus Dr. GRPO plus DPO). These are the
   only genuinely reported compute figures in the paper: 13.0 and 143.6 EFLOPs for the 20 offline
   passes, plus roughly 35 and 177 hours of 8xH100 rollout generation for the frozen 1,600-rollout
   pools. They are excluded on performance, not compute: the post-trained models reach 0.11 to
   0.14 of the rubric against the banker deliverable, so the AI performance is not comparable to
-  the human's under the exclusion ruling. Their holdout is also 20 of the 100 tasks, whose own
-  human-time mean is not published.
-- **The `Pass Rate` block judgment**, recorded so it can be flipped in one place.
-- **Two human-time dead ends**: the Job Task Analysis survey's per-workflow duration scale, and
-  the absence of any per-task timing in the released artifacts.
+  the human's. Their holdout is also 20 of the 100 tasks, whose own human-time mean is not
+  published.
 - **Two sub-analyses of the same runs**: Figure 9's reduced-context arms and Table A6's banker
-  preference ranking. Neither publishes a separate cost, so neither could ever be built. They are
-  listed so the source's record identities reconcile against rows and dispositions without a gap.
+  preference ranking. Neither publishes a separate cost.

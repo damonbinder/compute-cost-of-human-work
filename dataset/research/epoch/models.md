@@ -1,6 +1,6 @@
 # Independent model coefficients and availability
 
-All coefficients use the specified 2 × active parameters approximation, not latency, price, or total MoE size. The convention omits context-dependent attention, speculative-decoding implementation details and processing differences between prefills and generation; the attention term is added back in each row's `compute_flops` (`research/attention-correction.md`). Model dates were researched independently; the scatter CSV's dates are not adopted as release evidence.
+All coefficients use the specified 2 × active parameters approximation, not latency, price, or total MoE size. The convention omits context-dependent attention, speculative-decoding implementation details and processing differences between prefills and generation; the attention term is added back in each row's `compute_flops` (`research/attention-correction.md`). The scatter CSV's dates are not adopted as release evidence.
 
 | Model | Active parameters | First public release | Original evidence |
 |---|---:|---|---|
@@ -11,6 +11,6 @@ All coefficients use the specified 2 × active parameters approximation, not lat
 | gpt-oss-120b | 5.1B | 2025-08-05 | [OpenAI release](https://openai.com/index/introducing-gpt-oss/) |
 | Qwen3 235B A22B Thinking 2507 | 22B | 2025-07-25 | [Qwen model card](https://huggingface.co/Qwen/Qwen3-235B-A22B-Thinking-2507); [official dated repository news](https://github.com/QwenLM/Qwen3#news) |
 
-DeepSeek V3.2's downloaded `config.json` and [technical paper §2](https://arxiv.org/html/2512.02556v1) establish the sparse-attention architecture; the later official model card explicitly supplies the rounded 37B active count, so we do not manufacture a more precise count by adding an independently guessed indexer size to that reported total. [December 1 API history](https://api-docs.deepseek.com/updates/#date-2025-12-01) maps both chat/reasoner aliases to V3.2; the selected reasoning run was December 16. Current API aliases subsequently changed, making run date important.
+DeepSeek V3.2's downloaded `config.json` and [technical paper §2](https://arxiv.org/html/2512.02556v1) establish the sparse-attention architecture; the later official model card explicitly supplies the rounded 37B active count, so no guessed indexer size is added to that reported total. [December 1 API history](https://api-docs.deepseek.com/updates/#date-2025-12-01) maps both chat/reasoner aliases to V3.2; the selected reasoning run was December 16. Current API aliases subsequently changed, making run date important.
 
 Qwen2.5's original card reports 32.5B total versus 31.0B non-embedding; we use the reported full dense count consistently with the dataset's shared coefficient convention. Qwen3's 235B total is not its active count. gpt-oss's 120B marketing label likewise is not its per-token active computation.

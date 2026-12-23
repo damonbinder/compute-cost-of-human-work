@@ -1,7 +1,5 @@
 # Game learning
 
-*Created 2026-09-14 12:10.*
-
 Five skill-acquisition rows pairing a single-purpose game agent's training
 compute against the learning time of a human who reached the same proficiency
 on the same game. Two come from the platform game of Dubey et al. (2018), and
@@ -11,28 +9,16 @@ reuse the Frostbite human anchors already established in
 `research/games-memory/atari-learning.md`. Every FLOP figure is an operation
 count for one configured training run of that row's game, at two operations per
 multiply-add, with a 3% allowance for optimizer, normalization, activation and
-bookkeeping arithmetic. The arithmetic is in `research/game-learning/calculations.py`,
-with output in `agent-work/derived/game-learning/calculations.json`.
-
-Rows that would have been built but are not asserted — every EMPA row, the
-whole Sonic grid, the Dubey ablation conditions — are listed in the final
-section with the reason, and in full in `agent-work/removed/game-learning/`.
+bookkeeping arithmetic. The arithmetic is in `research/game-learning/calculations.py`.
 
 ## Sources and scope
 
-[Dubey et al. (2018)](https://arxiv.org/abs/1802.10217), retained at
-`agent-work/sources/game-learning/1802.10217.pdf`;
-[Schwarzer et al. (2023)](https://arxiv.org/abs/2305.19452) for BBF, retained at
-`agent-work/sources/game-learning/2305.19452.pdf`;
-[Hafner et al. (2023)](https://arxiv.org/abs/2301.04104) for DreamerV3, retained at
-`agent-work/sources/game-learning/2301.04104.pdf`;
-[Wang et al. (2024)](https://arxiv.org/abs/2403.00564) for EfficientZero V2, retained at
-`agent-work/sources/game-learning/2403.00564.pdf`;
-[Tsividis et al. (2021)](https://arxiv.org/abs/2107.12544) for EMPA, retained at
-`agent-work/sources/game-learning/2107.12544.pdf`. The Frostbite human evidence
+[Dubey et al. (2018)](https://arxiv.org/abs/1802.10217);
+[Schwarzer et al. (2023)](https://arxiv.org/abs/2305.19452) for BBF;
+[Hafner et al. (2023)](https://arxiv.org/abs/2301.04104) for DreamerV3;
+[Wang et al. (2024)](https://arxiv.org/abs/2403.00564) for EfficientZero V2. The Frostbite human evidence
 is [Tsividis et al. (2017)](https://gershmanlab.com/pubs/Tsividis17.pdf) and
-[Mnih et al. (2015)](https://www.nature.com/articles/nature14236), already
-retained under `agent-work/sources/games-memory/`.
+[Mnih et al. (2015)](https://www.nature.com/articles/nature14236).
 
 Each row's work unit is one configured training run on one game, from random
 initialization to the published policy. Hyperparameter development, other
@@ -61,8 +47,7 @@ to 20 minutes with all object priors masked. No agent was run on that game —
 the paper says it "is too large-scale to be solved by RL agents". The agent
 step counts in Figure 8 belong to small-game versions on which no human times
 were collected. The two halves of the ablation study therefore never meet on
-one task, and no ablation row is built. This is the main reason the study
-yields two rows rather than eleven.
+one task, and no ablation row is built.
 
 Human time is read as 60 seconds and 120 seconds, rounding the paper's "just
 under 1 minute" and "2 minutes". The time is a mean over the forty finishers in
@@ -125,11 +110,11 @@ sits closest to that agent's score:
 
 | Anchor | Human time, s | Frostbite score | Evidence |
 |---|---:|---:|---|
-| Early play | 120 | 300 | Tsividis first-episode mean 356, existing row anchor |
+| Early play | 120 | 300 | Tsividis first-episode mean 356, the anchor of the DQN and EfficientZero rows |
 | Five-minute reading | 300 | 1000 | Tsividis states directly that about 1000 points corresponds to normal-condition play after about five minutes |
 | Professional tester | 7200 | 4335 | Mnih Methods, the anchor of `game-atari-train-muzero` |
 
-The middle anchor is new to the dataset and is taken verbatim from Tsividis
+The middle anchor is taken verbatim from Tsividis
 et al. (2017), whose Figure 4 discussion says the instruction and observation
 conditions "allow humans to capture approximately 1000 points in their first
 episode — this corresponds to human performance after about 5 minutes of play
@@ -261,42 +246,3 @@ DreamerV3 Frostbite 3377 against the same 4334.7, 78% after the floor. `below`.
 
 EfficientZero V2 Frostbite 1136.3 against the roughly 1000 points Tsividis
 reads off five minutes of normal play. `match`.
-
-## Withheld rows
-
-Nothing in this section is in `points.csv`. The corresponding entries are in
-`agent-work/removed/`.
-
-**Every EMPA row.** Tsividis et al. (2021) is the largest measured
-human-learning corpus available for this comparison — 300 participants across
-90 games, with DDQN and Rainbow baselines — and it yields nothing, for two
-independent reasons. The human learning curves are published in agent steps,
-and the paper states no conversion from steps to seconds; it says only that
-humans learn "in a matter of minutes (corresponding to a few hundred steps)",
-which does not support a per-game duration. And on every game for which the
-paper prints numbers, the deep RL baselines fail to reach the human target
-inside the 1,000,000-step budget: on Bait DDQN solves two of five levels and
-fails the rest, on Zelda four of five, on Zelda 1 it never passes level three,
-on Butterflies four of five. Those rows would be withheld for substantial
-underperformance even if the human times existed. The per-game numbers that
-would settle the remaining games live only in the Figure 3 scatter, not in a
-table.
-
-**Dubey ablation conditions.** Eleven measured human conditions on the large
-game, no agent run on that game. See the Dubey section.
-
-**The whole Sonic grid of Nichol et al. (2018).** Two Rainbow per-level rows
-were built and then withheld at merge: the pair is the two best of eleven test
-levels, selected by the performance floor itself, and each row charges the whole
-two-hour practice budget to a single level when the practice transfers across
-all eleven. PPO clears half the human on no level, the two joint variants are
-withheld on attribution because their pretraining is shared across the eleven
-test levels, Rainbow's other nine levels fall below half the human score, the
-five aggregate rows all fall below half the human aggregate of 7438.2, and JERK
-is a scripted non-neural algorithm with no FLOP recipe of the kind this dataset
-uses. The rows, the model record, the compute recipe and the reasons are in
-`agent-work/removed/game-learning/`.
-
-**DreamerV3-S on Frostbite.** The 909 figure EfficientZero V2 quotes is the
-smaller S configuration. The size whose hyperparameters are published in full is
-the 200M default, which is the row built above.

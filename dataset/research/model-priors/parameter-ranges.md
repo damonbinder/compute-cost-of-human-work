@@ -1,14 +1,12 @@
 # Active-parameter ranges: where each low and high bound comes from
 
-*Created 2026-09-14 10:36.*
+## Summary
 
-## TL;DR
-
-`models.csv` now carries `active_parameters_low` and `active_parameters_high` on all 133 rows whose
+`models.csv` carries `active_parameters_low` and `active_parameters_high` on all 133 rows whose
 `active_parameters_basis` is `estimated`, and on no other row. 104 of the 133 take a range stated
 outright in `accepted-priors.csv`, in one of the three prior reports, or in the row's own note. The
 other 29 are set here, by the reasoning the reports use for that model's class, and every one of
-them has a line below. No central estimate moved, and no central falls outside its own range. The
+them has a line below. No central falls outside its own range. The
 median range spans a factor of 5.0, from 0.45x the central to 2.14x it, which is the shape the
 grade-C priors in the reports already had.
 
@@ -97,8 +95,9 @@ Units are billions of active parameters.
 
 ## Rows the reports hold at a central their own range is not centred on
 
-The 2026-09-13 ruling took only the enumerated changes, so several rows keep a central the report
-recommended moving while taking the range the report drew around the value it recommended. Every
+Only the enumerated changes in `accepted-priors.csv` were applied, so several rows keep a central
+the report recommended moving while taking the range the report drew around the value it
+recommended. Every
 one of these centrals still falls inside its range, and the gap is the report's proposal rather
 than an inconsistency: `gemini-3-pro` and its three family members at 100B inside 50-320B drawn
 around 130B, `grok-4.20-beta-0309b-reasoning` at 115B inside 25-180B drawn around 70B,

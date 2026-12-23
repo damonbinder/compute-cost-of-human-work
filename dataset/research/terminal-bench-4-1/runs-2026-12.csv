@@ -1,0 +1,8 @@
+board_label,board_effort,board_agent,model_id,short,jobs,hub_model_name,submission_file,status
+Qwen4 Max,xhigh,mini-swe-agent,qwen4-max,qwen4max,1e7c6a26-14c1-5d31-86a5-bf3d80a5bff3,dashscope/qwen4-max,2026-12-01-4-1-0-dashscope-qwen4-max-xhigh-mini-swe-agent.json,new
+Amazon Ergo 1.0,max,mini-swe-agent,amazon-ergo-1-0,ergo10,e39c7d22-ebb4-5bcb-abba-2fd7a952cc5e,bedrock/global.amazon.ergo-1.0,2026-12-03-4-1-0-bedrock-global-amazon-ergo-1-0-max-mini-swe-agent.json,new
+GLM 5.4,max,Claude Code,glm-5.4,glm54,cd8da5f5-e23c-5a3e-a5ed-9c7dbed8355b,openrouter/z-ai/glm-5.4,2026-12-03-4-1-0-openrouter-z-ai-glm-5-4-max-claude-code.json,new
+Muse Ember 1.1,xhigh,Muse Code,muse-ember-1-1,museember11,26e5b249-0527-5840-b632-1e9769ad8491,meta/muse-ember-1.1,2026-12-09-4-1-0-meta-muse-ember-1-1-xhigh-muse-code.json,new
+GPT-6.3 Astra,max,Codex,gpt-6-3-astra,gpt63astra,4b30c4e8-e97e-5c34-9e4f-05dfc27246f6,openai/gpt-6.3-astra,2026-12-12-4-1-0-openai-gpt-6-3-astra-max-codex.json,new
+DeepSeek V4.1 Flash 1214,max,Claude Code,deepseek-v4-1-flash-1214,dsv41flash1214,c0b77234-a89f-5e1d-8c49-4a4964a3d5b4,openrouter/deepseek/deepseek-v4.1-flash-1214,2026-12-16-4-1-0-openrouter-deepseek-deepseek-v4-1-flash-1214-max-claude-code.json,new
+Gemini Helium,xhigh,Antigravity CLI,gemini-helium,geminihelium,13905808-6655-566d-8fa4-cac266c36ffb,gemini/gemini-helium,2026-12-19-4-1-0-gemini-gemini-helium-xhigh-antigravity-cli.json,new

@@ -1,9 +1,10 @@
 # HourVideo — Gemini 1.5 Pro against an hour-long video's question set
 
 *Created 2026-09-13 12:10.*
-*Last revised 2026-09-13 13:02 — Revision 3, heading anchors (no numeric change).*
 
 ## Summary
+
+Neither row derived here is in `points.csv`: in both, the AI's score above the random floor is less than half the human experts'. The note documents the evidence behind them and the `gemini-1.5-pro-hourvideo` model record, which cites it.
 
 Two rows, one per evaluation mode in HourVideo's Table 3, on the same work unit: **one video from the
 25-video ablation set, mean 38.2 minutes, with all 22.8 of its five-way MCQs answered.** Compute
@@ -13,7 +14,7 @@ task-level protocol and **3.228e18** when each MCQ is evaluated on its own. Huma
 both rows, **4,029 s (1.12 hours)**, transferred from the only measured human answering time in
 long-video QA, DeepMind's 1h-walk VQA. That one sentence in the donor supports two transfers that
 disagree by a factor of 8.4 — 11,653 s at 511.1 s per question, 1,393 s at 0.61 s per second of video
-— so the central is their geometric mean, per `DECISIONS.md`'s rule for two defensible transfers
+— so the central is their geometric mean, the rule for two defensible transfers
 neither of which the evidence privileges. Gemini scored 38.9% and 36.8% against 85.0% for HourVideo's
 three human experts and a 20% random floor, so both rows are `below`.
 
@@ -22,11 +23,6 @@ survives as the scenario band, 11,653 s to 1,393 s, and a further unpublished ch
 B — how the donor's 27-question batches were composed — is worth another 2.5× in the same direction,
 one-sided. The omitted cached-context attention term is worth **2.9× to 6.5×** the recorded compute,
 because every call is a prefill over roughly 590,000 positions; it is one-sided too.
-
-No Gemini 3.7 Flash rows were built. The per-benchmark token table from Google's 1 September 2026
-agentic-video launch does not appear on the launch post, the model card, or the API documentation, so
-the brief's condition is not met. The disposition and the secondary figures are in
-`agent-work/sources/hourvideo/gemini-3-7-flash-disposition.md`.
 
 | | task-level | individual |
 |---|---:|---:|
@@ -44,10 +40,8 @@ the brief's condition is not met. The disposition and the secondary figures are 
 | FLOPs per human second, 1393 s transfer | 7.48e14 | 2.32e15 |
 
 Shared evidence is stated once in the sections below; the two `point_id` headings at the end carry
-only what differs. All extracts are under `agent-work/sources/hourvideo/` with provenance in its `MANIFEST.md`.
-The arithmetic is reproduced by `research/hourvideo/compute_hourvideo.py`, which reads
-`agent-work/sources/hourvideo/hourvideo-reported-figures.json` and writes
-`agent-work/derived/hourvideo/calculations.json`.
+only what differs. The arithmetic is reproduced by `research/hourvideo/compute_hourvideo.py`, which
+reads the published Table 3 figures and writes `calculations.json`.
 
 ## What the source publishes
 
@@ -100,8 +94,7 @@ persists the file; it does not persist a prefill, and nothing in the code reques
 So the video is re-processed once per call in both modes, and the difference between the two Table 3
 rows is purely how many calls the protocol makes.
 
-The released implementation (`agent-work/sources/hourvideo/hourvideo-repo-implementation.md`) adds a detail the
-paper omits: four of the groups are not batched at all. `reasoning/predictive` gets one call per
+The released implementation adds a detail the paper omits: four of the groups are not batched at all. `reasoning/predictive` gets one call per
 question over a **trimmed** video, and `navigation/room_to_room_image`,
 `navigation/object_retrieval_image`, and `reasoning/spatial/layout` each get one full-video call per
 question plus five option images. On the demo notebook's worked one-hour video this comes to 21 calls
@@ -153,7 +146,7 @@ Applying that to the individual row, where the call count is known exactly at on
   above 258
 
 **The residual 11% is not identified, and there is more than one candidate.** The rows do not depend
-on resolving it, but the note should not present one explanation as the explanation.
+on resolving it.
 
 - *Question-weighted duration.* Calls are weighted by questions per video, so the relevant duration
   is the question-weighted mean, not the plain mean. A question-weighted mean of 2,546 s reconciles
@@ -167,16 +160,14 @@ on resolving it, but the note should not present one explanation as the explanat
 - *Refusal retries.* Gemini 1.5 Pro refused 16.45% of MCQs benchmark-wide; retried calls would push
   the same way. Table 3 reports no refusal figure for the ablation.
 
-The honest statement is that the billed rate sits between the bare frame charge and Google's own
-per-second total, and that agreement to 11% between a provider tokenizer rule and a paper's billed
-total is worth having on the record either way.
+The billed rate sits between the bare frame charge and Google's own per-second total.
 
 Expressed as full-video-equivalent passes per video at 258 tokens per second: **8.18 under the
 task-level protocol and 25.35 under individual**. The ratio between the modes, 0.3227, is exact from
 the published totals.
 
 ## Text tokens
-The dataset's convention, set by `../AI Compute vs Human Time/dataset/research/imagenet.md`, keeps
+The dataset's convention, set by [imagenet.md](imagenet.md), keeps
 visual positions out of the CSV `tokens` field and charges them inside `compute_flops` instead.
 `tokens_accounting = decoder_processed` is the value whose definition matches: text-token positions
 processed by the decoder, excluding non-text positions. The text side is small — 0.2% of the
@@ -256,10 +247,10 @@ falls to 1.9% and `compute_flops` to 9.862e17 and 3.055e18. At 16-pixel patches 
 reading; nothing here moves a row by more than 6%.
 
 ### Cached-context attention
-Per `DECISIONS.md`, every long-context run carries a quantified scenario for the term the 2 ×
-active-parameters convention omits. This is the largest number in the note. Attention FLOPs over a
+Every long-context run carries a quantified scenario for the term the 2 ×
+active-parameters convention omits. Attention FLOPs over a
 causal prefill of N positions are `4 · layers · d_model · N(N+1)/2`, the recipe
-`../AI Compute vs Human Time/dataset/research/ruler/ruler.md` uses, which at fixed total positions is
+[ruler/ruler.md](ruler/ruler.md) uses, which at fixed total positions is
 linear in the per-call context. Here N is a full pass of the mean video, 590,717 positions, in both
 modes, so the ratios are identical:
 
@@ -303,16 +294,14 @@ The evaluation code requests `models/gemini-1.5-pro-latest`, an alias, in both t
 default and the demo notebook. The revision behind Table 3 is therefore not recorded anywhere. The
 $7.00 per million implied by the cost column places the runs before the 1 October 2024 price cut,
 when the alias resolved to `gemini-1.5-pro-001` (23 May 2024) or `gemini-1.5-pro-002` (24 September
-2024). Both already exist in `../AI Compute vs Human Time/dataset/models.csv` and both carry the same
+2024). Both exist in `models.csv` and both carry the same
 200,000,000,000 FLOPs per token from a 100B assumed active count, so the ambiguity is numerically
 inert.
 
-A new record `gemini-1.5-pro-hourvideo` is added to this folder's `models.csv` rather than picking
-one of the two, following the `gemini-1.5-pro-naturalplan` precedent for an unresolved revision.
-`model_release_date` is left blank rather than imputed, per COLUMNS. The shared numerical assumptions
-are identical to the existing Gemini Pro records, so nothing in the reference dataset is affected.
-100B active is the dataset's shared frontier prior, not a Google disclosure; 30–300B is the
-sensitivity, and it is under review across both registries.
+The record `gemini-1.5-pro-hourvideo` does not pick one of the two, as for
+`gemini-1.5-pro-naturalplan`, another unresolved revision. Its numerical assumptions are identical
+to the other Gemini Pro records. 100B active is the dataset's shared frontier prior, not a Google
+disclosure, and its range is the one those records carry, 35B to 250B active.
 
 ## Human time
 There is no human answering time in HourVideo. The paper records the 85.0% and nothing about the
@@ -336,8 +325,7 @@ That sentence supports two rates, and they do not agree on HourVideo.
 
 **A rate per question.** 511.1 s × 22.8 MCQs = **11,653 s**, 5.09 times the video's running time.
 
-**A rate per second of video.** This one turns on how long the donor's videos are, and the first
-submission got it wrong. 1h-walk VQA is built on the Walking Tours corpus, which the donor paper
+**A rate per second of video.** This one turns on how long the donor's videos are. 1h-walk VQA is built on the Walking Tours corpus, which the donor paper
 describes as "ten 1-hour (**or longer**) Youtube videos" and whose dataset card publishes the
 durations: minimum 59 minutes, maximum 2 h 55 min, **average 1 h 38 min**. All ten carry benchmark
 questions (Table 1: validation 3 videos / 11 questions, test 7 / 59), so the corpus is
@@ -350,8 +338,8 @@ Neither is privileged by the evidence. The per-question rate overcounts here, be
 22.8 questions on one video where the donor averaged 7, and a second question about a video you have
 already scrubbed does not cost what the first did. The per-second-of-video rate undercounts for the
 same reason from the other side: it treats the extra 15.8 questions as free, when more questions
-plainly mean more scrubbing. So `DECISIONS.md`'s rule for two defensible transfers applies, as it
-does on the Astra Factorio row — the central is their geometric mean, and the note states both.
+plainly mean more scrubbing. The rule for two defensible transfers therefore applies: the central is
+their geometric mean, and both are stated.
 
 **Central: √(11,653 × 1,393) = 4,029 s (1.12 hours) per video question set**, 1.76 times the video's
 running time.
@@ -386,33 +374,21 @@ under the geometric-mean rule it is half the answer.
 | Central if transfer B takes the random reading | 2537 | 1.11 |
 | Watch-once floor, the video's running time itself | 2290 | 1.00 |
 
-The watch-once floor is now a live bound rather than a corroboration. Revision 1 offered the
-coincidence that transfer B landed within 1% of it as a check on the donor; corrected, transfer B
-sits 39% *below* it, so the donor's participants were not spending one viewing per video — they were
+The watch-once floor is a bound, not a corroboration. Transfer B sits 39% *below* it, so the donor's participants were not spending one viewing per video — they were
 scrubbing at 0.61 of real time, or 0.24 under the random reading. The floor is the quantity a reader
 should compare the central against, not a second measurement.
 
-Because the central is a construction over two transfers rather than a retained sample statistic,
-`human_time_statistic` is `point_estimate`, which is what 80 of the 95 `transferred_timings` rows
-across both registries already use. It was `mean` in the first submission, when the value was the
-donor's own mean scaled by a question count. `human_attempts` stays 700: both transfers draw on the
-same 700 donor question-answers, and COLUMNS is explicit that this count is not an effective sample
-size for the target estimate. The review argued for 26 instead, on the grounds that the timed records
-are the participant batches and the 700 is the accuracy sample behind the 99.64%; the precedents
-split, it is a specification question rather than an arithmetic one, and it is flagged in
-`candidates/hourvideo/REVISION.md` for the coordinator rather than changed unilaterally.
+Because the central is a construction over two transfers rather than a sample statistic,
+`human_time_statistic` is `point_estimate`. `human_attempts` is 700: both transfers draw on the
+same 700 donor question-answers, and this count is not an effective sample size for the target
+estimate.
 
-Two further points on the donor, both of which cut toward the shorter transfer, and both of which
-get stronger under the correction rather than weaker. The participants scrubbed: at 0.61 s of active
+Two further points on the donor both cut toward the shorter transfer. The participants scrubbed: at 0.61 s of active
 time per second of video they were covering the corpus well under real time, so they were not
 watching end to end even at 511 s per question. And 1h-walk VQA's
 questions were filtered to remove anything answerable from a single frame or short clip, which is the
 harder end; HourVideo's mix includes summarization and navigation questions that reward one careful
 pass more than repeated search.
-
-Nothing on the performance side moves with this. `performance_evidence` carries accuracies only and
-is unchanged, and all four `comparison_issues` values still hold for the same reasons: the timing
-still comes from a different benchmark and a different group from the 85.0%.
 
 ### Population
 
@@ -428,9 +404,8 @@ rater pool and authored the questions in a separate pass.
 getting information out of it, which is the `perception` definition; HourVideo's own taxonomy also
 names perception as one of its four parent tasks. The competing value covers "retaining and recalling
 previously encountered information, including supplied material", which fits the factual-recall and
-tracking sub-tasks and is the value the dataset's RULER long-context retrieval rows use. The choice
-is recorded rather than asserted: a reviewer who reads the benchmark as long-context retrieval over
-supplied material rather than as perception has a case.
+tracking sub-tasks and is the value the dataset's RULER long-context retrieval rows use. Reading the
+benchmark as long-context retrieval over supplied material rather than as perception has a case.
 
 ## Performance
 
@@ -463,24 +438,6 @@ benchmark-wide, and Table 3 reports no refusal figure for the 25-video ablation.
 scored as wrong in Table 3 the accuracies understate the model on answered questions; if they were
 dropped, the 570 denominator is nominal. The paper does not say, and there is no artifact that would
 settle it.
-
-## Mechanical checks
-
-- Headers match the root `points.csv` and `models.csv` byte for byte.
-- Every enum value is drawn from `COLUMNS.md`.
-- `point_id`s checked against every existing ID across both registries at the time of writing;
-  the count moves as this batch grows, so the check is re-run rather than quoted.
-- CSV text fields are within the `DECISIONS.md` norms: `notes` ≤ 586, `task_description` ≤ 560,
-  `performance_evidence` ≤ 337, `source_record` ≤ 455, `compute_source` ≤ 220, `human_time_source`
-  ≤ 205, models.csv `notes` ≤ 365.
-- No cited path ends in punctuation.
-- Every `research/` and `agent-work/sources/` citation in both CSVs resolves, anchors included, under the
-  validator's own rule: it slugifies heading *text*, so a Markdown `{#anchor}` attribute does not
-  create that anchor. The headings this note is cited by are written plainly for that reason.
-  `research/hourvideo/check_anchors.py` re-runs the test.
-- `research/hourvideo/compute_hourvideo.py` reproduces every number in this note from
-  `agent-work/sources/hourvideo/hourvideo-reported-figures.json` alone, writing a new
-  `calculations.json` and modifying no retained evidence.
 
 ---
 
@@ -519,17 +476,5 @@ identical and the accuracy is 2.1 points lower.
   moving FLOPs per human second from 8.01e14 to 2.77e14 or 2.32e15
 - The per-MCQ unit is exact for this row rather than an average: 656,946 positions and **1.4159e17
   FLOPs** per MCQ, against 511.1 s of measured donor time — the one place the per-question rate is
-  used unmixed, because there the work unit matches the donor's. A reviewer who prefers the
+  used unmixed, because there the work unit matches the donor's. Anyone preferring the
   per-question unit should take this row's numbers and not the task-level row's
-
-## Gemini 3.7 Flash — not built
-
-The brief allowed rows for Gemini 3.7 Flash on LVBench and the related sets only if the per-benchmark
-token counts could be read from a Google-owned page. They cannot. The launch post gives percentage
-improvements and an unlabeled chart; the Gemini 3.7 Flash model card gives one video benchmark,
-LVBench at 85.4%, with no token or cost itemization, and that 85.4% matches neither the 85.1% static
-nor the 88.6% agentic figure in the circulating secondary table; the API documentation gives the
-tokenizer rule and the agentic-mode description but no benchmark numbers. A site-restricted search
-over `blog.google`, `developers.googleblog.com`, and `deepmind.google` turned up nothing further.
-Full disposition, the secondary figures, and the three problems a later attempt would still face are
-in `agent-work/sources/hourvideo/gemini-3-7-flash-disposition.md`.

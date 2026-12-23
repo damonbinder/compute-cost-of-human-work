@@ -5,18 +5,17 @@ One task often appears as several rows, one per model or per model
 configuration. `task_id` says which rows are the same task; this module picks
 the one row per task that is the frontier, and `frontier` records the choice.
 
-The rule, ruled by Damon on 2026-09-16:
+The rule, since version 2.0:
 
-  * The frontier row is the cheapest `match` row of the task. Match is the
-    target, not the ceiling: a cheaper `below` row does not win, and an `above`
-    row does not outrank a `match` row.
-  * A task with no `match` row takes the cheapest `above` row.
+  * The frontier row is the cheapest row of the task labelled `match` or
+    `above`: the least compute at which the task has been done at or above the
+    human baseline. A cheaper `below` row does not win.
   * A task whose rows are all `below` (or otherwise carry no `match` or `above`
     row) has no frontier row: every row is tagged `no`.
   * A task whose rows disagree on `human_time` is not eligible at all: every
     row is left blank, pending a separate ruling.
 
-Ties on `compute_flops` within the winning label go to the lexicographically
+Ties on `compute_flops` go to the lexicographically
 smallest `point_id`, so the tag is a function of the data alone.
 
 Usage:
@@ -65,15 +64,13 @@ def derive(rows):
                 tags[m["point_id"]] = ""
             continue
         winner = None
-        for label in WINNING_LABELS:
-            candidates = [m for m in members
-                          if m["performance_vs_human"] == label]
-            if candidates:
-                best = min(float(m["compute_flops"]) for m in candidates)
-                winner = sorted((m for m in candidates
-                                 if float(m["compute_flops"]) == best),
-                                key=lambda m: m["point_id"])[0]
-                break
+        candidates = [m for m in members
+                      if m["performance_vs_human"] in WINNING_LABELS]
+        if candidates:
+            best = min(float(m["compute_flops"]) for m in candidates)
+            winner = sorted((m for m in candidates
+                             if float(m["compute_flops"]) == best),
+                            key=lambda m: m["point_id"])[0]
         for m in members:
             tags[m["point_id"]] = "yes" if m is winner else "no"
         record[task_id] = {

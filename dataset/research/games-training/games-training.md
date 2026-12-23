@@ -1,8 +1,6 @@
 # Game training
 
-*Last revised 2026-09-14 17:07.*
-
-This batch reconstructs learning costs from the original training papers and human experience studies. Human experience among people who reached a rank is not a prediction that every beginner can reach it in that time.
+This note reconstructs learning costs from the original training papers and human experience studies. Human experience among people who reached a rank is not a prediction that every beginner can reach it in that time.
 
 ## game-dota2-train-openaifive
 
@@ -16,9 +14,9 @@ Debs, Jesse "JerAx" Vainikka, Anathan "ana" Pham and Topias "Topson"
 Taavitsainen, the reigning International champions. The five-person quantity
 reflects the learned team capability, not five independent AI networks trained
 from scratch. The estimate counts Dota 2 play and game-specific practice,
-excluding earlier DotA and other games. `human_skill=world_class`.
+excluding earlier DotA and other games. They are world-class players.
 
-The AI evaluation used a restricted 17-hero pool, with several scripted actions and direct semantic state observations; the humans played ordinary Dota. These are concrete task and input differences. The practice rate behind the human time is measured on a different esports population, recorded as `different_human_baseline`. The paper describes an approximately 217 ms AI reaction time, not the earlier system's 80 ms figure.
+The AI evaluation used a restricted 17-hero pool, with several scripted actions and direct semantic state observations; the humans played ordinary Dota. These are concrete task and input differences. The practice rate behind the human time is measured on a different esports population, flagged as a different human baseline. The paper describes an approximately 217 ms AI reaction time, not the earlier system's 80 ms figure.
 
 ### Human calculation
 
@@ -51,8 +49,7 @@ the only year-long measurement of a professional esports practice week, and the
 `7.0 years × 52 weeks × 30.9 hours = 11,248 hours = 40,491,360 seconds` for one
 player (the five spans are 7, 8, 6, 6 and 8 years; the mean is used). One policy
 plays all five heroes, so the human counterpart is one person learning the game,
-not the team's summed careers; the team sum of 56,238 hours was the first
-reading and is rejected (Damon, 2026-09-15).
+not the team's summed careers, which would be 56,238 hours.
 
 Two cross-checks, one on each side. ana is documented as having played 10 hours
 a day or more before turning professional, 70 hours a week, which over the same
@@ -65,25 +62,14 @@ times that, the right ordering between a 5,600-MMR amateur and a world
 champion. The scenarios are 8,300 hours at a standard deviation below the
 measured rate and 25,500 at ana's documented rate.
 
-`human_time_evidence=llm_estimate_from_data`: the rate is a recorded timing of
-another population mapped onto this one, and the donor sample is Pluss's 18
-professionals. The one-player figure is a point estimate. Nothing here fills
+The rate is a recorded timing of another population mapped onto this one, and
+the donor sample is Pluss's 18 professionals. The one-player figure is a point estimate. Nothing here fills
 in unmeasured experience in predecessor games, and nothing measures the extra
 practice needed to form a coordinated fixed team.
 
-**Superseded: 63,172,400 seconds (17,548 hours).** The first version priced five
-Röhlcke achievers at 5,264.4 games and 40 minutes a game, on
-`llm_estimate_judgment`, with 47,379,300–94,758,600 seconds as its scenario band
-and 60,000,000 at the source median. It is superseded because the endpoint it
-measures is 5,000 MMR, not the champions the AI beat: the definition charges the
-hours to the level the run demonstrated. The new figure is 3.2 times higher, and
-the row's `human_skill` moves from `expert` to `world_class`. The retained
-workbook selection is kept in `five-calculations.json` and the cross-check
-above.
-
 ### Neural compute
 
-Original source: [OpenAI, *Dota 2 with Large Scale Deep Reinforcement Learning*](https://cdn.openai.com/dota-2.pdf), especially §3.2, §4.1, Appendix A, Tables 1–2, Appendix H, Appendix J, Appendix M.3 and Appendix N. Retained as `agent-work/sources/games-training/openai-five.pdf`.
+Original source: [OpenAI, *Dota 2 with Large Scale Deep Reinforcement Learning*](https://cdn.openai.com/dota-2.pdf), especially §3.2, §4.1, Appendix A, Tables 1–2, Appendix H, Appendix J, Appendix M.3 and Appendix N.
 
 The three counted parts are:
 
@@ -106,7 +92,7 @@ The central R=1 follows the final system’s stated target in main §4.4. Treati
 
 `365.25 × 86,400 × 7.5 × 10 × 2 × (10,000×43,436,520 + 35,000×158,502,815) = 2.8316e22 rollout FLOPs`.
 
-Under its game-year interpretation, this simple check implies R≈0.87 under the central training/forward conversion, close to unit reuse and within the reported range. It does not independently establish the historical effective reuse or resolve the blog’s experience-unit ambiguity. It gives a full total 9.4960e22, 4.0% above the central estimate. It is not added to the central rollout estimate. The check assumes the blog's experience means simulated game time, approximates the first architecture change using the International cutoff, and applies 2P despite repeated observation processing. The central profile-ratio method avoids applying final parameter count to the whole training history. The retained blog file is a labelled transcription of its input facts: the page was readable through the web tool but a direct download returned 403.
+Under its game-year interpretation, this simple check implies R≈0.87 under the central training/forward conversion, close to unit reuse and within the reported range. It does not independently establish the historical effective reuse or resolve the blog’s experience-unit ambiguity. It gives a full total 9.4960e22, 4.0% above the central estimate. It is not added to the central rollout estimate. The check assumes the blog's experience means simulated game time, approximates the first architecture change using the International cutoff, and applies 2P despite repeated observation processing. The central profile-ratio method avoids applying final parameter count to the whole training history.
 
 **Evaluation.** Appendix J reports 750 reference games per logged rating and approximately two-hour updates. At the paper's roughly 180 active training days, that is approximately 1.62 million games. We transfer the human study's typical 40-minute game, use ten heroes, 7.5 policy steps/second, and `1.25×2×158,502,815` FLOPs per hero forward. The 1.25 factor allows for repeated observation processing absent from a simple parameter count. Using the final network for the entire history also allows for smaller early policies and reference-pool calibration whose separate game count is not given. Evaluation contributes 0.13% of the total; even tripling this component changes the total by less than 0.3%. This is an allowance grounded in the source cadence, not a claim to recover an evaluation log. The slightly different April 13/April 22 active-day endpoints are negligible at that share.
 
@@ -114,16 +100,14 @@ No game-engine CPU simulation, Redis transfers or non-neural orchestration is co
 
 ### Sensitivity and reproduction
 
-The portable calculation varies source optimization between 720–820 PFLOP/s-days, training/forward ratio 2.5–3.5, reuse 0.8–2.7, and training-eligible trajectory share 0.5–1.0. The resulting combined range is **6.8906e22–1.4181e23** FLOPs. Varying just q from 0.9 to 0.5 raises the central total to 1.1100e23. These are explicit operating assumptions, not statistically estimated confidence limits. The point is `derived_assumed_inputs` / `operation_count`.
+The portable calculation varies source optimization between 720–820 PFLOP/s-days, training/forward ratio 2.5–3.5, reuse 0.8–2.7, and training-eligible trajectory share 0.5–1.0. The resulting combined range is **6.8906e22–1.4181e23** FLOPs. Varying just q from 0.9 to 0.5 raises the central total to 1.1100e23. These are explicit operating assumptions, not statistically estimated confidence limits.
 
-Python 3 standard library only. The script reads the original XLSX directly, verifies all retained Five source hashes, and refuses existing outputs or outputs inside the evidence folder:
+Python 3 standard library only. `recompute-five.py`, beside this note, reads the Röhlcke et al. supplementary workbook directly (saved as `dota-human-data.xlsx` in the source directory), verifies source hashes, and refuses existing outputs or outputs inside the source folder:
 
 ```sh
-python3 research/recompute-five.py --sources sources --recipe research/five-recipe.json --output /absolute/path/to/new-five-calculation.json
+python3 research/games-training/recompute-five.py --sources SOURCE_DIR --recipe research/games-training/five-recipe.json --output NEW_OUTPUT.json
 ```
-
-After incorporation, use the actual published paths, for example `--sources /path/to/dataset/sources/games-training --recipe /path/to/dataset/research/games-training/five-recipe.json`; invoke the script from that published research folder or by its absolute path. No temporary-folder layout or network access is required.
 
 ### Model identity
 
-`openai-five-finals-2019` identifies the April 13 champion-match checkpoint. Its weights were not released. Arena began April 18, after further training, so that date does not establish public access to this exact checkpoint; the model release date remains blank. The model is non-token: shared per-token fields are `not_applicable`. The final 158,502,815-parameter architecture belongs in the operation recipe, not in a text-token coefficient.
+`openai-five-finals-2019` identifies the April 13 champion-match checkpoint. Its weights were not released. Arena began April 18, after further training, so that date does not establish public access to this exact checkpoint; the model release date remains blank. The model is non-token. The final 158,502,815-parameter architecture belongs in the operation recipe, not in a text-token coefficient.

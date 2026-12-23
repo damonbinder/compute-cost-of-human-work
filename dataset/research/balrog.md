@@ -1,9 +1,6 @@
 # BALROG Crafter episodes, 26 model runs
 
-*Created 2026-09-13 09:20.*
-*Last revised 2026-09-13 11:08 after independent review and a CSV text-length pass; see candidates/balrog/REVISION.md.*
-
-**Summary.** 26 candidate rows, all on one work unit: one episode of Crafter under the BALROG
+**Summary.** 26 rows, all on one work unit: one episode of Crafter under the BALROG
 harness. The AI side comes from the 26 public BALROG submissions whose per-environment summary
 records `input_tokens` and `output_tokens` (out of 44 submissions in the repository; the other 18
 record no token counters). The human side comes from the 100-episode Crafter Human Expert Dataset,
@@ -21,9 +18,9 @@ times more environment interaction than `compute_flops` does. Scoring the human 
 run's own mean episode length reverses the four `match` rows: at a matched step budget the human
 score is 47.91–52.68%, below all four AI results. The labels stay on the episode-level metric,
 because the termination rule is the same on both sides and the episode is BALROG's own reporting
-unit, but the matched-quantity number is carried in `performance_evidence` on those rows.
+unit, but the matched-quantity number is reported on those rows.
 
-**No rows are drafted for NetHack, MiniHack, BabyAI, TextWorld or Baba Is AI.** See
+**No rows are built for NetHack, MiniHack, BabyAI, TextWorld or Baba Is AI.** See
 [Environments excluded](#environments-excluded).
 
 ## Sources
@@ -31,15 +28,14 @@ unit, but the matched-quantity number is carried in `performance_evidence` on th
 | What | Locator |
 |---|---|
 | AI results and token counters | `https://github.com/balrog-ai/experiments`, commit `32574bb7d41256e2726899586ca1468a91cfc49f` (head, pushed 2026-03-18), `submissions/<LLM\|VLM>/<run>/crafter/crafter_summary.json`, the per-episode `crafter/default/default_run_NN.json`, and `submissions/<LLM\|VLM>/<run>/metadata.yaml` for the submission date |
-| Harness code and configuration | `https://github.com/balrog-ai/BALROG`, inspected at commit `b7afe79e3e4265811cfa985ed7c95c4d1a11e3f5` (2026-04-09), which postdates every run; the full 46-commit history is retained so each run can be tied to the revision in force |
+| Harness code and configuration | `https://github.com/balrog-ai/BALROG`, inspected at commit `b7afe79e3e4265811cfa985ed7c95c4d1a11e3f5` (2026-04-09), which postdates every run; the repository's 46-commit history ties each run to the revision in force |
 | Uniform-random floor | arXiv:2109.06780v2 Table B.1 random column, corroborated by `research/balrog/simulate_random_floor.py` |
 | Benchmark description | arXiv:2411.13543v2, BALROG |
 | Human episodes | `https://archive.org/details/crafter_human_dataset`, `dataset.zip`, md5 `0276dc7b875cd5aea22852a2b9f71a20`, 131,969,180 bytes, item public 2021-08-26, CC-BY-4.0 |
 | Human study description | arXiv:2109.06780v2, Crafter, Section 4.4 and Table C.1 |
 | Crafter code (human interface, recorder) | `https://github.com/danijar/crafter`, `main` |
 
-Everything was retrieved on 2026-09-13. Retained extracts, with the code excerpts that establish
-the work unit, the metric and the token counters, are in `agent-work/sources/balrog/`.
+Everything was retrieved on 2026-09-13.
 
 ## Work unit
 
@@ -57,8 +53,7 @@ as a separate comparison issue.
 The agent acts once per environment step. `NaiveAgent.act`, `RobustNaiveAgent.act` and
 `RobustCoTAgent.act` each issue exactly one `client.generate` call per step, so the number of model
 calls in an episode equals its recorded `num_steps`. Prompts are the fixed instruction prompt (425
-tokens under `cl100k_base`, retained verbatim at
-`agent-work/sources/balrog/balrog-crafter-instruction-prompt.txt`) followed by a sliding window of the last 16
+tokens under `cl100k_base`) followed by a sliding window of the last 16
 observations and the interleaved actions.
 
 ### Realized quantity of work
@@ -74,7 +69,7 @@ Every one of the 260 AI episodes carries `done: true`; none was truncated by the
 both sides play until the player dies, which is the same rule. But the human plays 2.86 times longer
 before dying, so `human_time` covers 2.86 times more environment interaction than the mean
 `compute_flops` it is set against. Per run the ratio is 2.0 (Gemini 3.1 Pro thinking, 302.5 steps) to
-3.8 (Llama-3.2-3B, 161.8 steps); every row's `notes` carry its own figure.
+3.8 (Llama-3.2-3B, 161.8 steps); each per-point section gives its own figure.
 
 The episode stays the unit and the labels stay on the episode-level metric, because the termination
 rule is shared, surviving longer is part of playing better rather than a design difference, and the
@@ -84,8 +79,6 @@ those rows also carry a matched-step human score; see
 [Metric commensurability](#metric-commensurability).
 
 ## Metric commensurability
-
-This is the load-bearing derivation, because it is what makes a human number comparable at all.
 
 BALROG's Crafter score is not Crafter's own published score. `balrog/environments/crafter/env.py`
 sets `progression = (number of the 22 achievements whose counter is greater than zero) / 22`, and
@@ -142,14 +135,14 @@ All four exceed the human score once the step budget is matched, and the human s
 these budgets is 0.65–0.70 over the 100 episodes, so the gaps are not sampling noise. This does not
 change the labels, which are defined on the episode-level metric, and it is not a licence to relabel
 them `above`: the AI reaches those achievement counts by dying at step ~250, whereas the human at
-step 250 is still alive and goes on to unlock more. The matched-step figure is recorded in
-`performance_evidence` and `notes` on those four rows, and in the calculation JSON for all 26.
+step 250 is still alive and goes on to unlock more. The matched-step figure for all 26 runs is in
+the per-point sections.
 
 ## Human baseline
 
 **Population.** Five people, 100 episodes. The Crafter paper calls them human experts and says they
 "were given the instructions of the game and allowed several hours of practice"; the archive.org item
-describes them as "5 domain-familiar human players". Recorded as `expert`: substantial
+describes them as "5 domain-familiar human players". They count as experts: substantial
 task-specific practice, but this is not a claim about competitive or world-class play.
 
 **Duration.** The released episodes carry no timestamps. What they carry is step counts, and the
@@ -166,21 +159,19 @@ excluded outright by the episodes themselves. Under `--wait True` the loop skips
 when no key is held, except while the player is sleeping, so every recorded `noop` would have to be a
 sleeping frame. Measuring sleeping frames directly as steps on which `inventory_energy` rises: 1,098
 of the 61,902 steps, 1.77%. Measuring noops taken on non-sleeping frames: 23,466 steps, 37.91%. Under
-`--wait True` that second number would be zero. The action histogram is retained at
-`agent-work/sources/balrog/crafter-human-action-histogram.csv` and the per-episode counts at
-`agent-work/sources/balrog/crafter-human-episodes.csv`.
+`--wait True` that second number would be zero. `extract_crafter_human.py` writes the
+per-episode counts.
 
     mean episode length   619.02 steps   (median 441, min 162, max 3143, total 61,902)
     human_time            619.02 / 5     = 123.804 s per episode
     median                441 / 5        = 88.2 s
     whole dataset         61,902 / 5     = 12,380 s = 3.44 h across 5 players
 
-**Classification.** `human_time_method` is `work_rate`—a recorded work quantity times an explicit
-time-per-unit rate. `human_time_evidence` is `assumed`, not `task_timings`: there are no timing
-observations anywhere in the dataset, and the rate, although evidenced by the recording tool's
-source and default and corroborated by the noop share, is not itself measured for these recordings.
-`human_time_statistic` is `mean`, `human_time_subset` is `all`, `human_attempts` is 100—the
-episode lengths that produce the mean are a real 100-episode sample.
+**Classification.** The duration is a recorded work quantity times an explicit time-per-unit
+rate. It is `assumed`, not `task_timings`: there are no timing observations anywhere in the
+human dataset, and the rate, although evidenced by the recording tool's source and default and
+corroborated by the noop share, is not itself measured for these recordings. The episode lengths
+that produce the mean are a real 100-episode sample.
 
 **Alternative scenarios.** If the recordings used `--fps 10`, human_time halves to 61.9 s; at
 `--fps 3` it rises to 206.3 s. If the pygame loop failed to keep up with 5 fps the true duration is
@@ -190,24 +181,20 @@ achievement metric.
 
 ## Compute
 
-`compute_method` is `params_tokens`: the per-episode mean of `(input_tokens + output_tokens)`
-multiplied by the model's `flops_per_token`. `compute_statistic` is `mean`, `compute_subset` is
-`all`, `ai_attempts` is 10. The recorded per-environment totals were verified against the 260
-retained per-episode records: for all 26 runs the episode `input_tokens`, `output_tokens`,
+Compute is the per-episode mean of `(input_tokens + output_tokens)` multiplied by the model's
+`flops_per_token`, over 10 episodes. The recorded per-environment totals were verified against the
+260 per-episode records: for all 26 runs the episode `input_tokens`, `output_tokens`,
 `num_steps` and `progression` sum or average exactly to the values in `crafter_summary.json`.
 
 **`compute_evidence` is `derived_assumed_inputs` on all 26 rows.** Every row rests on at least one
 substantial assumed input, and the assumptions differ by row rather than in kind: the fifteen rows
 whose model record carries an estimated active-parameter count depend on that prior for the
-coefficient; the twelve vLLM, NVIDIA NIM and xAI rows carry the full-prefix cache assumption; the
+coefficient; the rows credited with caching rest on the cache-minimum and read-price terms set out below; the
 seven Gemini and Grok 4 rows depend on an unmeasured hidden-reasoning quantity; the two vision rows
 depend on an image-position estimate. Which apply to which row is set out in the per-point sections
-below; the CSV `notes` carry only the qualifications that change how a row reads. The
-dataset's own practice settles the classification: across its 1,410 points, `derived_supported_inputs`
-appears on 21 `params_tokens` rows and never once on a row whose model coefficient came from an
-estimated parameter count, against 617 `derived_assumed_inputs` rows that did. Assigning the stronger
-label to a Claude or GPT-5 row while assigning the weaker one to rows whose parameter counts are
-exact published checkpoint totals would have inverted that ordering.
+below. A coefficient from an estimated parameter count is itself an assumed input, so assigning
+`derived_supported_inputs` to a Claude or GPT-5 row while assigning the weaker label to rows whose
+parameter counts are exact published checkpoint totals would invert the ordering.
 
 ### What the counters contain
 
@@ -219,17 +206,35 @@ Anthropic Messages API, `usage.inputTokens` / `usage.outputTokens` for AWS Bedro
 **Cache.** No wrapper sends an Anthropic `cache_control` block, a Bedrock `cachePoint`, or a Gemini
 `cached_content` handle, and `agent.cache_icl` is `False` in every submission used here. Anthropic
 and Bedrock caching is opt-in per request, so for the six Claude runs no caching occurred and the
-counters are the full processed prompt. OpenAI's automatic prompt caching and Gemini's implicit
-caching both require a shared prefix of at least 1,024 tokens (2,048 for Gemini Pro); the only
-prefix shared across calls after the history window fills is the instruction prompt, 424 tokens
-before the 2025-07-18 spelling fix and 425 after, which is below both thresholds, so neither applies
-either. What remains is self-hosted vLLM and the NVIDIA NIM endpoint, where block-level prefix reuse
-is possible and undocumented for these runs, and xAI, whose caching terms are not documented. Those
-twelve rows carry the full-prefix assumption, following the existing dataset's treatment of
-unreported provider caching. **Sensitivity:** if the instruction prefix were served from cache on
-every call after the first, the parameter-multiplication term would fall by 10.5% (Reka Flash 3) to
-28.1% (Grok 3) across the twelve exposed runs. These are scenarios, not corrections; the central
-values are unchanged.
+counters are the full processed prompt. A row's compute is what the task costs run sensibly, with
+caching where the provider offered it, so on the Claude 3.5 Sonnet and Opus 5 rows the 424-token
+instruction prefix, padded to the model's minimum cacheable length (1,024 and 512 tokens), is read
+from cache after the first call, as a cost-minimizing operator would; those rows fall to 0.79 and
+0.85 of the counted total (`research/caching/recompute_cached.py`). Whether padding pays is a per-run
+cost comparison: the padded block is written once, with any write premium, and read at the cached
+rate on every later call, against the 424-token prompt sent fresh on every call. On the Opus 4.5
+rows the 4,096-token minimum with a 1.25x write makes a 250-call episode cost about 107,100
+token-equivalents against 106,000 fresh, so a cost-minimizing operator would not cache and they stay
+as counted.
+
+The rows `research/caching/recompute_remaining.py` credits, on the same comparison: the five OpenAI
+rows (GPT-5 and the GPT-5.6 and GPT-6 Astra runs) pad the prompt to OpenAI's 1,024-token automatic
+minimum, read at a tenth of the input rate, 102 token-equivalents against 424 fresh, so even with
+the 1.25x write GPT-5.6 and later carry the padding pays back within three calls; Gemini 2.5 Flash,
+run 2025-07-22 under Google's implicit caching, pads to the same 1,024 at a tenth with no write
+premium; Reka Flash 3 on self-hosted vLLM and DeepSeek-R1 on the NVIDIA NIM endpoint read the
+unpadded prefix from the server's prefix cache after one write; and Grok 4 does the same, since xAI's
+models page (Wayback capture of 2025-07-12, listing `grok-4-0709`) states that caching "is
+automatically enabled for all requests without user input", with no minimum stated, before the run
+of 2025-07-23. Each of these rows removes 424 tokens per call less the one padded write, and falls to
+0.76 to 0.90 of its counted compute. Two kinds of row stay as counted. The two Gemini 2.5 Pro rows ran
+on 2025-04-25, before Google's implicit caching for 2.5 models. On the four Gemini 3 rows the
+4,096-token minimum read at a tenth costs 410 token-equivalents against 424 fresh: the padded first
+call costs 3,672 extra and each later call saves 14, so caching breaks even at about 255 calls, and on
+these rows' 218 to 302.5 steps the net is within about 1% of the input bill either way, which gives a
+cost-minimizing operator no reason to pad. An earlier version of this note said OpenAI's and Gemini's
+thresholds ruled caching out because the 424-token prompt sits below them; under the cost comparison
+padding to the threshold pays wherever the read is cheap enough.
 
 **Reasoning tokens.** For the Anthropic, Bedrock, OpenAI, vLLM and NIM runs the recorded output
 covers everything generated: Bedrock's `outputTokens` includes extended-thinking tokens (Claude Opus
@@ -248,7 +253,7 @@ supported at `b20b5e18` without `include_thoughts`, so a budgeted run can indeed
 tokens per call. The Grok 4 submission's own README warns that "while this is using the naive agent,
 Grok4 could be reasoning before replying". The per-episode CSV trajectories retain no reasoning text
 and no per-call usage for these runs, so the omitted quantity is not recoverable from the published
-artifacts. Those seven rows' `compute_flops` are lower bounds; the row notes say so.
+artifacts. Those seven rows' `compute_flops` are lower bounds.
 **Sensitivity:** an extra 200 hidden reasoning tokens per call would raise those totals by
 10.9–12.4%; an extra 1,024 per call, the configured budget where one was set, by 56.1–63.4%.
 
@@ -259,7 +264,7 @@ beyond any action string, and its saved trajectory shows one short action per st
 lower-bound clause is applied to `game-balrog-crafter-vlm-gemini25pro`. The run also called a
 different endpoint from the language-only Gemini 2.5 Pro run (see
 [Model assumptions](#model-assumptions)), which is the likeliest place the difference comes from, but
-nothing in the retained record establishes the mechanism.
+nothing in the published record establishes the mechanism.
 
 The input side dominates in every run except the four open reasoning models, so even the 1,024-token
 scenario keeps the affected values inside a factor of 1.7.
@@ -268,7 +273,7 @@ scenario keeps the affected values inside a factor of 1.7.
 reasoning materially. The GPT-5 submission README labels the run "minimal thinking" and states the
 configuration is "as close as possible to the base model with no reasoning", but the reproduction
 command it prints passes no `reasoning_effort`, and the recorded `generate_kwargs` do not contain
-one. The effort setting behind the run therefore cannot be verified from the retained record; the
+one. The effort setting behind the run therefore cannot be verified from the published record; the
 10.80 output tokens per call are consistent with the minimal label.
 
 ### Harness revisions in force
@@ -277,15 +282,13 @@ The 26 runs span 2024-11-11 to 2026-02-25 and no single harness revision produce
 `b7afe79e` is the revision **inspected** for this note, not the code behind any run: it is dated
 2026-04-09, after every submission, and for the Gemini rows it carries the opposite token accounting
 to the one those rows depend on. Each row's `source_record` therefore names the submission date from
-its `metadata.yaml` and the newest harness commit available at that date; the full 46-commit history
-is retained at `agent-work/sources/balrog/balrog-harness-commits.json`.
+its `metadata.yaml` and the newest harness commit available at that date.
 
-Two consequences are worth stating rather than leaving implicit. Five submissions dated 2024-11-11
+Five submissions dated 2024-11-11
 predate the repository's first public commit `fba89e2` (2024-11-21) and were run on pre-release code,
 which those rows' `source_record` says. The three AWS Bedrock submissions (2026-02-24) predate the
 Bedrock client's merge at `bc2b7ff8` (2026-03-16), so they too ran code that was not in the
-repository at their date; that one is recorded here and in their per-point sections rather than in
-the CSV.
+repository at their date.
 
 What is constant across every revision, checked commit by commit:
 
@@ -315,8 +318,7 @@ count or the work unit.
 Two submissions send one rendered 256x256 frame per step alongside the text
 (`agent.max_image_history: 1`, `envs.crafter_kwargs.size: [256, 256]`). The reported `input_tokens`
 bundle those image positions with text, so `tokens` subtracts an estimate of them while
-`compute_flops` retains them, per the dataset's rule that `tokens` is text-only and FLOPs cover all
-processed positions:
+`compute_flops` keeps them, because `tokens` is text-only and FLOPs cover all processed positions:
 
 - `game-balrog-crafter-vlm-claude35sonnet`: 1,955 frames x (256 x 256 / 750) = 170,830.5 positions
   removed from text, 4.3% of the input.
@@ -330,30 +332,27 @@ runs, the vision run uses 206 more input tokens per call, more than the 87 estim
 the remainder is different episodes and seeds, so the residual does not sharpen the estimate.
 
 `tokens_accounting` on these two rows is `decoder_processed` rather than `input_output`, because the
-stored quantity is text positions with the image positions removed, which is what that value
-describes and what `input_output` does not. The existing dataset's image-bearing rows leave image
-positions inside an `input_output` or `source_total` count, so this is a departure from its practice
-in favour of the COLUMNS definition; a schema owner may prefer consistency instead.
+stored quantity is text positions with the image positions removed.
 
 ### Failed calls
 
 `execute_with_retries` retries up to `max_retries` times on exception and contributes no tokens for
 a call that raised. A call rejected before dispatch consumed nothing, but a call that timed out at
 60 s after the provider began generating did consume work that is not counted. The submissions
-retain no error logs, so this residual is not quantifiable; it pushes in the same direction as the
+include no error logs, so this residual is not quantifiable; it pushes in the same direction as the
 missing reasoning tokens.
 
 ## Model assumptions
 
-Fifteen rows reuse model records from the existing dataset with their shared coefficients unchanged:
+Fifteen rows use model records shared with other rows in the dataset, with their shared coefficients:
 `deepseek-r1`, `llama-3.1-8b-instruct`, `llama-3.3-70b-instruct`, `mistral-nemo-2407`, `phi-4`,
 `claude-3-5-sonnet-20240620`, `claude-3-5-haiku-20241022`, `claude-opus-4-5`, `gpt-5`, `grok-3-beta`,
 `grok-4`, `gemini-2.5-flash`, `gemini-3-pro`, `gemini-3-flash-preview`, `gemini-3.1-pro-preview`.
 
 The endpoint each run actually called was read from the `client.model_id` written into all ten of its
 per-episode records, which the harness writes at run time, rather than from the run-level
-`summary.json` or the README; every row's `source_record` names it. Three reuses involve an alias
-rather than an exact string match, and are recorded here so a reviewer can check them: the Grok 3 run
+`summary.json` or the README; every row's `source_record` names it. Three involve an alias
+rather than an exact string match: the Grok 3 run
 calls `grok-3-latest` where the dataset record is `grok-3-beta`; the Gemini 3 Pro run calls
 `gemini-3-pro-preview` where the record is `gemini-3-pro`; the Mistral run loads
 `mistralai/Mistral-Nemo-Instruct-2407` where the record is the API alias `open-mistral-nemo-2407` with
@@ -362,8 +361,7 @@ directory is named `20240410_...`, which its own `metadata.yaml` and the reposit
 both date to 2025-04-10; the original January 2025 R1 is the only R1 that existed then, so the
 `deepseek-r1` record applies rather than R1-0528.
 
-Two upstream labelling errors are worth recording because they would mislead anyone joining on the
-directory name. The `metadata.yaml` of both Claude 3.5 Sonnet submissions names
+Two upstream labeling errors would mislead anyone joining on the directory name. The `metadata.yaml` of both Claude 3.5 Sonnet submissions names
 "Claude-3.5-Sonnet-2024-10-22" while the recorded configuration and all ten per-episode records say
 `claude-3-5-sonnet-20240620`; the recorded configuration wins. The READMEs of both Claude 3.5 Sonnet
 submissions print `client.model_id=gpt-4o-mini-2024-07-18` in their reproduction command, which is a
@@ -387,27 +385,25 @@ named in that row's `source_record` and the relationship in the model record's `
 the 100B active prior identical across the two rows, which is what matters for the arithmetic. The
 unexplained residue is that the two endpoints reported output tokens two orders of magnitude apart
 (1.74 against 600.63 per call) on the same snapshot; the changelog does not account for that, and
-nothing in the retained record does either.
+nothing in the published record does either.
 
-A fifteenth reuse is `phi-4`, which the dataset already carries at a rounded 14,000,000,000 active
-parameters. The checkpoint's exact `safetensors` total is 14,659,507,200, 4.7% higher, but the folder
-rule is that a reused `model_id` keeps identical shared assumptions, so the row uses the existing
-28,000,000,000 FLOPs per token unchanged.
+`phi-4` is carried at a rounded 14,000,000,000 active parameters. The checkpoint's exact
+`safetensors` total is 14,659,507,200, 4.7% higher, but a shared `model_id` keeps identical
+assumptions across rows, so the row uses the shared 28,000,000,000 FLOPs per token.
 
-Seven new records are added in `candidates/balrog/models.csv`. Five are open-weight models whose
+Seven model records are specific to these rows. Five are open-weight models whose
 active parameter count is the published `safetensors` total from the model card, taken as `reported`:
 Llama-3.2-1B-Instruct 1,235,814,400; Llama-3.2-3B-Instruct 3,212,749,824; Qwen2.5-7B-Instruct
 7,615,616,512; DeepSeek-R1-Distill-Qwen-32B 32,763,876,352; Reka Flash 3 20,905,482,240. These
 totals include embedding parameters, matching how the existing dataset records exact checkpoint
 counts for Llama 2 70B, Swallow and Qwen2.5-Math-1.5B. Where the dataset instead carries a rounded
-nominal count for a model this batch reuses, that record is left alone; the two conventions coexist
-in the dataset already.
+nominal count for a shared model, that record is used as it stands; the two conventions coexist.
 
 Two are closed models with `estimated` counts transferred from priors the dataset already uses:
 
 - `claude-haiku-4-5`, 20B active, transferred from the Haiku-class prior applied to Haiku 3 and
   Haiku 3.5. Anthropic discloses nothing about Haiku 4.5's size, and Haiku 4.5 is a substantially
-  more capable model than Haiku 3.5, so this is the weakest parameter assumption in the batch. A
+  more capable model than Haiku 3.5, so this is the weakest parameter assumption in this note. A
   40B active size would double `game-balrog-crafter-claudehaiku45` to 3.5e16 FLOPs. The prior is
   internally consistent across three Haiku generations but not across vendors at the same tier: the
   dataset puts Gemini 2.5 Flash and Gemini 3 Flash, Haiku 4.5's rough peers, at 40B.
@@ -435,18 +431,14 @@ achievement counters with the same definition, so no `different_assessment`; bot
 recorded attempt, so no `different_attempt_selection`; the episode-cap difference is measured above
 at 0.05 points and is described in this note rather than flagged.
 
-**A specification gap, surfaced rather than forced.** The 2.86-fold difference in realized play
-described under [Work unit](#work-unit) is a real feature of the comparison and `comparison_issues`
-has no value for it. `different_task` does not fit: the task definition, inputs, cap and termination
-rule are identical, and the difference is an outcome of how the two sides play rather than a
-difference in what they were asked to do. Forcing `different_task` would also collide with its own
-definition, which is about task content and quantities of work as specified. The dataset has met this
-shape before in the Pokemon Crystal row, where the AI's completed playthrough and the human estimate
-also cover different realized amounts of play. This is left for the schema owner; meanwhile the
-number is in every row's `notes` and the matched-step recomputation is in `performance_evidence` on
-the rows where it changes the reading.
+The 2.86-fold difference in realized play described under [Work unit](#work-unit) is a real
+feature of the comparison, and `comparison_issues` has no value for it. `different_task` does not
+fit: the task definition, inputs, cap and termination rule are identical, and the difference is an
+outcome of how the two sides play rather than a difference in what they were asked to do. The
+Pokemon Crystal row has the same shape: the AI's completed playthrough and the human estimate cover
+different realized amounts of play.
 
-One difference is worth a reviewer's attention even though it is not a flag: the human experts had
+One further difference is not a flag: the human experts had
 "several hours of practice" at Crafter, while every model plays zero-shot with no prior episode in
 context. BALROG supports in-context demonstrations but none of these submissions used them
 (`agent.max_icl_history` is unused with `agent.type: naive`/`robust_naive`/`robust_cot`). That is a
@@ -456,7 +448,7 @@ property of the compared systems rather than of the task conditions, so it is st
 ## Chance floor
 
 Five rows score close enough to a uniform-random policy that the question has to be asked. All 26
-are included; five are flagged in `notes`.
+are included.
 
 **The floor is 10.35%.** The Crafter paper's own random column (arXiv:2109.06780v2 Table B.1,
 "success rates on Crafter without rewards") gives the 22 per-achievement rates for a random policy,
@@ -504,20 +496,19 @@ Every one rejects the uniform-random null at corrected p below 1.3e-4. They hunt
 zombies, which random play does in 0.4% and 0.1% of episodes, and three of the five build a table.
 What pulls the aggregate down is the other side of the ledger: they rarely choose Sleep, so they
 forfeit `wake_up`, which random play collects 93.6% of the time. The per-episode achievement counters
-that support this are retained in `agent-work/sources/balrog/balrog-crafter-episodes.csv`.
+that support this are in the submissions' per-episode records.
 
 This is not the situation where a benchmark score at the guessing floor has no internal structure to
 inspect. Here the decomposition is published and it separates playing from mashing. The `below`
 labels are unaffected either way: the five sit 14 to 21 combined standard errors below the human
 63.18%.
 
-**Harness default actions.** The retained `failed_candidates` field records calls whose output
+**Harness default actions.** The per-episode `failed_candidates` field records calls whose output
 contained no parseable action, which the harness replaces with a default Noop while still charging
 the model call. phi-4 is the extreme case at 35.6% of 2,116 calls, so about a third of its play is
 the harness rather than the model; mistral-nemo is 22.9%, Llama-3.2-3B 19.8%, Reka Flash 3 14.6%,
 Grok 4 12.4%, Qwen2.5-7B 10.1%, and every other run is under 11%. Every run's rate is in its
-per-point section below and in `agent-work/sources/balrog/balrog-crafter-episodes.csv`; the three flagged rows
-above 10% also carry it in the CSV `notes`, beside the floor flag it qualifies.
+per-point section below.
 
 ## Environments excluded
 
@@ -534,10 +525,10 @@ reached a given dungeon or experience level goes on to win, built from the NLD-N
 that it did 1.76% of what a human does. And no human duration is available at this unit: NLD-NAO's
 per-game metadata does include a `realtime` field in seconds, but the Dungeons and Data paper
 (arXiv:2211.00539) reports only episode counts, scores and turns for its 1,511,228 human games, not
-any duration statistic, and alt.org's public xlogfiles returned 404 on every path tried on
+any duration statistic, and alt.org's public xlogfiles were unreachable on
 2026-09-13. Converting the AI's work unit to a human one would also need per-game time-to-depth data
 rather than whole-game durations, since the agents die on dungeon levels 1–4 while the median NAO
-game runs 3,766 turns. Revisit if the NAO xlogfile becomes reachable.
+game runs 3,766 turns.
 
 **BabyAI.** The BabyAI paper (arXiv:1810.08272) uses a *simulated* human teacher throughout; its
 "human" references are all to that simulation or to motivation. No human play timings or scores.
@@ -558,7 +549,7 @@ The submissions repository holds 44 submission directories at commit
 `32574bb7d41256e2726899586ca1468a91cfc49f`: 34 under `submissions/LLM/` and 10 under
 `submissions/VLM/`. Disposition of every one:
 
-- **26 drafted**, one Crafter row each. These are exactly the submissions that write
+- **26 used**, one Crafter row each. These are exactly the submissions that write
   per-environment summary files; each `crafter/crafter_summary.json` carries `input_tokens`,
   `output_tokens`, `average_steps`, `episodes_played` and `progression_percentage`, and each is
   accompanied by ten per-episode records.
@@ -578,33 +569,34 @@ The submissions repository holds 44 submission directories at commit
   `VLM/20241115_naive-Qwen2-VL-72B-Instruct` both name a different checkpoint), so their model
   identity would need resolving even if tokens appeared.
 
-Across environments, the 26 drafted submissions also carry token counters for NetHack, MiniHack,
+Across environments, the 26 submissions also carry token counters for NetHack, MiniHack,
 BabyAI, TextWorld and Baba Is AI—154 model-by-environment records in total, of which 26 are
-drafted here. The other 128 are excluded on the human side, for the reasons in
+used here. The other 128 are excluded on the human side, for the reasons in
 [Environments excluded](#environments-excluded), not for want of compute evidence.
 
 ## Reproduction
 
     python3 research/balrog/extract_crafter_human.py \
         --dataset <unzipped crafter_human_dataset>/dataset \
-        --out agent-work/sources/balrog/crafter-human-episodes.csv
+        --out <crafter-human-episodes.csv>
 
     python3 research/balrog/simulate_random_floor.py \
-        --out agent-work/derived/balrog/crafter-random-floor.json
+        --out <crafter-random-floor.json>
 
     python3 research/balrog/build_balrog_rows.py \
-        --sources agent-work/sources/balrog \
-        --dataset-models "<dataset>/models.csv" \
-        --candidate-models candidates/balrog/models.csv \
+        --sources <source-dir> \
+        --dataset-models models.csv \
+        --candidate-models models.csv \
         --points-out <fresh dir>/points.csv \
         --calc-out   <fresh dir>/balrog-crafter-calculations.json
 
-The build script asserts the per-episode records against the environment summaries before computing
-anything, and writes every input, intermediate and result to the calculation JSON retained at
-`agent-work/derived/balrog/balrog-crafter-calculations.json`; it uses the standard library only and is
-deterministic. The extraction script needs `numpy`; the floor simulation needs `numpy` and `crafter`
-(tested with 1.8.3) and, as its own output records, is not bit-reproducible, which is why its result
-corroborates the published floor rather than supplying it.
+`<source-dir>` holds the submissions' summary, per-episode and metadata files from the commit
+above. The build script asserts the per-episode records against the environment summaries before
+computing anything, and writes every input, intermediate and result to the calculation JSON; it
+uses the standard library only and is deterministic. The extraction script needs `numpy`; the
+floor simulation needs `numpy` and `crafter` (tested with 1.8.3) and, as its own output records,
+is not bit-reproducible, which is why its result corroborates the published floor rather than
+supplying it.
 
 ## Per-point inputs and arithmetic
 
@@ -871,3 +863,20 @@ Per episode: 664,401.9 processed positions, of which 598,844.1 are text (`tokens
 `compute_flops` = 200000000000 x 664,401.9 = 1.3288e+17.
 
 Progression 37.273% +/- 4.627 against the human 63.182% +/- 1.535: shortfall 25.909 points, 5.32 combined standard errors, so `below`. At a matched budget of 254.1 steps the human score is 48.73% +/- 0.66, and human_time covers 2.4 times more play than compute_flops. 5.80 combined standard errors above the random floor.
+
+<a id="september-2026-submissions"></a>
+
+## Crafter, September 2026 submissions
+
+`balrog-ai/experiments` gained five LLM submissions in commits `a69d2f4917` (2026-09-18) and `bec7763305` (2026-09-20), head `bf4b8395b8`: GPT-6 Astra, GPT-5.6 Sol, GPT-5.6 Luna, GPT-5.6 Terra and Claude Opus 5, all at max reasoning effort under the naive agent, all with `crafter_summary.json` token counters. No other LLM or VLM submission follows the 2026-02-25 ones. The rows follow the construction above: one Crafter episode, compute = mean (input + output) tokens per episode × FLOPs per token × (1 + attention ratio at the 3,000-token context), human time and baseline from the 100 recorded expert episodes (mean 63.18% ± 1.53). `build_balrog_sept2026.py` builds them.
+
+| Run | Model | Progression (%) | Ratio to human | Tokens per episode | FLOPs | Label | List cost per episode (USD) |
+|---|---|---:|---:|---:|---:|---|---:|
+| 20260918_naive_gpt-6-astra-max | gpt-6-astra | 76.82 | 1.216 ± 0.064 | 892,778 | 5.47e17 | above | 15.01 |
+| 20260920_naive_claude-opus-5-max | claude-opus-5 | 68.18 | 1.079 | 734,750 | 1.52e17 | match | 6.58 |
+| 20260918_naive_gpt-5.6-sol-max | gpt-5-6-sol | 55.91 | 0.885 ± 0.066 | 442,778 | 1.36e17 | match | 3.02 |
+| 20260918_naive_gpt-5.6-luna-max | gpt-5-6-luna | 55.45 | 0.878 ± 0.073 | 712,820 | 1.22e16 | match | 0.40 |
+| 20260920_naive_gpt-5.6-terra-max | gpt-5-6-terra | 55.00 | 0.871 ± 0.081 | 588,044 | 2.48e16 | match | 3.27 |
+
+The ratio's standard error propagates both scores' standard errors. Sol, Luna and Terra sit 0.53, 0.38 and 0.25 standard errors above the 0.85 match edge; the Luna row is the task's cheapest at or above the human. All five ran through the GitHub Copilot enterprise endpoint (`client_name: capi`), a client that is not in the public BALROG harness. Each run's README gives "8,192 output tokens including reasoning", and the 385 (Astra) to 918 (Luna) output tokens per call fit reasoning being counted. No prompt caching applies: the only prefix shared across calls is the 425-token instruction block, below the 1,024-token automatic-caching threshold. Cost is at list rates on the run date, all input uncached. The input columns are blank on these rows.
+

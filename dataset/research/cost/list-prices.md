@@ -1,11 +1,8 @@
 # Shared list-price table for cost backfills
 
-*Created 2026-09-13 14:12.*
-*Last revised 2026-09-13 18:55 (OpenAI cache-write charge on GPT-5.6 and later).*
-
 ## TL;DR
 
-`list-prices.csv` carries 313 rows covering all 285 model records in the two registries — one row
+`list-prices.csv` carries 313 rows covering 285 model records — one row
 per (model, provider, price period). **152 models have a published per-token list price**; 36 are
 open weights the row's own source ran on a self-hosted endpoint and 95 were never sold through a
 per-token API, so both get a row with blank prices and a stated reason. Two more (Whisper tiny.en
@@ -21,7 +18,7 @@ non-thinking $0.60) and Alibaba's Qwen-Plus and Qwen-Turbo (thinking $4.00 again
 against $0.20). Everywhere else reasoning tokens sit inside the output counter and bill at the
 output rate.
 
-## What a backfill agent must know before pricing anything
+## What to know before pricing anything
 
 1. **Pick the row whose `price_sheet_start` <= run date and whose `price_sheet_end` is blank or >=
    run date.** A blank end means the sheet was still in force at retrieval (2026-09-13).
@@ -43,7 +40,7 @@ output rate.
    **OpenAI charges 1.25x base input on GPT-5.6 and later only** — the seven rows for
    `gpt-5-6-sol`, `gpt-5-6-terra`, `gpt-5-6-luna` and `gpt-6-astra`. Every other OpenAI row, and
    every row from every other provider, charges nothing to write, and the blank cell says so.
-   `research/cost/openai-cache-write.md` has the dated evidence and the exposure.
+   [openai-cache-write.md](openai-cache-write.md) has the dated evidence and the exposure.
 6. **Long-context surcharges are real and are in `long_context_rule`**, not in the price columns.
    Google tiers Pro-class models at a 200k-prompt boundary (128k on the 1.5 generation); xAI tiers
    every current model at 200k; OpenAI's 2026 models bill a long-context variant at 2x standard;
@@ -197,7 +194,7 @@ call — `research/balrog.md` and `research/gaia.md` both establish exactly this
 runs, which means those rows' input is gross and must be priced gross. Caching arrived with the
 2024-08-14 public beta (Claude 3.5 Sonnet and Claude 3 Haiku) and reached Claude 3 Opus and Claude
 3.5 Haiku later that autumn; Claude 3 Sonnet never got it, and Claude 2.x had neither caching nor a
-Batch API. Those availability dates come from the feature announcements rather than from a retained
+Batch API. Those availability dates come from the feature announcements rather than from a captured
 price sheet, so treat a cache rate on a mid-2024 Claude row as needing a check against the run's own
 usage counters. The Batch API arrived 2024-10-08 at 50%.
 Extended-thinking tokens are inside `output_tokens` and bill at the output rate. Claude 4.6 and
@@ -299,16 +296,15 @@ cached and uncached input.
 
 - **The Mistral 2402/2411 and Small 3 figures, and the Grok 2/3/4 and Kimi K2/K2.5 figures, rest on
   dated secondary sources**, because the first-party pages have dropped them and the archived xAI
-  and Moonshot pages render their tables client-side, so the archived HTML carries no numbers. Each
-  is listed in `agent-work/sources/cost/live/secondary-price-points-2026-09-13.md` with what corroborates it.
-- **`gpt-3-davinci-175b` is the one price I would not lean on.** The 2023-06 sheet lists InstructGPT
+  and Moonshot pages render their tables client-side, so the archived HTML carries no numbers.
+- **`gpt-3-davinci-175b` is the weakest price in the table.** The 2023-06 sheet lists InstructGPT
   Davinci at $0.02/1K and does not name the base `davinci` endpoint separately; the launch-era rate
   of $0.06/1K is not retrieved. The row says so.
 - **Third-party size-bucket rates assigned to models no registry row places at a host** (Gemma is
   the clearest case, and it is left unpriced for that reason) are a convenience, not evidence about
   what any run cost. Every such row says which bucket it came from.
 - **`o1-mini`'s 2025-01-31 reprice date is inferred** from the alignment of the o-series mini tier
-  when o3-mini launched. It is not corroborated by Cost-of-Pass: that experiment's retained
+  when o3-mini launched. It is not corroborated by Cost-of-Pass: that experiment's
   records price o1-mini at $3.00/$12.00 while pricing o3-mini at $1.10/$4.40 in the same March
   2025 runs, most likely a stale hardcoded rate in its config, so those records neither confirm
   nor date the change. The 2024-12-20 capture establishes the earlier $3/$12 directly; the
@@ -322,23 +318,19 @@ settle it for `gpt-4-0314`: 1,546 HCAST runs bill at 60.76 USD per million count
 which exceeds the 8K tier's output price and so cannot be produced by any mix of input,
 cached and output tokens at that tier, and which sits 1.3% above the 32K tier's input
 price with the residual accounted for by a 1% output share. HCAST tasks need the long
-context, so the 32K deployment is also what the runs would have used. The row moved to
-$60 and $120 on 2026-09-16. Only the six METR `gpt-4-0314` rows read this card and all
-six carry METR's own reported `ai_cost_usd`, so no value in `points.csv` moves with it.
+context, so the 32K deployment is also what the runs would have used. The row carries
+$60 and $120. Only the six METR `gpt-4-0314` rows read this card and all six carry
+METR's own reported `ai_cost_usd`, so no value in `points.csv` depends on it.
 `gpt-4-0613` and `gpt-4-original-unspecified` keep the 8K tier: no comparable billing
 exists for them, and `gpt-4-original-unspecified` names an unidentified deployment.
 
 ## Reproducing
 
 ```
-python3 research/cost/build_list_prices.py \
-    "../AI Compute vs Human Time/dataset/models.csv" \
-    models.csv \
-    research/cost/list-prices.csv
+python3 cost/build_list_prices.py MODELS_CSV MODELS_CSV cost/list-prices.csv
 ```
 
-The script holds the price spec inline and reads the two registries only to fix the model list and
-its ordering; it writes a new CSV and touches nothing else. Any model in either registry that the
-spec does not name gets a blank-price row rather than being silently dropped, so the output always
-has every model_id. Retained price sheets are under `agent-work/sources/cost/`, with `agent-work/sources/cost/PROVENANCE.md`
-mapping every file to its URL and capture date.
+The script holds the price spec inline, with the source URL for every figure, and reads the model
+registry arguments only to fix the model list and its ordering; it writes a new CSV and touches
+nothing else. Any model that the spec does not name gets a blank-price row rather than being
+silently dropped, so the output always has every model_id.

@@ -1,0 +1,30 @@
+model_id,input_usd_per_m,cache_read_usd_per_m,output_usd_per_m,fresh_ceiling_usd_per_m,cache_read_ceiling_usd_per_m,output_ceiling_usd_per_m,rates,source_url
+claude-fable-5-1,10,0.25,50,20,0.25,50,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-fable-5-2,8,0.2,40,16,0.2,40,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-opus-5-5,4,0.2,20,8,0.2,20,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-sonnet-5-5,2,0.1,10,4,0.1,10,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-haiku-5-5,0.1,0.01,0.5,1.0,0.05,2.5,short-prompt rates; ceiling at the over-100k rates with fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-opus-5,5,0.5,25,10,0.5,25,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-fable-5,10,1.0,50,20,1.0,50,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-opus-4-8,5,0.5,25,10,0.5,25,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+claude-sonnet-5,2,0.2,10,4,0.2,10,standard; ceiling fresh at 1 h cache write,https://web.archive.org/web/20261115113058/https://platform.claude.com/docs/en/about-claude/pricing
+gpt-6-astra,10,1.0,50,25,1.0,50,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-6-sol,2,0.2,10,5,0.2,10,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-6-1-sol,2,0.1,10,5,0.1,10,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-6-1-terra,1,0.05,5,2.5,0.05,5,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-6-luna,0.1,0.01,0.5,0.25,0.01,0.5,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-6-2-astra,8,0.4,40,20,0.4,40,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261127101135/https://developers.openai.com/api/docs/pricing
+gpt-6-2-sol,2,0.1,10,5,0.1,10,standard; ceiling fresh at 12 h cache write,https://web.archive.org/web/20261127101135/https://developers.openai.com/api/docs/pricing
+gpt-5-6-sol,4,0.4,20,5,0.4,20,promotional through 2026-11-30; ceiling fresh at cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-5-6-terra,2,0.2,12,2.5,0.2,12,standard; ceiling fresh at cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-5-6-luna,0.2,0.02,1.2,0.25,0.02,1.2,standard; ceiling fresh at cache write,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gpt-5-4-mini,0.75,0.075,4.5,0.75,0.075,4.5,standard; no cache-write rate listed,https://web.archive.org/web/20261115230953/https://developers.openai.com/api/docs/pricing
+gemini-4-carbon,2,0.1,10,2,0.1,10,"introductory through 2026-11-30; implicit caching, no write charge",https://web.archive.org/web/20261116034023/https://aistudio.google.com/docs/pricing
+gemini-4-argon,2,0.1,10,2,0.1,10,"introductory through 2026-11-30; implicit caching, no write charge",https://web.archive.org/web/20261116034023/https://aistudio.google.com/docs/pricing
+gemini-4-neon,3,0.15,15,3,0.15,15,"standard; implicit caching, no write charge",https://web.archive.org/web/20261127052448/https://aistudio.google.com/docs/pricing
+gemini-4-hydrogen,1.5,0.075,7.5,1.5,0.075,7.5,"standard; implicit caching, no write charge",https://web.archive.org/web/20261127052448/https://aistudio.google.com/docs/pricing
+gemini-3.1-pro-preview,2,0.2,12,4,0.4,18,prompts up to 200k; ceiling at the over-200k rates,https://web.archive.org/web/20261116034023/https://aistudio.google.com/docs/pricing
+gemini-3-8-flash,0.75,0.075,3.75,0.75,0.075,3.75,introductory through 2026-12-31,https://web.archive.org/web/20261116034023/https://aistudio.google.com/docs/pricing
+grok-4-7,2,0.5,6,4,1.0,12,prompts under 200k; ceiling at the long-context rates,https://docs.x.ai/developers/pricing (live page read 2026-12-16; the 2026-11-14 Internet Archive capture renders no price table)
+grok-4-6,2,0.5,6,4,1.0,12,prompts under 200k; ceiling at the long-context rates,https://docs.x.ai/developers/pricing (live page read 2026-12-16; the 2026-11-14 Internet Archive capture renders no price table)
+grok-4-5,2,0.3,6,4,0.6,12,prompts under 200k; ceiling at the long-context rates,https://docs.x.ai/developers/pricing (live page read 2026-12-16; the 2026-11-14 Internet Archive capture renders no price table)

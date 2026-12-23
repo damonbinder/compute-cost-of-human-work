@@ -1,15 +1,12 @@
 # Active-parameter priors for Google, xAI and other closed models
 
-*Created 2026-09-13 11:56.*
+Scope: every Google and xAI row in `models.csv` at the time of the review, plus
+every other row whose `active_parameters_basis` is `estimated` and whose company
+is neither OpenAI nor Anthropic. These are proposals; where one differs from
+`models.csv`, the value applied is in `accepted-priors.csv`. Machine-readable
+version in `google-xai-others-proposals.csv`.
 
-Scope: every Google and xAI row in `../../models.csv` and
-`../../../AI Compute vs Human Time/dataset/models.csv`, plus every other row
-whose `active_parameters_basis` is `estimated` and whose company is neither
-OpenAI nor Anthropic. Proposals only — neither `models.csv` is edited here.
-Machine-readable version in `google-xai-others-proposals.csv`. Retained source
-extracts in `agent-work/sources/model-priors/google-xai-others/`.
-
-## TL;DR
+## Summary
 
 Nothing in scope is disclosed. Google has never published a parameter count for
 any Gemini model above Nano-2, xAI has published one only for Grok-1 and Grok-2,
@@ -64,12 +61,12 @@ Ranked, best first.
    the only quantitative public claim that exists, and for Grok 4.20, Grok 4.3
    and Grok 4.5 the underlying evidence is Elon Musk stating a number on X.
    Treating a Musk post as a disclosure is uncomfortable, but it is a statement
-   by the developer about its own model, and Epoch records it as such. I follow
-   Epoch and mark it B, not A.
+   by the developer about its own model, and Epoch records it as such. Following
+   Epoch, it is graded B, not A.
 4. **Within-provider price ladders.** Input price tracks prefill, which is
    compute-bound and roughly linear in active parameters. The margin term does
    not cancel between providers or across years, but it partly cancels within
-   one provider's ladder at one date. I use only within-ladder ratios, and never
+   one provider's ladder at one date. Only within-ladder ratios are used, and never
    as better than one-significant-figure evidence.
 5. **Decode throughput against memory bandwidth.** A decode step must stream the
    active weights out of HBM, so `N_active <= K * BW * eta / (bytes_per_param *
@@ -80,7 +77,7 @@ Ranked, best first.
 6. **Family and peer transfer.** What the dataset already does. Explicitly the
    weakest, and the grade-C default.
 
-### What I refuse to use
+### What is not used
 
 Content-farm articles asserting parameter counts. Searching for Gemini 3 Pro's
 size returns confident claims of 1.5T, 1.8T and "approximately 200 billion
@@ -156,9 +153,8 @@ Grok 3, Grok 4 and Grok 4.20 propagates an architecture nobody builds any more.
 
 ### Reported-basis open models already in the registries
 
-Listed because the brief asks for them as the reference class, and because they
-are the rows a reader should compare any proposal against. No changes proposed to
-any of these.
+Listed as the reference class, the rows a reader should compare any proposal
+against. No changes are proposed to any of these.
 
 | model_id | Total (B) | Active (B) | In registry as |
 |---|---|---|---|
@@ -175,18 +171,14 @@ any of these.
 | reka-flash-3 | 20.9 | 20.9 (dense) | reported |
 | gemma-2-9b-it, gemma-2-27b-it, gemma-3-27b-it | dense | 9.2 / 27.2 / 27.0 | reported |
 
-Two models named in the brief are absent from both registries: **Kimi K3**
-(Epoch: 2.8T total, 104B active, Speculative, 2026-07-16) and any **Reka** model
-other than Reka Flash 3. If Kimi K3 rows are added later, 104B active is the
-number to use, grade C.
+**Kimi K3** (Epoch: 2.8T total, 104B active, Speculative, 2026-07-16) takes 104B
+active, grade C.
 
 ---
 
 ## Google
 
-Everything Google has ever disclosed about Gemini sizes is in
-`agent-work/sources/model-priors/google-xai-others/google-architecture-disclosures.md`.
-The short version: Gemini 1.0 is "Transformer decoders" with Nano-1 at 1.8B and
+Everything Google has ever disclosed about Gemini sizes, in short: Gemini 1.0 is "Transformer decoders" with Nano-1 at 1.8B and
 Nano-2 at 3.25B and no other number; Gemini 1.5 Pro is sparse MoE; Gemini 1.5
 Flash is a *dense* transformer decoder online-distilled from "the much larger"
 1.5 Pro; Flash-8B is "single-digit billion parameter" and officially 8B; Gemini
@@ -218,10 +210,10 @@ Preview serves at 128 output tokens/s and Gemini 2.5 Pro at 120.7. On TPU v6e
 (1.64 TB/s HBM) sharded 16 ways at 70% achieved bandwidth, 128 tokens/s implies
 at most 143 GB of weights streamed per token, or 143B parameters at fp8. On
 Ironwood (7.37 TB/s) sharded 8 ways the same speed implies at most 322B. The
-bound moves by more than a factor of two on an assumption about K that I cannot
-observe, so it constrains Gemini Pro to "somewhere between 70B and 320B" and no
-better. It does usefully exclude a 1T-active reading, and it is the reason I am
-comfortable that the Pro prior is the right order of magnitude.
+bound moves by more than a factor of two on an assumption about K that cannot be
+observed, so it constrains Gemini Pro to "somewhere between 70B and 320B" and no
+better. It does usefully exclude a 1T-active reading, and it supports the Pro
+prior as the right order of magnitude.
 
 ### gemini-1.0-pro-001 — hold 70B, widen to 20-200B, grade C
 
@@ -242,9 +234,8 @@ Grok-2 at 115B active and DeepSeek-V3 at 37B active — a 3x spread with Gemini 
 Pro sitting between them on capability. Google's own MoE precedent is relevant
 and pushes up: GLaM (2021) ran 1.2T total with 97B activated per token, so a
 100B-active Google MoE is not an extrapolation for Google the way it is for
-DeepSeek. I would keep 100B and widen the sensitivity, which is currently stated
-as "factor two" in some rows and 30-300B in others. 35-250B is my read and it
-should be stated identically on every Pro row.
+DeepSeek. The proposal keeps 100B and widens the sensitivity, which was stated
+as "factor two" in some rows and 30-300B in others, to 35-250B on every Pro row.
 
 ### gemini-1.5-flash-001, -002 — hold 27B, narrow to 12-40B, upgrade to grade B
 
@@ -272,7 +263,7 @@ front-end is not counted.
 
 ### gemini-2.0-flash-001, gemini-2.5-flash, gemini-2.5-flash-preview-05-20 — 40B to 25B, range 10-55B, grade C
 
-This is the change I am most confident in. The 40B prior was transferred from
+This is the best-supported change in the set. The 40B prior was transferred from
 DeepSeek-V3 (37B) and Mixtral 8x22B (39B), the two largest-active disclosed MoEs
 of 2024. Three years on, the disclosed models that actually occupy the Flash
 price and speed band are smaller: MiniMax-M2 10B, DeepSeek-V4-Flash 13B,
@@ -301,8 +292,8 @@ anything from 70B to 320B depending on sharding. Hold at 100B.
 
 ### gemini-3-pro, gemini-3.1-pro-preview, gemini-3.1-pro-preview-customtools, gemini-3-deep-think-preview — 100B to 130B, range 50-320B, grade C
 
-A 1.3x uplift, below the threshold at which I would flag it as a change, and I
-want to be clear it is below the resolution of the evidence too. Holding all four
+A 1.3x uplift, below the threshold for flagging a change, and below the
+resolution of the evidence too. Holding all four
 at 100B is defensible. The case for moving is that the top of the disclosed
 reference class moved: the largest disclosed active count went from 37B in 2024
 to 95-104B in 2026, on 2.4-2.8T-total models. Gemini 3 Pro is a 2026 closed
@@ -322,8 +313,8 @@ between generations: Gemini 3 Flash launched at $0.50/1M input against 2.5
 Flash's $0.30, and Gemini 3.5 Flash sits at $1.50/$9.00, above Gemini 2.5 Pro.
 The 3.x ladder anchored on a 130B Pro puts Flash at about 33B. Gemini 3 Flash
 serves at 218 tokens/s and 3.5 Flash at 221, both slower than 2.5 Flash's ~280,
-which is what you expect if the Flash tier grew. 40B is the top of the range I
-would defend but it is inside it, and the 1.6x gap between the 2.x Flash proposal
+which is what you expect if the Flash tier grew. 40B is the top of the defensible
+range but it is inside it, and the 1.6x gap between the 2.x Flash proposal
 and the 3.x Flash proposal is itself a claim the evidence supports.
 
 The Gemini 3 Flash model card's "based on Gemini 3 Pro" establishes lineage, not
@@ -365,7 +356,7 @@ reference class, with 62% of active parameters in the shared MLP.
 Both currently carry Grok-2's 115B as a family transfer. Epoch records Grok 3 at
 3e12 total parameters (Likely) and Grok 4 at 3e12 (Speculative, with a cited
 rumour of 2.4T), and Epoch's Grok 4 compute note assumes Grok 4 shares Grok 3's
-pre-training, which is why I give the two rows the same active count.
+pre-training, which is why the two rows get the same active count.
 
 The transfer fails on its own terms. If Grok 3 has roughly 3T total parameters
 and kept Grok-2's 2.35x sparsity, it would activate 1.3T parameters per token,
@@ -406,8 +397,8 @@ So Grok 4.20 is a *smaller* foundation model than Grok 4, not a peer of it, and
 giving both rows 115B is wrong regardless of which direction Grok 4 moves. Two
 lines size it. At 8-20x sparsity, 500B total gives 25-60B active. On xAI's own
 price ladder, Grok 4.20's $1.25/1M input against Grok 4's $3.00 is 42%, which on
-a 200B Grok 4 gives 83B. I take 70B as the midpoint of those and carry a wide
-range, because the two lines disagree by 2x.
+a 200B Grok 4 gives 83B. 70B is the midpoint of those, with a wide range,
+because the two lines disagree by 2x.
 
 Two details support the low end. Grok 4.20's output price is $2.50/1M, only twice
 its input price, where every other model in the comparison set runs 5-10x; xAI is
@@ -451,7 +442,7 @@ Epoch's note on Qwen3.7 Flash records that "Qwen3.5 Flash and Qwen3.6 Flash were
 both based on the 35B-A3B open weight models. Likely a 35B MoE with 3B active
 parameters."
 
-Both lines point at single digits. I take 6B rather than 3B because the 2024
+Both lines point at single digits. 6B rather than 3B, because the 2024
 Turbo predates the 35B-A3B line and Qwen2-57B-A14B is a real contemporary that
 the tier could plausibly have been, and because the price ladder is weak evidence
 in a market where Alibaba was pricing the cheap tier for share. 2-18B carries the
@@ -462,7 +453,7 @@ disagreement.
 Alibaba positions QwQ-Plus as an enhanced QwQ, and QwQ-32B is a disclosed 32.5B
 dense model with 64 layers. Epoch has no separate number. A same-family transfer
 where the provider names the family is about as good as grade-B transfers get.
-Hold. The existing 16-72B sensitivity is fine; I narrow the low end to 20B
+Hold. The 16-72B sensitivity is fine, with the low end narrowed to 20B
 because a hosted "enhanced" variant of a 32B model is unlikely to be half its
 size.
 
@@ -511,7 +502,7 @@ basis exists because Epoch records an API alias without a weight revision, which
 is a revision-identification problem rather than a size problem. The number is
 grade A; whether the basis should change depends on how strictly the dataset
 reads "calculated directly from its published architecture" when the weight
-revision behind the alias is unconfirmed. I would leave it `estimated` and say so
+revision behind the alias is unconfirmed. It stays `estimated`, with the reason
 in the note, consistent with `grok-2-1212`.
 
 ### Out of interest but inside the filter
@@ -532,8 +523,7 @@ between prompt, generation and cached-token processing". That framing is right.
 What follows is how large the omissions are for models of the sizes estimated
 above, and what a careful dataset should do about each.
 
-All arithmetic is in `convention_arithmetic.py`, output retained at
-`agent-work/sources/model-priors/google-xai-others/convention-arithmetic-output.txt`.
+All arithmetic is in `convention_arithmetic.py`.
 
 ### Attention
 
@@ -642,7 +632,7 @@ rejected drafts were still forwarded:
 So speculative decoding makes 2N an *under*-estimate by 5-50%, in a way that is
 invisible from the outside because the provider bills only accepted tokens. This
 is small compared with the attention term and small compared with the 3x active
-parameter uncertainty on every closed row, and I would not correct for it. It is
+parameter uncertainty on every closed row, and is not corrected for. It is
 worth one sentence in the column documentation, because the direction is
 consistent: every serving optimization that trades FLOPs for latency pushes the
 true number above 2N.
@@ -711,7 +701,7 @@ interleaves local attention.
    30x in this term.
 3. **State the layer count and query width used.** The correction cannot be
    computed without them, and for every closed model they are assumptions. The
-   proxy configurations in the table above are the ones I would use, labelled as
+   proxy configurations in the table above are the ones to use, labelled as
    assumptions.
 4. **Do not correct for routing, and do not correct for speculative decoding.**
    Both are under 1% and under 50% respectively, against a 3x uncertainty on the
@@ -730,8 +720,7 @@ interleaves local attention.
 ## Sources
 
 - Epoch AI, Data on AI Models, https://epoch.ai/data/ai-models and
-  https://epoch.ai/data/all_ai_models.csv, retrieved 2026-09-13. Extract retained
-  at `agent-work/sources/model-priors/google-xai-others/epoch-ai-database-extract.md`.
+  https://epoch.ai/data/all_ai_models.csv, retrieved 2026-09-13.
 - Epoch AI, estimation methodology and confidence scale,
   https://epoch.ai/data/ai-models-documentation/estimation
 - Gemini Team, Gemini 1.0 technical report,
@@ -749,8 +738,6 @@ interleaves local attention.
 - Gemini API pricing, https://ai.google.dev/gemini-api/docs/pricing
 - xAI, Grok-2 weights and config, https://huggingface.co/xai-org/grok-2 and
   https://huggingface.co/xai-org/grok-2/discussions/24
-- Artificial Analysis model pages, https://artificialanalysis.ai/models — see
-  `agent-work/sources/model-priors/google-xai-others/pricing-and-throughput.md` for
-  the specific pages and figures used.
+- Artificial Analysis model pages, https://artificialanalysis.ai/models.
 - Published `config.json` files for DeepSeek-V3, Kimi-K2-Instruct,
   Qwen3-235B-A22B and GLM-4.5 on Hugging Face, used for the attention arithmetic.

@@ -6,28 +6,32 @@
       "model": "claude-3-5-sonnet-20241022",
       "calls": 57,
       "input": 9000,
-      "output": 3000
+      "output": 3000,
+      "cache_read": 1024
     },
     {
       "name": "metric parsing code",
       "model": "claude-3-5-sonnet-20241022",
       "calls": 48,
       "input": 4000,
-      "output": 1000
+      "output": 1000,
+      "cache_read": 1024
     },
     {
       "name": "plotting code",
       "model": "claude-3-5-sonnet-20241022",
       "calls": 48,
       "input": 7000,
-      "output": 2000
+      "output": 2000,
+      "cache_read": 1024
     },
     {
       "name": "hyperparameter and ablation proposals",
       "model": "claude-3-5-sonnet-20241022",
       "calls": 24,
       "input": 10000,
-      "output": 500
+      "output": 500,
+      "cache_read": 1024
     },
     {
       "name": "execution feedback",

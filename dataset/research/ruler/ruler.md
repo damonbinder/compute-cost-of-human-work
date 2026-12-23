@@ -10,19 +10,19 @@ The source scorer checks whether the expected number appears anywhere in the gen
 
 ## Reconstructing the input
 
-Use original repository revision `dbc6a83c2f60d034dfaab8e7af42dde1a5d2e3dc`, August 1, 2024. Thirteen retained files match its Git blobs, including the generator, templates, task settings, tokenizer wrapper and serving configuration. The newer repository changed the generator and is not used for numerical inputs.
+Use original repository revision `dbc6a83c2f60d034dfaab8e7af42dde1a5d2e3dc`, August 1, 2024. Thirteen source files match its Git blobs, including the generator, templates, task settings, tokenizer wrapper and serving configuration. The newer repository changed the generator and is not used for numerical inputs.
 
 The historical generator chooses a random adjective–noun key and a random seven-digit value. It inserts one sentence into repeated copies of:
 
 > The grass is green. The sky is blue. The sun is yellow. Here we go. There and back again.
 
-The two independently reconstructed first examples use `wandering-age → 8090293` and `flagrant-woodshed → 1348050`. Complete reconstructed prompts and every key, value, insertion position and prompt hash are retained in `calculations.json`. They are reconstructions, not claimed original test records.
+The two independently reconstructed first examples use `wandering-age → 8090293` and `flagrant-woodshed → 1348050`. `recompute.py` writes complete reconstructed prompts and every key, value, insertion position and prompt hash. They are reconstructions, not claimed original test records.
 
-The word lists are from the original `wonderwords` 2.2.0 package. Its PyPI release dates to February 2021 and was the latest release before this August 2024 study. The source dependencies did not pin its version. We assume this release and the generator's default seed 42. The calculator reproduces the sorted unique adjective–noun product without materializing millions of strings; its indexed set has 6,175,260 members.
+The word lists are from the original `wonderwords` 2.2.0 package. Its PyPI release dates to February 2021 and was the latest release before this August 2024 study. The source dependencies did not pin its version; this release and the generator's default seed 42 are assumed. The calculator reproduces the sorted unique adjective–noun product without materializing millions of strings; its indexed set has 6,175,260 members.
 
-Appendix D Table 6 explicitly prints the Llama 3/3.1 chat wrapper, including BOS, user and assistant headers, and a prefilled answer prefix. This supplies the model-specific wrapper missing from the example shell configuration. We combine it with the historical task template and its singular-number substitution. The exact serving text was not archived; the printed wrapper and released generator are the reconstruction basis.
+Appendix D Table 6 explicitly prints the Llama 3/3.1 chat wrapper, including BOS, user and assistant headers, and a prefilled answer prefix. This supplies the model-specific wrapper missing from the example shell configuration. It is combined with the historical task template and its singular-number substitution. The exact serving text was not archived; the printed wrapper and released generator are the reconstruction basis.
 
-Meta's original HF tree gives the same Git blobs as the retained public mirror for both `config.json` and `tokenizer.json`. Thus this uses the actual Llama 3.1 vocabulary, rather than a different-family tokenizer. The generator uses tokenization without automatically added special tokens. The serving tokenizer's normal encoding adds one BOS, in addition to the explicit BOS in the paper's wrapper; the central count includes this extra position. Removing it is a recorded sensitivity.
+Meta's original HF tree gives the same Git blobs as the public mirror for both `config.json` and `tokenizer.json`. Thus this uses the actual Llama 3.1 vocabulary, rather than a different-family tokenizer. The generator uses tokenization without automatically added special tokens. The serving tokenizer's normal encoding adds one BOS, in addition to the explicit BOS in the paper's wrapper; the central count includes this extra position. Removing it is a sensitivity.
 
 Each repeated passage costs 24 tokens, including its boundary with the next line. The generator increases filler by 25 passages, about 600 tokens, until it would overflow. Its initial sizing probe counts the expected answer as well as the prompt and reserves another **128 tokens**. It then backs off one increment. Each final example is checked against the input-plus-128 limit. Newline removal is disabled in the historical task configuration.
 
@@ -33,19 +33,19 @@ Reconstructing 500 examples per setting gives:
 | 4,096 | 150 | 3,681–3,702 | 3,687.526 |
 | 131,072 | 5,450 | 130,881–130,902 | 130,887.424 |
 
-We do not substitute the nominal limit or `limit − 128` for actual input length. Seed or word-list differences mainly change the small key/instruction term; the 600-token filler increment is recovered directly.
+The nominal limit and `limit − 128` are not used as the input length. Seed or word-list differences mainly change the small key/instruction term; the 600-token filler increment is recovered directly.
 
 ## Output and cache assumptions
 
-The 128-token setting is an output cap, not observed usage. The central completion is a leading space, the seven digits, a period and an end-of-turn token: **six generated tokens** under the original vocabulary. This is an estimate supported by the answer prefill and simple required payload. The calculator retains four-token bare-answer, twenty-token continuation and full 128-token-cap scenarios. At 4K, using the full cap increases compute by 3.8%; at 128K, by 0.16%.
+The 128-token setting is an output cap, not observed usage. The central completion is a leading space, the seven digits, a period and an end-of-turn token: **six generated tokens** under the original vocabulary. This is an estimate supported by the answer prefill and simple required payload. The calculator also computes four-token bare-answer, twenty-token continuation and full 128-token-cap scenarios. At 4K, using the full cap increases compute by 3.8%; at 128K, by 0.16%.
 
 Within generation, the KV cache avoids rerunning the prompt. The last prefill position predicts the first output token, and the last emitted token is not fed back; the Transformer therefore processes `N + O − 1` positions. The CSV's `tokens` is the conventional input-plus-generated total `N + O`.
 
-The historical run configuration does not enable automatic prefix caching, and the retained vLLM configuration defaults it to false. We therefore charge each reconstructed task's full prompt. This is a source-supported implementation assumption, not a recovered cache counter. The source paper specifies vLLM but does not pin its actual experiment build; the repository's dependency version supplies the implementation reference. No model helper or retry loop is part of the task recipe. We do not add unobserved extra runs.
+The historical run configuration does not enable automatic prefix caching, and the vLLM configuration defaults it to false, so each reconstructed task's full prompt is charged. This is a source-supported implementation assumption, not a recovered cache counter. The source paper specifies vLLM but does not pin its actual experiment build; the repository's dependency version supplies the implementation reference. No model helper or retry loop is part of the task recipe, and no unobserved extra runs are added.
 
 ## Operation count
 
-The primary Meta configuration gives 32 layers, width 4,096, MLP width 14,336, 32 query heads, eight KV heads, head width 128, and vocabulary 128,256. It specifies untied embeddings. The resulting total is **8,030,261,248 parameters**, consistent with the shared nominal 8B registry record, which is copied unchanged. The block projection matrices contain **6,979,321,856 parameters**. Input embedding lookup is not a dense vocabulary multiplication.
+The primary Meta configuration gives 32 layers, width 4,096, MLP width 14,336, 32 query heads, eight KV heads, head width 128, and vocabulary 128,256. It specifies untied embeddings. The resulting total is **8,030,261,248 parameters**, consistent with the shared nominal 8B registry record. The block projection matrices contain **6,979,321,856 parameters**. Input embedding lookup is not a dense vocabulary multiplication.
 
 Let `d=4096`, `L=32`, `k=1024`, `i=14336`, `V=128256`, input length `N`, generated length `O`, and `G=O−1`.
 
@@ -56,7 +56,7 @@ Let `d=4096`, `L=32`, `k=1024`, `i=14336`, `V=128256`, input length `N`, generat
 
 The calculation includes attention to every causal position; grouped-query attention reduces K/V projection size, not the number of query heads. It does not multiply by eight because the eight source GPUs divide the model's work. BF16 does not discount the arithmetic. Matrix-tile padding, kernel-specific scalar instruction choices and non-neural tokenization are not measured. The scalar allowance is an estimate, not a hardware profile.
 
-The retained vLLM FlashAttention call is causal. The central recipe counts the causal triangle; a full-square prefill sensitivity increases the 4K estimate by 6.5% and the 128K estimate by 70.5%. This is an implementation sensitivity, not an assertion that the experiment computed the unused upper triangle. A separate all-prompt-output-head scenario increases the estimates by 7.0% and 2.2%. These identify the consequences of losing the source-supported inference optimizations.
+The vLLM FlashAttention call is causal. The central recipe counts the causal triangle; a full-square prefill sensitivity increases the 4K estimate by 6.5% and the 128K estimate by 70.5%. This is an implementation sensitivity, not an assertion that the experiment computed the unused upper triangle. A separate all-prompt-output-head scenario increases the estimates by 7.0% and 2.2%. These identify the consequences of losing the source-supported inference optimizations.
 
 ## Human time
 
@@ -76,18 +76,16 @@ One passkey retrieval at the source's 4K setting. Estimated mean reconstructed i
 
 One passkey retrieval at the source's 128K setting. Estimated mean reconstructed input 130,887.424 plus six generated tokens: **130,893.424 tokens** and **6.371559777089753e15 FLOPs**. Human time: **10 seconds**. Original AI result: 100% on 500 examples; the same human target and workflow apply. Attention matrices account for about 70.5% of central compute.
 
-Both rows use `operation_count`, `derived_assumed_inputs`, and `compute_statistic=point_estimate`. The reconstructed sample is used to estimate a representative workload; it is not an observed attempt-level compute sample. AI subset/attempts are `not_applicable`. Human evidence is `assumed`, method `estimated`, statistic `point_estimate`, with subset/attempts `not_applicable`.
+The reconstructed sample estimates a representative workload; it is not an observed attempt-level compute sample.
 
 ## Sources and reproduction
 
-`source-manifest.json` in the source directory identifies retained originals, derived text and hash checks. The original paper is [RULER v3](https://arxiv.org/html/2404.06654v3). The [historical generator](https://github.com/NVIDIA/RULER/blob/dbc6a83c2f60d034dfaab8e7af42dde1a5d2e3dc/scripts/data/synthetic/niah.py) and [constants](https://github.com/NVIDIA/RULER/blob/dbc6a83c2f60d034dfaab8e7af42dde1a5d2e3dc/scripts/data/synthetic/constants.py) establish the work unit. The [Meta model card](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md) dates this model family to July 23, 2024. Configuration/tokenizer provenance is checked against Meta's original HF tree.
+The original paper is [RULER v3](https://arxiv.org/html/2404.06654v3). The [historical generator](https://github.com/NVIDIA/RULER/blob/dbc6a83c2f60d034dfaab8e7af42dde1a5d2e3dc/scripts/data/synthetic/niah.py) and [constants](https://github.com/NVIDIA/RULER/blob/dbc6a83c2f60d034dfaab8e7af42dde1a5d2e3dc/scripts/data/synthetic/constants.py) establish the work unit. The [Meta model card](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md) dates this model family to July 23, 2024. Configuration/tokenizer provenance is checked against Meta's original HF tree.
 
-Install `tokenizers`. Run the calculator with explicit paths and a new output outside the retained sources:
+Install `tokenizers`. Run the calculator with explicit paths and a new output file:
 
 ```sh
-python3 -B research/ruler/recompute.py --sources agent-work/sources/ruler --output /path/to/new-calculations.json
+python3 -B recompute.py --sources <source folder> --output <new calculations file>
 ```
 
-It reconstructs 1,000 prompts and counts operations without loading model weights, executing the original task scripts or calling an API. `calculations.json` includes the source hashes, architecture inputs, central components, alternative assumptions and per-example reconstruction audit.
-
-These are additional, specifically documented RULER comparisons. They do not reconstruct the old 405B needle-in-a-novel lead; the model, text and available-document human workflow are explicit here.
+The source folder holds the pinned repository files, the `wonderwords` word lists and Meta's configuration and tokenizer; a manifest in it records their hashes. The calculator reconstructs 1,000 prompts and counts operations without loading model weights, executing the original task scripts or calling an API. Its output includes the source hashes, architecture inputs, central components, alternative assumptions and per-example reconstruction audit.

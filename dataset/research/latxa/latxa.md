@@ -1,10 +1,10 @@
 # Latxa v1.1: learning the EusProficiency contrasts
 
-This reconstruction uses the original Latxa v1.1 training configuration and released evaluation records. It does not reuse the earlier dataset's human-time estimate. The [human-learning record](human-learning/latxa-human-learning.md) explains the independently reviewed estimates: 500 active hours to the 13B endpoint and 1,000 hours to the 70B endpoint. These are assumed focused-learning routes, not measured score-to-hours curves.
+This reconstruction uses the original Latxa v1.1 training configuration and released evaluation records. The human learning time is in [skill-acquisition human learning time](../skill-acquisition-human-time.md); the [human-learning note](human-learning/latxa-human-learning.md) defines the human target and inspects the questions.
 
 ## Target and model versions
 
-The [original paper](https://arxiv.org/html/2403.20266v1) reports continued pretraining of Llama 2 on Basque and some English. Use v1.1, corresponding to that paper's enlarged corpus, rather than the earlier v1 or later v1.2 correction. The [author repository](https://github.com/hitz-zentroa/latxa/tree/7eccd872eb515104ee6e2f721c1f56fc63647a54) supplies the retained launch scripts, model/base/hyperparameter configurations and native results.
+The [original paper](https://arxiv.org/html/2403.20266v1) reports continued pretraining of Llama 2 on Basque and some English. Use v1.1, corresponding to that paper's enlarged corpus, rather than the earlier v1 or later v1.2 correction. The [author repository](https://github.com/hitz-zentroa/latxa/tree/7eccd872eb515104ee6e2f721c1f56fc63647a54) supplies the launch scripts, model/base/hyperparameter configurations and native results.
 
 | Model | Original Llama 2 score | Latxa v1.1 score |
 |---|---:|---:|
@@ -25,9 +25,9 @@ The public configuration gives 13,015,864,320 and 68,976,648,192 unique paramete
 
 Both base configurations explicitly enable activation checkpointing for each transformer block. Three forward-equivalents approximate ordinary forward/backward work; an additional transformer-block forward charges recomputation. The output vocabulary head is not a checkpointed block. The configured FlashAttention receives causal-triangular attention accounting, with one additional QK rematerialization in backward. A small 14-operations-per-parameter-per-update optimizer allowance is explicit. This remains dominant-operation accounting, not measured hardware telemetry or a count of every scalar kernel.
 
-The exact installed GPT-NeoX commit is unreported. The retained [February 8, 2024 implementation](https://github.com/EleutherAI/gpt-neox/tree/f7373f806689cb270677dd48bffddf4a32bfadce) is a contemporaneous proxy. Its code identifies checkpointed transformer blocks, linear checkpoint scheduling, validation iteration behavior and forward verification when saving checkpoints. The implementation transfer is an assumption, not an assertion that this commit was used.
+The exact installed GPT-NeoX commit is unreported. The [February 8, 2024 implementation](https://github.com/EleutherAI/gpt-neox/tree/f7373f806689cb270677dd48bffddf4a32bfadce) is a contemporaneous proxy. Its code identifies checkpointed transformer blocks, linear checkpoint scheduling, validation iteration behavior and forward verification when saving checkpoints. The implementation transfer is an assumption, not an assertion that this commit was used.
 
-The 13B configuration validates every 100 updates, while 70B validates every 10; each validation iteration processes one global batch. Add final validation and test: 102 and 1,002 batches. The ten validation data paths are blended into one dataset, not ten separate evaluations at each check. The 13B configuration additionally performs forward verification when saving checkpoints; 99 scheduled saves plus the final save give 100 checks. The 70B configuration disables that verification. Unlogged training interruptions or duplicated work are not recovered; an extra restart-check scenario is retained.
+The 13B configuration validates every 100 updates, while 70B validates every 10; each validation iteration processes one global batch. Add final validation and test: 102 and 1,002 batches. The ten validation data paths are blended into one dataset, not ten separate evaluations at each check. The 13B configuration additionally performs forward verification when saving checkpoints; 99 scheduled saves plus the final save give 100 checks. The 70B configuration disables that verification. Unlogged training interruptions or duplicated work are not recovered; the script computes an extra restart-check scenario.
 
 The final target assessment uses the actual 5,169 question texts, the released tokenizer and the native five-shot prompt format. Exact historical few-shot identities are not available. A seeded reconstruction chooses five other examples for each question; four answer likelihood evaluations are charged centrally, with shared-prefix reuse as an alternative. Thus prompt positions are reconstructed, not reported API tokens. Final scoring centrally assumes triangular attention as well; the training FlashAttention setting does not prove the later HF inference kernel. A dense final-assessment scenario isolates this small uncertainty (the entire assessment is about 0.026% of total compute). The native result's harness hash 75a76af could not be resolved in the public upstream repository; the calculation does not claim an exact replay of that implementation. Other unrelated benchmark assessments in the paper are outside this defined learning target.
 
@@ -36,7 +36,7 @@ The final target assessment uses the actual 5,169 question texts, the released t
 | 13B | 1.15382e21 | 5.79971e18 | 3.02121e17 | 1.159923e21 |
 | 70B | 6.01197e21 | 1.50032e20 | 1.60943e18 | 6.163623e21 |
 
-The calculation retains no-checkpointing, dense-attention, omitted/doubled-validation and shared-prefix alternatives. These are sensitivity scenarios, not confidence intervals. Human estimates and model coefficient assumptions need separate assessment; numerical replay alone does not validate them.
+The calculation also computes no-checkpointing, dense-attention, omitted/doubled-validation and shared-prefix alternatives. These are sensitivity scenarios, not confidence intervals.
 
 ## Release dates
 
@@ -44,4 +44,4 @@ The original HF public histories distinguish repository creation from actual com
 
 ## Replay
 
-`recompute.py --sources SOURCE_DIR --output NEW_JSON` needs sentencepiece and does not run a model. The output must be new and outside sources. `calculations.json` retains source hashes, prompt-length counts, architecture arithmetic, endpoint scores and scenarios. Source configuration files preserve their original JSON-with-comments syntax; the reader strips comments and trailing commas only.
+`recompute.py --sources SOURCE_DIR --output NEW_JSON` needs sentencepiece and does not run a model. The output must be new. It writes source hashes, prompt-length counts, architecture arithmetic, endpoint scores and scenarios. Source configuration files preserve their original JSON-with-comments syntax; the reader strips comments and trailing commas only.

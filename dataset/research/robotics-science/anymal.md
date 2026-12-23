@@ -10,7 +10,7 @@ The robot finished in 78 minutes, including stops to reattach a shoe and replace
 
 Table S3 gives 133 proprioceptive features and 208 height samples (52 per foot). Supplement S6 gives four shared-weight height encoders, each 52→80→60→24; a two-layer GRU with 50 hidden units; belief and gate heads 50→64→64→120 and 50→64→64→96; and the student actor (133+120)→256→160→128→16. The GRU first layer input is the 133 proprioceptive features concatenated with 96 encoded heights, hence 229. Matrix multiply-adds count as two FLOPs; each GRU layer has three gates, giving 6×(input×hidden+hidden²). The privileged-information teacher encoder and reconstruction decoder are training/introspection components, not deployed inference, and are excluded. Conventional elevation-map processing and inverse kinematics are not neural model FLOPs.
 
-Use the reported 50 Hz policy rate across the 78-minute route as a full-route workload approximation. Maintenance downtime is not separately timed, so this can modestly overcount active policy calls. The operation calculation in build_tranche2.py gives the exact central total. No learned visual backbone is added: depth/LiDAR point clouds feed the geometric elevation map. Minor activations/normalization are omitted.
+Use the reported 50 Hz policy rate across the 78-minute route as a full-route workload approximation. Maintenance downtime is not separately timed, so this can modestly overcount active policy calls. These layers sum to 510,244 FLOPs per policy call, and 510,244 × 50 × 4,680 s = 119,397,096,000 FLOPs. No learned visual backbone is added: depth/LiDAR point clouds feed the geometric elevation map. Minor activations/normalization are omitted.
 
 ## Release provenance
 

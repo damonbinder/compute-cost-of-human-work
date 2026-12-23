@@ -75,7 +75,7 @@ def main():
     weeks = p["human_weeks_per_year"]
     rate = p["human_practice_hours_per_week"]
     # One policy plays all five heroes; the human counterpart is ONE player learning
-    # the game, so the mean career, not the team sum (Damon, 2026-09-15).
+    # the game, so the mean career, not the team sum.
     mean_career = statistics.mean(career_years)
     human_seconds = mean_career * weeks * rate * 3600
     human_scenarios = [mean_career * weeks * r * 3600

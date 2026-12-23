@@ -1,0 +1,59 @@
+run,model_id,group,board_date,trials,fresh_input,cache_reads,output,cost_usd
+"Opus 5.5 (max, Claude Code)",claude-opus-5-5,frontier,2026-09-22,330,245586540,7699681320,88814607,4718.65
+"Fable 5.2 (max, Claude Code)",claude-fable-5-2,frontier,2026-11-09,330,705387091,14858870781,162146230,16492.76
+"Gemini 4 Carbon (high, Antigravity CLI)",gemini-4-carbon,frontier,2026-10-28,330,230287283,3496099815,54806980,1358.25
+"Sonnet 5.5 (max, Claude Code)",claude-sonnet-5-5,frontier,2026-09-28,330,645926832,18580542667,186577885,7333.64
+"GPT-6.2 Astra (max, Codex)",gpt-6-2-astra,frontier,2026-11-17,330,32619311,1066174201,16465076,1409.14
+"GPT-6.2 Sol (max, Codex)",gpt-6-2-sol,frontier,2026-11-17,330,34634609,1034590540,16025289,349.16
+"Gemini 4 Neon (xhigh, Antigravity CLI)",gemini-4-neon,frontier,2026-11-18,330,208056818,2925579673,57282503,1922.24
+"GPT-6.1 Sol (max, Codex)",gpt-6-1-sol,frontier,2026-09-29,330,74434187,1354187811,31314516,634.24
+"GPT-6 Astra (max, Codex)",gpt-6-astra,frontier,2026-09-03,330,62437628,1443351702,23988992,3267.18
+"GPT-6 Astra (high, Codex)",gpt-6-astra,frontier,2026-09-03,330,43300444,1151219647,13703943,2269.42
+"GPT-6 Astra (xhigh, Codex)",gpt-6-astra,frontier,2026-09-03,330,46226853,1140730194,14950287,2350.51
+"Kimi K3.1 Pro (max, Claude Code)",kimi-k3-1-pro,open_weight,2026-10-24,330,106783650,3029666334,26715630,1086.66
+"Fable 5.1 (xhigh, Claude Code)",claude-fable-5-1,frontier,2026-09-01,330,152321939,2140665130,50426931,4872.04
+"Fable 5.1 (max, Claude Code)",claude-fable-5-1,frontier,2026-09-01,330,216043086,2467056906,63121568,6243.5
+"Gemini 4 Hydrogen (high, Antigravity CLI)",gemini-4-hydrogen,small,2026-11-12,330,156112793,3391418166,39428967,784.24
+"Gemini 4 Argon (high, Antigravity CLI)",gemini-4-argon,frontier,2026-09-30,330,157120216,2568799190,53786108,1108.98
+"GPT-6 Astra (medium, Codex)",gpt-6-astra,frontier,2026-09-03,330,37239844,1003874758,10770605,1914.8
+"Fable 5.1 (high, Claude Code)",claude-fable-5-1,frontier,2026-09-01,330,131465863,2064726577,37429044,3985.38
+"Fable 5.1 (medium, Claude Code)",claude-fable-5-1,frontier,2026-09-01,330,95883890,1498585169,25991800,2832.9
+"Opus 5 (xhigh, Claude Code)",claude-opus-5,frontier,2026-07-24,330,206612853,6631366566,59162574,6086.22
+"GPT-6.1 Terra (max, Codex)",gpt-6-1-terra,small,2026-10-26,330,69772888,8378980279,33045407,874.44
+"Opus 5 (max, Claude Code)",claude-opus-5,frontier,2026-07-24,330,189225525,6271909956,66012156,5969.11
+"GPT-6 Astra (low, Codex)",gpt-6-astra,frontier,2026-09-03,330,30676743,851115630,7988337,1557.3
+"GPT-6 Sol (max, Codex)",gpt-6-sol,frontier,2026-09-22,330,67969199,4879399009,30571836,1451.32
+"Opus 5 (high, Claude Code)",claude-opus-5,frontier,2026-07-24,330,131329569,5303103991,47599774,4662.27
+"Opus 5 (medium, Claude Code)",claude-opus-5,frontier,2026-07-24,330,93448258,3541133339,33478510,3191.59
+"Fable 5 (max, Claude Code)",claude-fable-5,frontier,2026-06-09,330,162535371,3564065093,58619905,7265.01
+"Fable 5.1 (low, Claude Code)",claude-fable-5-1,frontier,2026-09-01,330,88420279,1225657226,19935011,2358.72
+"GLM-5.3 (max, Claude Code)",glm-5.3,open_weight,2026-08-14,330,164337726,8444041600,68660047,2727.63
+"Haiku 5.5 (max, Claude Code)",claude-haiku-5-5,small,2026-10-07,330,221326008,11727685473,127539294,952.47
+"Grok 4.7 (xhigh, Grok Build)",grok-4-7,frontier,2026-09-21,330,255514442,5207370880,22977067,3683.287146
+"GPT-5.6 Sol (max, Codex)",gpt-5-6-sol,frontier,2026-06-26,330,70043088,4316454466,23451415,2541.7
+"DeepSeek V4.1 Flash 1017 (max, Claude Code)",deepseek-v4-1-flash-1017,open_weight,2026-10-17,330,424207148,7598818520,164097378,184.89
+"Hy4 (max, Claude Code)",hy4,open_weight,2026-11-04,330,216410123,5007786304,121707519,347.6
+"GLM-5.3-Flash (max, Claude Code)",glm-5.3-flash,open_weight,2026-08-26,330,483415511,7545387261,151701696,374.72
+"GLM-5.3-Flash (none, Claude Code)",glm-5.3-flash,open_weight,2026-08-26,330,85847906,2786100736,44554633,118.73752448
+"Opus 5 (low, Claude Code)",claude-opus-5,frontier,2026-07-24,330,78168547,2619174445,23835411,2393.88
+"Mistral Large 4 (max, Claude Code)",mistral-large-4,open_weight,2026-10-06,330,229632400,5455336704,83704424,718.4
+"MiMo V2.6 Pro (none, mini-swe-agent)",mimo-v2-6-pro,open_weight,2026-09-22,330,426493634,7281641456,81130126,282.32
+"Opus 4.8 (max, Claude Code)",claude-opus-4-8,frontier,2026-05-28,330,190734668,6136275149,88813309,6481.26
+"Kimi K3 (max, Claude Code)",kimi-k3,open_weight,2026-07-16,330,366481441,4492376157,64490859,1919.83
+"GPT-5.6 Terra (max, Codex)",gpt-5-6-terra,small,2026-06-26,330,89673189,5560907776,33224833,1733.52
+"Grok 4.6 (high, Grok Build)",grok-4-6,frontier,2026-08-12,330,91666679,3877638528,32618221,3591.58
+"Hy4 Preview (max, Claude Code)",hy4-preview,open_weight,2026-08-28,330,193930265,5739959488,102067572,658.09
+"Gemini 3.8 Flash (high, mini-SWE-agent)",gemini-3-8-flash,small,2026-09-02,330,428785603,16692887408,68056484,1828.77
+"GPT-5.6 Luna (max, Codex)",gpt-5-6-luna,small,2026-06-26,330,190968117,11305212851,61282672,346.67
+"MiMo V2.6 Flash (none, mini-swe-agent)",mimo-v2-6-flash,open_weight,2026-09-22,330,1082805085,8755194976,66029681,194.6
+"GPT-6 Luna (max, Codex)",gpt-6-luna,small,2026-09-22,330,84679780,3778954219,45490894,72.14
+"Gemini 3.7 Flash (high, mini-SWE-agent)",gemini-3-7-flash,small,2026-08-13,330,348130450,10736925351,52134001,1261.87
+"Grok 4.5 (high, Grok Build)",grok-4-5,frontier,2026-07-16,330,121533775,3248613376,32389328,2094.11
+"Sonnet 5 (max, Claude Code)",claude-sonnet-5,frontier,2026-06-30,330,418419412,21027162464,116598866,9603.86
+"Hy4 Flash (none, mini-swe-agent)",hy4-flash,open_weight,2026-11-16,330,154380562,4299007616,25734928,15.47
+"MiniMax M3 (none, mini-swe-agent)",minimax-m3,open_weight,2026-06-01,330,296703970,16124873429,77358791,1149.33
+"DeepSeek V4 Pro 0813 (max, Claude Code)",deepseek-v4-pro-0813,open_weight,2026-08-13,330,290307817,3458993752,80917599,727.02
+"Beam 1.0 (none, mini-swe-agent)",beam-1-0,open_weight,2026-10-16,330,136709521,3966397808,21292613,220.96
+"Gemini 3.1 Pro (high, Antigravity CLI)",gemini-3.1-pro-preview,frontier,2026-02-19,330,198834491,7704430402,28933887,3651.15
+"GPT-5.4 Mini (xhigh, Codex)",gpt-5-4-mini,small,2026-03-17,330,162958055,3966627968,55967029,671.57
+"Nemotron 3.5 Super VL (none, mini-swe-agent)",nvidia-nemotron-3-5-super-vl-120b-a12b,open_weight,2026-10-15,330,576957770,2719918176,52703911,167.29

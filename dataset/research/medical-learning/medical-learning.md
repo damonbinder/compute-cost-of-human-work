@@ -1,9 +1,5 @@
 # Training single-purpose medical models against learning the same read
 
-*Created 2026-09-14 14:12.*
-
-*Last revised 2026-09-14 16:25.*
-
 Five single-purpose medical models were trained to read one thing — a chest
 radiograph, a fundus photograph, a skin lesion, a screening mammogram, an
 ambulatory ECG — and each was scored against the people who read it. This
@@ -11,8 +7,7 @@ note builds one `skill_acquisition` row per model. The AI side is the training
 run that produced the compared weights. The human side is the active time a
 person spends doing that one read while learning it, to the accuracy of the
 readers the paper compared the model against, derived by one method applied to
-all five rows. The four inference rows for these models already exist and are
-untouched; these rows sit beside them.
+all five rows. Four of these models also have inference rows.
 
 ## Summary
 
@@ -183,14 +178,14 @@ case count was chosen, but they cannot be read off for hours directly.
 |---|---|
 | Chest radiographs at the observed range of 1,789 to 6,561 rather than the mean | 44 to 160 hours on that row |
 | Retinopathy grading charged two qualifying years rather than one | 190 hours |
-| Dermoscopy carried to the experienced-dermatologist band rather than the pass mark | 5.8 hours, quantified 2026-09-17 |
+| Dermoscopy carried to the experienced-dermatologist band rather than the pass mark | 5.8 hours |
 | Mammography charged the MQSA continuing volume of 960 examinations per 24 months as well | 99 hours |
 | ECG read at the expert's 108 seconds rather than the resident's 205 | 97 hours |
 
-### Bounds, 2026-09-17
+### Bounds
 
-All four of the remaining rows take bounds; the chest-radiograph row already had them
-from the observed 1,789-to-6,561 volume range.
+The chest-radiograph row's bounds are the observed 1,789-to-6,561 volume range. The
+other four follow.
 
 **Ambulatory ECG, 190 hours, bounded 89.7 to 199.6.** Both factors have a published
 range of their own. COCATS 4 names 3,000 to 3,500 tracings, and Bortolotti et al.
@@ -216,8 +211,7 @@ and Tchou et al.'s 118 +/- 4 s leaves the reading term, 7.9 h of the 68, with al
 no room. Every alternative the sources offer adds volume, so 68 h is a floor and the
 Scenarios table's continuing-volume reading, **99 h**, is the ceiling.
 
-**Dermoscopic lesion, 4.0 hours, bounded 3.4 to 5.8.** Both papers were reached on
-2026-09-17 and the alternative the earlier pass could not quantify is now a number.
+**Dermoscopic lesion, 4.0 hours, bounded 3.4 to 5.8.**
 [Ternov et al. (2021)](https://doi.org/10.1007/s00403-020-02097-8), Table 1, gives
 the 25-item test's group means: 7.5 of 25 for its 35 medical students, 18.4 for the
 32 clinicians in departments of dermatology, and a pass-fail limit of 12 set by
@@ -240,7 +234,7 @@ single fitted slope stands for both segments.
 
 The central stays on the protocol as run, which is the training that was measured and
 that put 78% of the students past the pass mark. The two bounds are the two targets
-the note already named: the pass mark the row is read off at, reached by the mean
+named above: the pass mark the row is read off at, reached by the mean
 student 167 cases earlier, and the comparator band the method asks for, which Esteva's
 21 board-certified dermatologists sit in. The module reading is held at its measured
 100 minutes at every target, because the application has 38 modules and a longer case
@@ -254,21 +248,20 @@ dermatology group is everyone employed in a dermatology department rather than t
 board-certified subset; the published experience bands nearby, 18.5 at 6-10 years and
 17.7 above 10, say that experience alone does not move the target much.
 
-### The rejected reading: whole specialist training
+### Whole specialist training is not charged
 
-The first version of these rows charged the entire professional training of the
-comparator specialist, at 27,000 hours for a radiologist, 23,000 for an
-ophthalmologist or dermatologist and 38,000 for the ECG paper's annotator pool.
-That figure was (clinical medical-school years + postgraduate years) x 80 hours
-x 48 weeks, with program lengths from the ACGME requirements and the 80-hour
-week from the common program requirements' duty-hour limit. It is rejected. The
-dataset's convention for `skill_acquisition` is the task-specific learning time,
-and a residency is not the read: it buys a whole specialty, of which this one
-interpretation is a small part. Charging it put the human side one to two orders
-of magnitude above the quantity the row is supposed to measure, and made all
-five rows nearly identical on the human axis whatever the read. The figures are
-recorded here so the change is legible, and `medical_learning_calc.py` still
-computes them under `rejected_whole_training`.
+The entire professional training of the comparator specialist would be 27,000
+hours for a radiologist, 23,000 for an ophthalmologist or dermatologist and
+38,000 for the ECG paper's annotator pool: (clinical medical-school years +
+postgraduate years) x 80 hours x 48 weeks, with program lengths from the ACGME
+requirements and the 80-hour week from the common program requirements'
+duty-hour limit. The dataset's convention for `skill_acquisition` is the
+task-specific learning time, and a residency is not the read: it buys a whole
+specialty, of which this one interpretation is a small part. Charging it would
+put the human side one to two orders of magnitude above the quantity the row is
+supposed to measure, and make all five rows nearly identical on the human axis
+whatever the read. `medical_learning_calc.py` computes these figures under
+`rejected_whole_training`.
 
 ## Compute
 
@@ -284,7 +277,7 @@ per-forward costs come from the audited inference notes where one exists
 [retina.md](../medical-vision/retina.md),
 [mammography.md](../medical-vision/mammography.md)), and `medical_learning_calc.py`
 beside this note recomputes every shared component from the architecture and
-asserts it against the retained ledger.
+asserts it against the inference notes' counts.
 
 Three of the five papers publish no epoch count. All three take the same assumed
 **30 epochs**, with 10 and 100 as the scenario ends; the assumption is uniform so
@@ -414,10 +407,7 @@ cheapest of the five, with 8.32e15 to 8.32e16 across the epoch scenario.
 The comparator is the individual cardiologist annotators: nine
 board-certified physicians, eight of them cardiac electrophysiologists, six of
 whom annotated each test record individually. The model's average F1 of 0.837
-exceeded the cardiologists' 0.780.
-
-This is the dataset's first ECG point of any kind. No inference row exists for
-this model.
+exceeded the cardiologists' 0.780. No inference row exists for this model.
 
 ## Limits
 
@@ -433,8 +423,8 @@ Ternov's standard separates competent from not competent, and Esteva's readers
 are 21 board-certified dermatologists sitting above it. The measured
 experience bands put experienced dermatologists at 85.7% sensitivity and 81.3%
 specificity on dermoscopic images against 78.0% and 69.5% for inexperienced
-ones, so there is a gap past the pass mark with no case count attached to it.
-Four hours is the floor of this set, and the comparator-band reading quantified below puts the gap at 1.8 hours.
+ones, so there is a gap past the pass mark. The comparator-band reading in the
+bounds above puts it at 1.8 hours.
 
 **Three of the five case counts are volume standards rather than measurements.**
 The MQSA 240, the COCATS 3,000 to 3,500 and the NHS 1,000 a year say what a
@@ -448,8 +438,7 @@ by a factor of ten in each direction.
 
 `medical_learning_calc.py` beside this note computes every figure above:
 
-    python3 dataset/research/medical-learning/medical_learning_calc.py \
-        agent-work/derived/medical-learning/
+    python3 medical_learning_calc.py <output folder>
 
 Python 3 standard library only. It writes `calculations.json` and asserts its
-recomputed component MAC counts against the retained inference ledger.
+recomputed component MAC counts against the inference ledger.

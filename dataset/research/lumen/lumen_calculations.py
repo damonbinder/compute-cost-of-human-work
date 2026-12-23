@@ -19,6 +19,10 @@ Usage (paths are explicit; nothing is resolved relative to this file):
 --local-models and --candidate-models are both optional; coefficients are looked
 up in the dataset table first, then the local table, then the candidate table.
 The script only reads the model tables; it writes nothing but --output.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's rows credit the caching a
+sensibly run version of the task would use (research/lumen.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the rows.
 """
 
 from __future__ import annotations

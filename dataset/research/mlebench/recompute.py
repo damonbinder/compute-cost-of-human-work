@@ -1,6 +1,10 @@
 """Estimate one original Operand run without executing notebook or model code.
 
 Requires tiktoken. Explicit source/assumption paths and a new JSON output path.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/mlebench/mlebench.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 import argparse
 import hashlib
@@ -69,7 +73,7 @@ def main(sources, assumptions, output):
         return turns, *reviews[0]
 
     def calculate(wrapper=None, reason=None, repeat_notebook=True, review_reasoning_factor=1,
-                  stable_cache=False, nnz=None, passes=None, traceback_mode=None,
+                  stable_cache=False, append_notebook=False, nnz=None, passes=None, traceback_mode=None,
                   separate_coach=None, reviewer_proxy=None, coach_reads_synthesis=None):
         wrapper = A['primary_fixed_wrapper_tokens'] if wrapper is None else wrapper
         reason = A['primary_extra_reasoning_tokens_per_turn'] if reason is None else reason
@@ -84,11 +88,17 @@ def main(sources, assumptions, output):
         proxy_n = core_n if reviewer_proxy == 'main_section' else combined_n
         usage = {k: dict(input=0, output=0) for k in A['active_parameters']}
         previous_history_tokens = 0
+        prev_nb = 0
         for t in turns:
             history_n = t['prior_history_tokens']
             charged_history = max(0, history_n - previous_history_tokens) if stable_cache else history_n
             usage[A['primary_model_id']]['input'] += charged_history + t['preview_tokens']
-            usage[A['primary_model_id']]['input'] += t['notebook_state_tokens'] if repeat_notebook else 0
+            nb = t['notebook_state_tokens']
+            if append_notebook:
+                nb_charge = max(0, nb - prev_nb); prev_nb = nb
+            else:
+                nb_charge = nb
+            usage[A['primary_model_id']]['input'] += nb_charge if repeat_notebook else 0
             if not stable_cache or t['turn'] == 1:
                 usage[A['primary_model_id']]['input'] += t['task_tokens'] + wrapper
             usage[A['primary_model_id']]['output'] += t['output_tokens'] + reason
@@ -142,6 +152,7 @@ def main(sources, assumptions, output):
             'wrapper_500':calculate(wrapper=500),'wrapper_4000':calculate(wrapper=4000),
             'no_repeated_notebook':calculate(repeat_notebook=False),
             'stable_prefix_cache_reuse':calculate(stable_cache=True),
+            'append_only_cache':calculate(stable_cache=True, append_notebook=True),
             'classifier_small':calculate(nnz=100,passes=20),
             'classifier_cap_large':calculate(nnz=5000,passes=5000),
             'coach_within_ensemble':calculate(separate_coach=False),

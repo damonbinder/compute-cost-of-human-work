@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Python 3 stdlib. Rebuild one candidate from retained inputs; no API calls.
 python paper2env-calculate.py --inputs paper2env-inputs.json --headers paper2env-headers.json --output /tmp/p2e.csv
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/paper2env.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 import argparse,json,csv
 from pathlib import Path

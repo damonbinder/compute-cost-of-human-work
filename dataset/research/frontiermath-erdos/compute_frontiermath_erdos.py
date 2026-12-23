@@ -7,7 +7,7 @@ nothing: every input is a named constant below with its source in the comment
 above it. Standard library only, Python 3.9+.
 
 Revision 7 (2026-09-16) replaces the human side with the research-mathematics
-calibration of research/math-human-time/math-human-time.md, which Damon ruled
+calibration of research/math-human-time/math-human-time.md, which is
 the standing method for these rows. The anchor-times-multiplier construction
 and the 31.7 lines-per-hour formalization rate are withdrawn; the anchors
 survive below as corroboration and as the direct record on #548.
@@ -102,14 +102,14 @@ RESOLUTIONS_WITHOUT_TOKENS = {74: [(222, 10)], 126: [(172, 10)]}
 
 # ---------------------------------------------------------------- human side
 
-HOURS_PER_PERSON_YEAR = 2000.0       # DECISIONS.md, Damon 2026-09-13
+HOURS_PER_PERSON_YEAR = 2000.0       # the dataset's person-year convention
 # A standard working day, from the same ruling: 2,000 hours over 250 working
 # days. Every anchor below converts elapsed calendar days through this figure.
 HOURS_PER_WORKING_DAY = 8.0
 
 # ---- Anchors -------------------------------------------------------------
 #
-# Revision 5, on Damon's rulings of 2026-09-16: every hours figure must be
+# Revision 5: every hours figure must be
 # arithmetic on stated quantities, each factor either pointed at something in
 # the record or labelled as an assumption with its reason. The form is
 #
@@ -175,7 +175,7 @@ ANCHORS = {
 
 # ---- The method, from research/math-human-time/math-human-time.md ---------
 #
-# Damon's ruling of 2026-09-16 makes the research-mathematics calibration the
+# The research-mathematics calibration is the
 # standing method for these rows, and it supersedes the anchor-times-multiplier
 # construction revisions 4 to 6 used. The calibration's own tables supply every
 # rate below; nothing here is a judgment multiplier.

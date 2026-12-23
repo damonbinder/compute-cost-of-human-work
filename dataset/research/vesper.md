@@ -20,4 +20,4 @@ Use the existing GPT-5.2 registry prior: 100B active parameters, 40–250B sensi
 
 For counted tokens T and call count K, Q=(T/K+1)/2 and F=T*(2N+4LHQ). Parameter-range endpoints recompute the shared estimated shape: dense=(N/196608)^(1/3), L=0.65*dense, H=128*dense. Q is held fixed because it is not obtained by the cache-implied route. These bounds exclude token/cache and human-time uncertainty.
 
-Run `python research/vesper-calculate.py --inputs research/vesper-inputs.json --models models.csv --output calculation.json` from the package directory. The retained JSON contains the source quantities and assumptions. The script uses only the Python standard library and writes a new result.
+Run `python research/vesper-calculate.py --inputs research/vesper-inputs.json --models models.csv --output calculation.json` from the package directory. `vesper-inputs.json` contains the source quantities and assumptions. The script uses only the Python standard library and writes a new result.

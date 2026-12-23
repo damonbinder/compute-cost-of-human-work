@@ -1,7 +1,5 @@
 # Learning chess to a stated rating
 
-*Created 2026-09-14 12:12.*
-
 Four rows compare the compute that trained a chess network to the hours a human
 spends reaching the same rating. The proficiency target is an Elo rating, which
 is the one quantity both sides are measured in, so nothing has to be translated
@@ -16,8 +14,7 @@ come from surveys of over-the-board tournament players.
 | game-chess-train-maia1500 | Maia 1500-bin | 1.19e17 | 1489 | 1276 | 1320 |
 | game-chess-train-maia1900 | Maia 1900-bin | 1.19e17 | 1621 | 1382 | 1661 |
 
-Every number in the table comes from `chess_learning_calc.py`, whose retained
-output is `agent-work/derived/chess-learning/chess-learning-calc.json`.
+Every number in the table comes from `chess_learning_calc.py` beside this note.
 
 ## Compute
 
@@ -54,8 +51,7 @@ The 9M and 136M models are not built as rows; see the dispositions below.
 action-values at 50 ms per state-action pair. That is the teacher the network
 distills, and it is the larger part of the real cost of producing this
 capability, but it is integer alpha-beta search rather than floating-point
-arithmetic and the repo has already ruled that node counts do not convert to
-FLOPs (see the Deep Blue disposition in
+arithmetic, and node counts do not convert to FLOPs (see the Deep Blue disposition in
 [the chess inference note](../games-memory/chess.md#game-chess-move-deepblue)).
 The recorded compute is therefore the network's own training arithmetic, not the
 end-to-end cost of the pipeline that produced the policy. Evaluation play on
@@ -106,8 +102,7 @@ the engine's playing strength, and the bots bear that out: the model trained on
 | Maia 1900-bin | [maia9](https://lichess.org/@/maia9) | 207631 | 1621 |
 
 Bot profiles were retrieved on 2026-09-14; all three carry a rating deviation of
-45, so none is provisional. The maia5 figure was 1486 when the inference row was
-built two days earlier.
+45, so none is provisional.
 
 **Lichess blitz is not FIDE.** The two scales are separate pools and the offset
 between them varies with strength. The bridge used here is the blitz-only
@@ -206,8 +201,8 @@ list.
   On the one model measured in both pools the gap is 596 points, 2299 against
   bots and 2895 against humans, so a bot-pool rating pushed through a
   human-pool conversion would not be the same proficiency as the human side's.
-  Their training compute is 1.6978 × 10²⁰ and 2.6335 × 10²¹ FLOPs, already
-  computed in the script, if a later ruling accepts the bot-pool rating.
+  Their training compute is 1.6978 × 10²⁰ and 2.6335 × 10²¹ FLOPs, computed
+  in the script.
 - **Maia 1200 to 1800.** Six of the nine released models have no published or
   deployed playing strength, only move-matching accuracy, so there is no rating
   they demonstrably reach.
@@ -222,8 +217,4 @@ list.
 ## Reproduction
 
 `chess_learning_calc.py --output <path>` writes every figure above and needs
-only the standard library. Retained sources are under
-`agent-work/sources/chess-learning/`: the two paper HTML captures and their text
-extracts, the Charness and Gobet PDFs, the three Lichess bot profile JSON
-responses, the release-commit tree listing, and the rating converter's model
-file and methodology page.
+only the standard library.

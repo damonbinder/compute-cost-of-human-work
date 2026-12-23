@@ -1,8 +1,8 @@
 # Epoch native expansion: model evidence
 
-This note supports the 12 model records used by the 16 expansion-14 runs. The native endpoints are preserved in `native-final-model-plan.json`; they are not replaced by whatever newer model currently answers a similar alias. None of these exact models was already in the registry checked for this submission. Existing family records were compared only after reopening the original evidence.
+This note supports the 12 model records used by the 16 runs in [the native-log note](epoch-native-final.md). Each record is the native endpoint the run called, not whatever newer model currently answers a similar alias.
 
-The coefficient is twice active parameters. It approximates text-model matrix operations, omitting context-dependent attention, speculative-decoding work and differences between prompt processing and generation; the attention term is added back in each row's `compute_flops` (`research/attention-correction.md`). Weight precision does not change the FLOP convention. Token workload, cache treatment and missing-call estimates belong in the companion usage note.
+The coefficient is twice active parameters. It approximates text-model matrix operations, omitting context-dependent attention, speculative-decoding work and differences between prompt processing and generation; the attention term is added back in each row's `compute_flops` (`research/attention-correction.md`). Weight precision does not change the FLOP convention. Token workload, cache treatment and missing-call estimates are in [the native-log note](epoch-native-final.md).
 
 | Model | Public availability | Active parameters | Basis | Parameter sensitivity |
 |---|---|---:|---|---:|
@@ -19,7 +19,7 @@ The coefficient is twice active parameters. It approximates text-model matrix op
 | Qwen3.6-Plus | 2026-04-02 | 17B | Estimated preceding-Plus transfer | 8–68B |
 | Qwen3.7-Max | 2026-05-21 | 100B | Estimated frontier-model transfer | 30–300B |
 
-These are sensitivity scenarios, not confidence intervals or hard bounds. They scale the coefficient directly. A reported parameter count does not remove attention and workload-accounting limitations. The Flash and Qwen3.7 assumptions have the weakest model-specific support; downstream comparisons should expose their broad scenarios.
+These are sensitivity scenarios, not confidence intervals or hard bounds. They scale the coefficient directly. The Flash and Qwen3.7 assumptions have the weakest model-specific support.
 
 ## deepseek-v4-pro-preview
 
@@ -27,9 +27,9 @@ These are sensitivity scenarios, not confidence intervals or hard bounds. They s
 
 ## gemini-31-pro-previews
 
-The [February 19 Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) announces both `gemini-3.1-pro-preview` and the separate `gemini-3.1-pro-preview-customtools` endpoint. The latter prioritizes custom tools when both bash and custom tools are supplied. Keep separate model records, with one parameter assumption.
+The [February 19 Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) announces both `gemini-3.1-pro-preview` and the separate `gemini-3.1-pro-preview-customtools` endpoint. The latter prioritizes custom tools when both bash and custom tools are supplied. The two endpoints have separate model records with one parameter assumption.
 
-The [official 3.1 Pro card](https://deepmind.google/models/model-cards/gemini-3-1-pro/) states that it is based on Gemini 3 Pro. It does not disclose size. Use 100B active, transferring the existing Gemini 3 Pro assumption after verifying its numerical anchors: [Epoch's original GPT-5 estimate](https://epochai.substack.com/p/notes-on-gpt-5-training-compute) explicitly gives approximately 100B active, and [the original Opus analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus) gives roughly that scale under FP8 serving assumptions. Architecture lineage supports reusing the Pro assumption; it does not prove equal sizes. Retain the Pro family's 30–300B scenario.
+The [official 3.1 Pro card](https://deepmind.google/models/model-cards/gemini-3-1-pro/) states that it is based on Gemini 3 Pro. It does not disclose size. Use 100B active, transferring the Gemini 3 Pro assumption, whose numerical anchors are these: [Epoch's original GPT-5 estimate](https://epochai.substack.com/p/notes-on-gpt-5-training-compute) explicitly gives approximately 100B active, and [the original Opus analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus) gives roughly that scale under FP8 serving assumptions. Architecture lineage supports reusing the Pro assumption; it does not prove equal sizes. The scenario is the Pro family's 30–300B.
 
 ## gemini-flash
 
@@ -49,11 +49,11 @@ GLM-5.2 changes indexer sharing and context settings. Its [model card](https://h
 
 The [OpenAI changelog](https://developers.openai.com/api/docs/changelog) announces the GPT-5 family, including mini, on August 7. The [model documentation](https://developers.openai.com/api/docs/models/gpt-5-mini) identifies the exact dated snapshot and describes a smaller, efficient GPT-5 variant; no count is disclosed.
 
-Use 20B active as an explicit small-reasoning-model transfer. The original numerical anchor is [Epoch's capability-progress analysis](https://epoch.ai/data-insights/ai-capabilities-progress-has-sped-up), data-table row `o4-mini-2025-04-16_medium`, whose notes estimate 10–30B active. Its midpoint is 20B. This connects mini to an independently estimated small OpenAI reasoning model rather than assuming the full GPT-5 size. It does not establish equal architectures. The 10–40B scenario is wider than the donor's stated range to allow for the transfer. The retained HTML/text contains the table notes even when a browser text view omits them.
+Use 20B active as an explicit small-reasoning-model transfer. The original numerical anchor is [Epoch's capability-progress analysis](https://epoch.ai/data-insights/ai-capabilities-progress-has-sped-up), data-table row `o4-mini-2025-04-16_medium`, whose notes estimate 10–30B active. Its midpoint is 20B. This connects mini to an independently estimated small OpenAI reasoning model rather than assuming the full GPT-5 size. It does not establish equal architectures. The 10–40B scenario is wider than the donor's stated range to allow for the transfer. The table notes are in the page's HTML even when a browser text view omits them.
 
 ## gpt-54-2026-03-05
 
-The [March 5 OpenAI changelog](https://developers.openai.com/api/docs/changelog) establishes public API release; the [model page](https://developers.openai.com/api/docs/models/gpt-5.4) identifies the exact snapshot. Use 100B active, transferring [Epoch's direct GPT-5 estimate](https://epochai.substack.com/p/notes-on-gpt-5-training-compute) within the full-size GPT-5 family. That article's number is already active parameters: do not divide it by four. No architecture disclosure establishes a size change in 5.4. The 50–200B scenario matches the existing later-GPT-5 family treatment.
+The [March 5 OpenAI changelog](https://developers.openai.com/api/docs/changelog) establishes public API release; the [model page](https://developers.openai.com/api/docs/models/gpt-5.4) identifies the exact snapshot. Use 100B active, transferring [Epoch's direct GPT-5 estimate](https://epochai.substack.com/p/notes-on-gpt-5-training-compute) within the full-size GPT-5 family. That article's number is already active parameters: do not divide it by four. No architecture disclosure establishes a size change in 5.4. The 50–200B scenario matches the later-GPT-5 family treatment.
 
 ## kimi-k26
 
@@ -61,7 +61,7 @@ The [March 5 OpenAI changelog](https://developers.openai.com/api/docs/changelog)
 
 ## claude-opus-4-7
 
-[Anthropic's April 16 announcement](https://www.anthropic.com/news/claude-opus-4-7) establishes release and the exact API name. It does not disclose size. Use 100B active, transferring [Unexcitedneurons' original Opus 4.5/4.6 analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus). That work calibrates effective weight bandwidth on open models; 4–4.5 TB/s divided by 40 tokens/s gives 100–112.5 GB/token for Opus 4.5. Assuming one byte per parameter gives the approximately 100B-active anchor. Hardware, batching, quantization and speculative decoding can break the transfer, so retain a 50–200B scenario for 4.7.
+[Anthropic's April 16 announcement](https://www.anthropic.com/news/claude-opus-4-7) establishes release and the exact API name. It does not disclose size. Use 100B active, transferring [Unexcitedneurons' original Opus 4.5/4.6 analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus). That work calibrates effective weight bandwidth on open models; 4–4.5 TB/s divided by 40 tokens/s gives 100–112.5 GB/token for Opus 4.5. Assuming one byte per parameter gives the approximately 100B-active anchor. Hardware, batching, quantization and speculative decoding can break the transfer, so the scenario for 4.7 is 50–200B.
 
 Anthropic also reports a new tokenizer, producing approximately 1.0–1.35× as many tokens on the same input. The native run counters already reflect it. Do not multiply native tokens by 1.35.
 
@@ -69,18 +69,12 @@ Anthropic also reports a new tokenizer, producing approximately 1.0–1.35× as 
 
 [Alibaba's April 2 announcement](https://www.alibabacloud.com/blog/alibaba-unveils-qwen3-6-plus-to-accelerate-agentic-ai-deployment-for-enterprises-and-alibabas-ai-applications_603000) establishes release. [Current original model documentation](https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus) maps the alias to the April 2 snapshot; the native run's alias alone does not independently prove the historical checkpoint.
 
-The [Qwen3.5-397B-A17B model card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B) explicitly identifies Qwen3.5-Plus as the corresponding hosted version with additional production features and reports 17B active for the open language model. Transfer 17B to the next Plus release as an estimate. No inspected original 3.6 source discloses a replacement parameter count. This family link is firmer than a generic flagship peer prior, but is not exact 3.6 architecture evidence. Use an 8–68B scenario, covering approximately one half to four times the assumed size.
+The [Qwen3.5-397B-A17B model card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B) explicitly identifies Qwen3.5-Plus as the corresponding hosted version with additional production features and reports 17B active for the open language model. Transfer 17B to the next Plus release as an estimate. No original 3.6 source discloses a replacement parameter count. This family link is firmer than a generic flagship peer prior, but is not exact 3.6 architecture evidence. Use an 8–68B scenario, covering approximately one half to four times the assumed size.
 
 ## qwen37-max
 
 [OpenRouter's own provider page](https://openrouter.ai/qwen/qwen3.7-max) explicitly records public release on May 21. [Alibaba's May 21 announcement](https://www.alibabacloud.com/blog/qwen3-7-the-agent-frontier_603154) corroborates the launch but says Model Studio availability is forthcoming; it is not alone sufficient to establish API availability that day.
 
-[Alibaba's current model documentation](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max) maps the text-only alias to the May 20 snapshot and distinguishes both the preview and a June 8 multimodal snapshot. Snapshot dates are not automatically release dates. The June 19 native endpoint is unversioned; retain that unresolved revision in the record instead of calling it the June 8 model.
+[Alibaba's current model documentation](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max) maps the text-only alias to the May 20 snapshot and distinguishes both the preview and a June 8 multimodal snapshot. Snapshot dates are not automatically release dates. The June 19 native endpoint is unversioned; the record leaves that revision unresolved instead of calling it the June 8 model.
 
-No parameter disclosure was established. Use a 100B active frontier-model prior from the original GPT-5/Opus numerical anchors above, with 30–300B sensitivity, consistently with the Pro peer treatment. Alibaba describes Max as the largest model in this series; that supports keeping it separate from the Plus transfer but does not determine a numerical count. The estimate is weak and could change substantially with architectural evidence.
-
-## Retained evidence and registry check
-
-Original responses and derived plain-text extracts are under `collection-work/batches/epoch/sources/native-final-models/`. `source-locators.json` records original URLs and retrieval date; `source-manifest.json` records file sizes and SHA-256 hashes. Empty JavaScript-only blog content and the generic Qwen update page are retained as retrieval artifacts, not evidence for the counts.
-
-The current GPT-5 registry notes already cite Epoch's direct 100B-active estimate correctly: `research/fresh-five-models.md`, `research/metr/metr-expanded-models.md`, and `research/epoch/epoch-native-families.md`. No production correction is requested. This submission adds candidate model evidence only.
+No parameter count is disclosed. Use a 100B active frontier-model prior from the original GPT-5/Opus numerical anchors above, with 30–300B sensitivity, consistently with the Pro peer treatment. Alibaba describes Max as the largest model in this series; that supports keeping it separate from the Plus transfer but does not determine a numerical count.

@@ -1,7 +1,5 @@
 # 2025 BEHAVIOR Challenge
 
-*Created 2026-09-14 13:52.*
-
 Five rows on one model: the policy that won the 2025 BEHAVIOR Challenge, on the
 five household activities out of fifty where it fully completed the activity in
 a majority of its evaluation episodes. The human side is unusually strong for a
@@ -18,12 +16,6 @@ simulated-robot comparison throughout.
 | Robot | R1 Pro mobile bimanual, two 7-DOF arms with parallel-jaw grippers, 23-D action space |
 | Human | JoyLo whole-body teleoperation, 10,000 demonstrations, 200 per activity, 1,103 hours |
 | AI | Robot Learning Collective's PiBehavior, a π0.5 derivative, 1st place with a 0.2605 public and 0.2599 private q-score |
-| Rows | 5 built, 45 activities withheld, and every other entry withheld |
-
-Retained sources sit in `agent-work/sources/behavior/`: the two published entry
-reports (arXiv 2512.06951 and 2512.10071), the winning entry's per-task score
-figure, the released dataset's `meta/episodes.jsonl` and `meta/info.json`, and
-`docs/challenge/task_data.json` from the BEHAVIOR-1K repository.
 
 <a id="human-time"></a>
 
@@ -134,7 +126,7 @@ below is read from the entry's
 - **Vision.** A frozen SigLIP So400m/14 tower over three 224×224 RGB cameras —
   head, left wrist, right wrist — giving 256 patches per image and 768 image
   tokens. 27 layers at width 1152, the same tower as the π0.6 recipe in
-  `research/physical-intelligence/physical-intelligence.md`, 411,070,464
+  [physical-intelligence.md](../physical-intelligence/physical-intelligence.md), 411,070,464
   non-embedding parameters.
 - **Backbone.** openpi's `gemma_2b`: 18 layers, width 2048, MLP 16,384, 8 query
   heads of 256 and 1 key/value head, 1,981,808,640 non-embedding parameters.
@@ -154,7 +146,7 @@ below is read from the entry's
 
 Per inference cycle, counting two operations per multiply-add and pricing
 attention at 4 × layers × query width × context per processed position — the
-same convention as `research/attention-correction.md`, carried inside the
+same convention as [attention-correction.md](../attention-correction.md), carried inside the
 operation count rather than through the `attention_context` columns:
 
 | Component | FLOPs per cycle |
@@ -181,12 +173,10 @@ is memory-bandwidth bound, so a few percent of peak is the right order and the
 recipe and the hardware are consistent.
 
 No text tokens enter the estimate, because the entry removed text processing
-entirely. Both token columns are `not_applicable`; image patches, state
-positions and action positions stay in the calculation above, as the column
-definitions require.
+entirely; image patches, state positions and action positions stay in the
+calculation above.
 
-The arithmetic is in `behavior_flops.py` in this folder; it writes
-`agent-work/derived/behavior/behavior-flops.csv`.
+The arithmetic is in `behavior_flops.py` in this folder.
 
 <a id="episode-duration"></a>
 
@@ -245,21 +235,9 @@ by the simulator, identical for the demonstration and the policy, so the Roomba
 failure mode — a nominally-shared task where the two sides stop at different
 points — does not arise here.
 
-## Rows withheld
-
-| What | Reason |
-|---|---|
-| 45 of the 50 activities, winning entry | Fewer than half the evaluation episodes fully completed; 32 completed none. The nine with any full completion are in the results table above; all 45 are enumerated in `agent-work/removed/behavior/dispositions.csv` |
-| Team Comet's competition entry, all activities | 2nd place at a 0.2514 test q-score, but the report publishes no per-activity result for the submitted system |
-| Team Comet's post-challenge model, all activities | Its per-activity figure is the only per-activity data it gives, and the 25 accuracies shown average 26.8% against the 15% validation success rate stated in the same caption and table, so the two cannot both be right. It is also not the challenge entry, and the report does not say which inference configuration produced it |
-| SimpleAI Robot, The North Star, Embodied Intelligence | Placed 3rd to 5th; no technical report, no architecture and no per-activity result published |
-| Efficiency-metric rows | The challenge's simulated-time, distance-navigated and hand-displacement metrics are tracked but not released per activity |
-
 <a id="model-record"></a>
 
 ## Model record
-
-One new model.
 
 | Field | Value |
 |---|---|
@@ -272,5 +250,4 @@ Decoder parameters combine the `gemma_2b` backbone's non-embedding weights,
 1,981,808,640, with the `gemma_300m` action expert's 311,427,072. The embedding
 table is excluded as a lookup, and the 50 task embeddings and 596 stage
 embeddings with it. The three components process different position counts, so
-no shared per-token coefficient applies and `flops_per_token` is
-`not_applicable`.
+no shared per-token coefficient applies.

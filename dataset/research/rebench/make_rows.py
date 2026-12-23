@@ -39,6 +39,10 @@ Dependencies: Python standard library only.
 
 Usage:
     python3 make_rows.py <figure-data.csv> <out-points.csv> <out-calculations.json> <out-dispositions.csv>
+
+The rows it writes are as first built. Since 2026-12-22 their values credit caching
+(research/rebench.md#caching-credited), applied by research/caching/recompute_cached.py;
+rerunning this script alone restores the as-built values.
 """
 import csv
 import json

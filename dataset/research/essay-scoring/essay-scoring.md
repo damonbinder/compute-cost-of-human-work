@@ -12,9 +12,9 @@ The paper specifies BERT-Base with a linear scoring head. Its 512-word wording i
 
 For sequence length S and width H=768, count 12 × (24SH² + 4S²H) for attention/MLP matrices and both attention products, plus 2H² for a pooler and 2H for the score head. Each multiply-add counts twice. Embedding lookup is not a dense multiplication by every vocabulary embedding. No training loss, optimizer or unused language-model vocabulary head is included. Bias, normalization, softmax and elementwise nonlinearities are omitted; they are small relative to these matrices. Whether the author used the pooler changes less than 0.002%.
 
-This gives **96,637,945,344 FLOPs**. Unpadded 448 and 350 positions would give 83.50 and 63.97 billion. The 512-position assumption is deliberately visible in `compute_evidence`; it should be replaced if actual inference lengths become available. A batch dimension would amortize to the same per-essay dense operations. The human reads the whole essay, whereas the model truncates long inputs.
+This gives **96,637,945,344 FLOPs**. Unpadded 448 and 350 positions would give 83.50 and 63.97 billion. A batch dimension would amortize to the same per-essay dense operations. The human reads the whole essay, whereas the model truncates long inputs.
 
-[recompute.py](recompute.py) produces [calculations.json](agent-work/derived/essay-scoring/calculations.json) using only Python's standard library.
+[recompute.py](recompute.py) reproduces these counts using only Python's standard library.
 
 ## Human time
 
@@ -22,7 +22,7 @@ This gives **96,637,945,344 FLOPs**. Unpadded 448 and 350 positions would give 8
 
 Use **200 seconds** for a trained rater already familiar with the rubric to read and score the described essay. A task decomposition gives 105 seconds to read 350 words at an assumed 200 words/minute, 75 seconds to apply the rubric and consider ambiguous passages, and 20 seconds to check and enter the score. These are judgments, not timed substeps. They support the same order of magnitude as the GRE record; the slightly easier school-essay content does not warrant a precise scaling factor.
 
-A **120–300 second** scenario covers quick familiar cases and difficult writing requiring rereading. Prior rater training and daily calibration are excluded, just as prior model training is excluded. No detailed feedback, second independent rating or adjudication is required. The estimate targets a single rater at model-comparable quality rather than recreating the full reference-label production process. This is `transferred_timings` plus `estimated`, with a blank human_attempts count and subset all. The donor includes 350 raters' operational validity-essay judgments, but the number of contributing ratings is unreported. Passing prior calibration is a rater qualification, not a correct-validity-rating-only timing filter.
+A **120–300 second** scenario covers quick familiar cases and difficult writing requiring rereading. Prior rater training and daily calibration are excluded, just as prior model training is excluded. No detailed feedback, second independent rating or adjudication is required. The estimate targets a single rater at model-comparable quality rather than recreating the full reference-label production process. The donor includes 350 raters' operational validity-essay judgments, but the number of contributing ratings is unreported, so human_attempts is blank. Passing prior calibration is a rater qualification, not a filter that keeps only correct validity ratings, so the subset is all.
 
 ## Model identity
 

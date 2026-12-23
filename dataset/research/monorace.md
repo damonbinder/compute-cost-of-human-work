@@ -1,12 +1,8 @@
 # MonoRace — one A2RL x DCL race against the champion FPV pilots (arXiv 2601.15222)
 
-*Created 2026-09-13 12:10.*
-*Revised 2026-09-13 12:31 as Revision 1, after `reviews/monorace-independent.md`;
-see `candidates/monorace/REVISION.md`. Revision 2 on 2026-09-13 12:44. No value changed.*
-
 ## Summary
 
-One candidate row, `robo-drone-monorace`, at **1.105e13 FLOPs** against **19.863 seconds** of
+One row, `robo-drone-monorace`, at **1.105e13 FLOPs** against **19.863 seconds** of
 world-class human time, i.e. 5.56e11 FLOPs per human-second. The work unit is one complete
 organizer-timed race run on the April 2025 A2RL x DCL track — two laps through eleven gates, timed
 from the first passage of Gate 1 to the second passage of Gate 11. The AI side is MonoRace's fastest
@@ -24,7 +20,7 @@ the paper leaves open — the transposed convolution's kernel size and whether t
 connections is literal — which bracket the total between **1.09e13 and 1.49e13** (0.99× to 1.35× the
 central value). The input channel count is the third, and it moves the total by 1.1%.
 
-Three things a reviewer should look at first:
+Three qualifications matter most:
 
 1. **The human statistic selects each pilot's fastest completion, and two of those three runs were
    flown against another human, not against the AI.** Killian's 19.71 s and Platon's 19.14 s are from
@@ -46,10 +42,7 @@ Three things a reviewer should look at first:
 Bahnam SA, Ferede R, Blaha TM, Lang AE, Lucassen E, Missinne Q, Verraest AEC, De Wagter C, de Croon
 GCHE. *MonoRace: Winning Champion-Level Drone Racing with Robust Monocular AI.* arXiv:2601.15222v1
 [cs.RO], 21 January 2026, CC BY 4.0. Control & Operation, Delft University of Technology (MAVLab).
-The full PDF text layer is retained at
-`agent-work/sources/monorace/monorace-2601.15222v1-pdftext.txt`, every passage used is quoted with its line
-number in `agent-work/sources/monorace/key-passages.md`, and event records are in
-`agent-work/sources/monorace/event-records.md`. Provenance: `agent-work/sources/monorace/MANIFEST.md`.
+Line numbers (l.) below refer to the text layer of the arXiv v1 PDF.
 
 Reported by the paper, and used here:
 
@@ -84,8 +77,8 @@ interval by the same VTx RF system, so the comparison is exact at the level of t
 approximate at the level of a lap: dividing by 2 gives the time for 10.5 of the 11 inter-gate
 segments, understating a true lap by about 4.5% on both sides equally. The normalized figures are
 8.295 s per lap for MonoRace and 9.932 s per lap for the pilots, and `compute_flops_per_lap` in
-`agent-work/derived/monorace/calculations.json` carries the halved compute for anyone who wants the
-Swift-comparable unit; the row itself is per race.
+the output of `gatenet_flops.py` carries the halved compute for the Swift-comparable unit; the row
+itself is per race.
 
 Taking the run rather than the lap also removes the start-overhead allocation the Swift row had to
 make. The organizers' clock starts at Gate 1, after the launch and the run-up, for AI and human
@@ -98,8 +91,8 @@ drone spends taxiing to the start line is excluded along with the pilot's time t
 
 ### Human time
 
-Figure 1D is the organizers' bracket, timed by a VTx-based RF system. Reassembled
-(`agent-work/sources/monorace/key-passages.md`), the human completions are:
+Figure 1D is the organizers' bracket, timed by a VTx-based RF system. Reassembled, the human
+completions are:
 
 | Pilot | Quarter-final | Semi-final | Runner-up heat | Final | Fastest completion (s) |
 |---|---|---|---|---|---|
@@ -109,9 +102,9 @@ Figure 1D is the organizers' bracket, timed by a VTx-based RF system. Reassemble
 | Vicent | none recorded | — | — | — | none |
 
 `human_time` = (19.71 + 20.74 + 19.14) / 3 = **19.863333333333333 s**, a mean over three recorded
-successful attempts, one per pilot. This is the construction the dataset's Swift row already uses —
+successful attempts, one per pilot. This is the construction the Swift row uses —
 each champion's fastest complete race, averaged — and it is the conservative choice here, since
-every wider selection is slower. The alternatives, all in `calculations.json`:
+every wider selection is slower. The alternatives, all computed by the script:
 
 | Selection | Human time (s) | n | Note |
 |---|---|---|---|
@@ -129,16 +122,14 @@ pilots on this track over this unit.
 Champion and took drone-racing gold at The World Games 2025; Rousseau won the FAI Drone Racing World
 Cup and led qualification at a later FAI world championship; all four were the leading finishers of
 the DCL Falcon Cup held in the same hall on the same dates. The paper calls them "three world
-champion-level FPV pilots" and TU Delft's release "three former DCL world champions". Sources in
-`agent-work/sources/monorace/event-records.md`.
+champion-level FPV pilots" and TU Delft's release "three former DCL world champions".
 
-One caveat that belongs in the note rather than the CSV: the DCL Falcon Cup ran in the same hall on
-the same dates. DCL's own report of the Finals gives Hashimoto "the fastest overall time in the
+The DCL Falcon Cup ran in the same hall on the same dates. DCL's own report of the Finals gives Hashimoto "the fastest overall time in the
 finals, clocking an impressive 0:55.843" and Vicent Mayans "the fastest individual lap of the entire
-event" at 9.405 s (retained in `agent-work/sources/monorace/event-records.md`). Neither is used. The 55.843 s
+event" at 9.405 s. Neither is used. The 55.843 s
 is a different race format over a different number of laps, and the 9.405 s lap is not established
 to be over the A2RL knockout layout or measured on the same interval. The lap figure is worth
-keeping in view anyway, because it is the only human per-lap number in the sweep and it sits above
+keeping in view anyway, because it is the only human per-lap number found and it sits above
 MonoRace's 8.295 s normalized lap rather than below it.
 
 ### AI compute
@@ -158,8 +149,7 @@ python3 research/monorace/gatenet_flops.py \
 ```
 
 Standard library only; both paths explicit; it reads only the inputs file and writes only the output
-file. `agent-work/derived/monorace/calculations.json` is the retained evidence and was produced by this
-command; reproduce to a new path and compare rather than overwriting it.
+file.
 
 **GateNet.** The paper's diagram with f = 4 gives channel widths 16, 32, 64, 128, 128 down and 64,
 32, 16, 16 up, over a 384 × 384 input at five resolutions (384, 192, 96, 48, 24). Every block is two
@@ -185,7 +175,7 @@ largest block because it runs two 16-channel convolutions at full 384² resoluti
 The transposed convolutions are counted as channel-preserving 2 × 2 stride-2 operations at their
 input positions, which is what "adding the skip connections" requires: the upsampled tensor must
 match the encoder skip's channel count for an addition to be defined. This is the same assumption
-the Swift row's script already makes.
+the Swift row's script makes.
 
 **G&CNet.** 2 × (24·64 + 64·64 + 64·64 + 64·4) = 19,968 FLOPs per call. The paper's text says 24
 observations; its Figure 5 draws 20, which is also what the listed observation components sum to
@@ -295,9 +285,6 @@ pilots who actually raced the AI, in the same tournament).
 
 ### Monocular input versus the human feed and versus Swift
 
-The brief asks this to be recorded explicitly, because it is what makes the row worth having next
-to `robo-drone-swift`.
-
 | | MonoRace (2025) | Human FPV pilot | Swift (2023) |
 |---|---|---|---|
 | Primary vision | One onboard forward camera, 820 × 616 at 90 Hz, 155° × 115° | One forward camera on their own drone, downlinked to goggles | Intel RealSense stereo pair plus a front-looking camera for gate detection |
@@ -321,8 +308,7 @@ MonoRace's longer lap. Per human-second the two rows sit at 5.56e11 and 6.04e10.
 
 ### Model record
 
-New record `monorace-racing-system` in `candidates/monorace/models.csv`, following the
-`swift-racing-system` convention: token fields `not_applicable`, parameter fields `not_applicable`,
+The record `monorace-racing-system` follows the `swift-racing-system` convention: token fields `not_applicable`, parameter fields `not_applicable`,
 because the row is an operation count over convolutional and fully connected workloads with no
 shared per-token coefficient. `encoder_parameters` and `decoder_parameters` are also
 `not_applicable` rather than carrying GateNet's two halves, because COLUMNS defines those fields as
@@ -342,24 +328,12 @@ the FLOPs):
 | GateNet total | 825,008 |
 | G&CNet | 9,984 |
 
-These come from `gatenet_parameters` and `gcnet_parameters` in
-`agent-work/derived/monorace/calculations.json`, computed by the same script from the same ladder. Under the
+These are `gatenet_parameters` and `gcnet_parameters` in the output of `gatenet_flops.py`, computed
+from the same ladder. Under the
 concatenated-skip scenario GateNet's decoder would hold 335,872 weights and the total would be
 924,080; the paper's "adding" wording is taken at face value here.
 
-`model_release_date` is left blank. The paper makes no code or weights availability statement, and
-no release of the evaluated system was located — the same disposition the Swift record carries.
-
----
-
-## What was not built
-
-- **The January 2026 A2RL championship** (UMEX, 21–22 January 2026) is a separate event on a
-  different track where Minchan Kim beat TII Racing 5–4 and TII set a 12.032 s fastest lap. It is a
-  second year of the same series and a plausible future row, but it is not MonoRace's result and
-  none of the numbers here transfer to it.
-- **A Grand Challenge row.** The 15-minute individual trial is the event MonoRace also won, but the
-  humans did not fly it, so it has no human baseline of its own.
-- **A per-lap row.** The halved figures are in `calculations.json` for comparability with Swift, but
-  a per-lap row would restate the same evidence with an extra approximation, so only the per-race
-  row is drafted.
+`model_release_date` is 2026-01-21, the paper's arXiv v1 date, under the paper-date convention in
+[model release dates](model-release-dates/README.md). The paper makes no code or weights
+availability statement, and no release of the evaluated system was located — the same disposition
+the Swift record carries.

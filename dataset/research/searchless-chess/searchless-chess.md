@@ -4,7 +4,7 @@
 
 Estimate **2.59 × 10¹² FLOPs and 35 human seconds** to attempt one puzzle from the original 10,000-puzzle test set. The AI must enter the complete solution, stopping after a wrong move. The human baseline is an experienced tournament player solving a previously unseen board and entering the continuation.
 
-The [original paper, Table 1](https://arxiv.org/html/2402.04494v2#S3.T1), reports 95.4% full-puzzle success for its 270M action-value transformer. The retained [puzzle collection](https://storage.googleapis.com/searchless_chess/data/puzzles.csv) spans ratings 399–2867, with mean 1460.76 and mean 2.3251 solver moves. These are puzzle ratings, not player ratings. Every supplied PGN's final board matches its FEN; the first listed move belongs to the opponent and is applied before the solver acts.
+The [original paper, Table 1](https://arxiv.org/html/2402.04494v2#S3.T1), reports 95.4% full-puzzle success for its 270M action-value transformer. The [puzzle collection](https://storage.googleapis.com/searchless_chess/data/puzzles.csv) spans ratings 399–2867, with mean 1460.76 and mean 2.3251 solver moves. These are puzzle ratings, not player ratings. Every supplied PGN's final board matches its FEN; the first listed move belongs to the opponent and is applied before the solver acts.
 
 ## Compute
 
@@ -16,7 +16,7 @@ All complete reference solutions require 614,233 legal-action evaluations, or 61
 
 The full-path estimate is 1.5% higher. Assigning all 460 nominal failures to the first decision of puzzles with the largest remaining workload gives 2.41805 × 10¹² FLOPs, about 6.7% below central. The published percentage is rounded, so 460 is a calibration count rather than a recovered exact list of failed trials. No reference state allows an earlier alternative mate that would shorten a successful solution.
 
-The CSV records an analytic `point_estimate`, with attempt count and subset `not_applicable`. The 10,000 puzzles define the reference collection; they are not 10,000 measured compute observations. `tokens` counts 78 text/special positions per expected action evaluation, including the beginning marker and FEN positions. The discrete action position remains in the operation calculation. `encoder_processed` describes this bidirectional discriminative transformer despite the implementation's `transformer_decoder` function name.
+The 10,000 puzzles define the reference collection; they are not 10,000 measured compute observations. `tokens` counts 78 text/special positions per expected action evaluation, including the beginning marker and FEN positions. The discrete action position remains in the operation calculation. `encoder_processed` describes this bidirectional discriminative transformer despite the implementation's `transformer_decoder` function name.
 
 ## Human time
 
@@ -24,7 +24,7 @@ The CSV records an analytic `point_estimate`, with attempt count and subset `not
 
 Use about 29 seconds to recognize the motif and verify the line, plus six seconds to enter and check its short continuation: **35 seconds**, with 15- and 90-second alternatives. Planning the continuation is largely part of the initial decision, so the donor time is not multiplied by every move. The 136 donor attempts include all outcomes. The target remains an estimated transfer, not a measured mean on these Lichess puzzles.
 
-A broad expert-quality `match` is supported by the two task outcomes, with `different_assessment` identifying the transfer. The 93% and 95.4% figures come from different problems and endpoints; their small difference does not establish which side is better. Further source details and the separate online-game timing reconstruction are in `human-helper/human-and-helper.md`.
+A broad expert-quality `match` is supported by the two task outcomes, with `different_assessment` identifying the transfer. The 93% and 95.4% figures come from different problems and endpoints; their small difference does not establish which side is better. Further source details and the separate online-game timing reconstruction are in [human-and-helper.md](human-helper/human-and-helper.md).
 
 ## Model
 
@@ -36,4 +36,4 @@ The separate 2895 rating against human players involved occasional Stockfish ass
 
 ## Reproduction
 
-`puzzle_workload_review.py` takes explicit `--sources` and `--output` paths and requires the `chess` package. Its retained result is `puzzle-workload-review.json`. `count_workload.py` independently counts the separate 62,829 held-out board positions; those positions are a source audit, not the puzzle workload. The human aggregate script and result are in `human-helper/`. Source URLs and hashes are in `neural-source-manifest.json` and the human source locators. No model execution or API calls are required.
+`puzzle_workload_review.py` takes explicit `--sources` and `--output` paths and requires the `chess` package. `count_workload.py` counts the separate 62,829 held-out board positions; those positions are a check on the source data, not the puzzle workload. The human aggregate script is in `human-helper/`. No model execution or API calls are required.

@@ -19,14 +19,12 @@ collection rows.
 
 **Why one row and not 220.** No per-task compute exists. OpenAI publishes a
 collection mean, Artificial Analysis publishes collection totals, and nothing
-else publishes GDPval usage at task resolution (surveyed in
-`agent-work/scouting/gdpval-per-task-compute.md`). Giving each task the collection
+else publishes GDPval usage at task resolution. Giving each task the collection
 average would put the same FLOP figure on 220 rows spanning two orders of
 magnitude of real work — the one measured per-task ledger that exists, 34 of the
 220 tasks under GPT-5.4, spans 27× in fresh input plus output tokens. A FLOP value
 has to be an estimate for its own row's task; a collection average is an estimate
-for the collection, so the collection gets the row. The 440 withdrawn task rows
-and their notes are in `agent-work/removed/`. Where that ledger does give a
+for the collection, so the collection gets the row. Where that ledger does give a
 task its own compute, and a grade exists to go with it, the task gets a row on
 its own terms; that is the 18 rows below, and it is the same rule, not an
 exception to it.
@@ -54,10 +52,7 @@ never says how it was constructed. Taking A.2.1 instead would shorten human time
 by 29%.
 
 Per-task times are not published anywhere — not in the paper, not on Hugging Face,
-not from any third party. The evidence behind that statement, and the
-distributional comparison against the 220 bottom-up estimates this project made
-before the rows were withdrawn, are in
-`agent-work/scouting/gdpval-human-time.md`.
+not from any third party.
 
 ## GPT-5 compute
 
@@ -89,8 +84,7 @@ row's `compute_flops` and `ai_cost_usd` are not independent.
 ## Opus-5 compute
 
 **1.6148470105226074e17 FLOPs per task.** The [Artificial Analysis GDPval-AA
-page](https://artificialanalysis.ai/evaluations/gdpval-aa), fetched 2026-09-12 and
-retained as `agent-work/sources/gdpval/fetched/aa-gdpval.html`, carries a
+page](https://artificialanalysis.ai/evaluations/gdpval-aa), fetched 2026-09-12, carries a
 server-rendered record for slug `claude-opus-5` at max effort. Its
 `canonicalEvalTokenCounts.gdpval` gives collection totals: input 1,443,328,948,
 answer 12,091,348, reasoning 9,300,465, cacheableInput 1,407,667,015. The record's
@@ -184,11 +178,7 @@ and graded its deliverables himself against the rubrics OpenAI open-sourced into
 tasks in run order, so `cost_ledger.jsonl` carries 85 records over 34 distinct
 `task_id`s. Of those 34, 22 produced a deliverable and were graded; 12 errored with
 `TaskExecutionError` and are withheld, as are four of the 22 whose deliverable
-does not do the job (both below). The survey of the run, its integrity
-checks, and the join of tokens to grades are in
-`agent-work/scouting/gdpval-grader-submission.md` and its
-`exp035_34tasks_tokens_and_scores.csv`. The 2.6 GB download sits in
-`agent-work/sources/gdpval/hyeonsang/exp035/`.
+does not do the job (both below). Tokens and grades are joined by `task_id`.
 
 This is the only run anywhere with both measured per-task compute and measured
 per-task performance on GDPval. No other HyeonSang repo has a ledger and a grade
@@ -200,9 +190,8 @@ publishes collection totals.
 A ledger record is one Codex turn. Every settled record carries
 `missing_reasons: ["call_reachability_unknown"]` and the note "one Codex turn; the
 model requests inside it are not individually reported", so the ledger is a lower
-bound at turn granularity rather than an audit of API calls. Each row's
-`compute_evidence` is `derived_assumed_inputs` and its notes say the count is a
-lower bound.
+bound at turn granularity rather than an audit of API calls, and each row's notes say
+so.
 
 Three ledger states matter. **Settled** records carry token counts and are summed.
 **Reserved** records — 13 across the 34 tasks — have null in all four token fields;
@@ -278,8 +267,7 @@ paper's automated grader is pairwise, and it predates the rubric release. So the
 is no anchor to place bands around, and no basis for calling a 96% row better than
 the expert and a 55% row worse.
 
-Damon's ruling of 2026-09-14 is that these grades count as comparable to the human.
-The rows therefore take `comparison_issues = different_assessment`, and each row's
+These grades are treated as comparable to the human, and the rows take `comparison_issues = different_assessment`, and each row's
 `performance_evidence` states the awarded and available rubric points, the judge
 configuration, and that no rubric score for the expert's deliverable exists. The
 label is set by whether the deliverable does the job, which the next section works
@@ -298,9 +286,8 @@ flag means "missed an item worth four points or more", not "missed something the
 rubric's author called essential".
 
 Twelve of the 22 carry the flag, at scores from 54.7% to 98.6%. Reading the graded
-items behind each one separates three kinds of case, and Damon's rule — a row's
-label says whether the AI did the job, and a defective value is re-estimated rather
-than annotated — assigns each to a label.
+items behind each one separates three kinds of case, and the rule that a row's label
+says whether the AI did the job assigns each to a label.
 
 | Task | Occupation | Rubric (%) | What the high-weight miss was | Decision |
 |---|---|---:|---|---|
@@ -317,8 +304,7 @@ than annotated — assigns each to a label.
 | `e996036e` | First-Line Supervisors of Non-Retail Sales Workers | 89.74 | Formatting 1.75/5 with lines cut mid-word; Year-1 shipments total $255,000 against $225,000, and Net 30 and Net 60 receipts are both modelled a quarter early | below |
 | `f9a1c16c` | Audio and Video Technicians | 98.61 | Formatting 3.9/5: one input label crosses a box border and some centre-stage labels overlap. The only unmet item in the task | match |
 
-Four deliverables do not do the job and are withheld to
-`agent-work/removed/excluded.csv`: a financial package whose trial balance does not
+Four deliverables do not do the job and are withheld: a financial package whose trial balance does not
 tie, a mix whose overdub is out of time, a two-part deliverable missing its second
 part, and a screenplay that departs from the treatment it was asked to adapt.
 
@@ -333,9 +319,8 @@ Four keep `match`: in each, the only high-weight miss is a partial on the generi
 delivered. A partial on a presentation-polish criterion is a formality, not a
 failure to do the job.
 
-The ten rows the flag never touched keep `match` and their
-`performance_evidence` now says what the flag means rather than calling the item
-critical.
+The ten rows the flag never touched keep `match`, and their
+`performance_evidence` says what the flag means.
 
 ### What the block shows
 
@@ -384,15 +369,10 @@ reasonable size for that difference.
 
 **The 12 errored tasks are withheld.** They burned 1,964,593 billed tokens against
 zero output, the judge returned `no_deliverables` and 0 rubric points, and a row
-substantially below the human baseline takes no label in this file. Their full rows,
-with the same compute recipe applied, are in `agent-work/removed/excluded.csv`, and
-the per-task figures are tabulated in
-`agent-work/removed/gdpval/exp035-errored-tasks.md`.
+substantially below the human baseline takes no label in this file.
 
 **Four graded tasks are withheld too.** Their deliverables do not do the job, for
-the reasons in [the critical-item decisions](#critical-item-decisions), and their
-rows are in the same `excluded.csv` with the reasoning in each row's
-`exclusion_reason`. Their compute is real and is recorded there.
+the reasons in [the critical-item decisions](#critical-item-decisions).
 
 **The 34 are a tail block, not a draw.** They are positions 186–219 of the 220 in
 run order; `cost_summary` records `not_run_tasks: 186` and `partial_tasks: 34`. Run
@@ -400,11 +380,9 @@ order is by `task_id`, a random UUID, so the block is quasi-random with respect 
 task content, and its completion rate, 22 of 34, matches the run as a whole, 150 of
 220. Treat it as a sample of convenience.
 
-**Human time is our own estimate, not a measurement.** Each row's `human_time` is
-the bottom-up per-task estimate this project built from the inspected prompt and
-reference files before the 440 task rows were withdrawn, carried over unchanged, so
-`human_time_evidence` is `llm_estimate_judgment` and `human_time_statistic` is
-`point_estimate`. OpenAI publishes the gold set's time distribution and no per-task
+**Human time is our own estimate, not a measurement.** Each row's `human_time` is a
+bottom-up per-task estimate built from the inspected prompt and reference files.
+OpenAI publishes the gold set's time distribution and no per-task
 values, so there is nothing to check these against task by task. The 18 estimates
 run 3,600 to 36,000 s with a median of 10,800; the gold set's published mean is
 34,164. The reasoning behind each one is reproduced below.
@@ -418,8 +396,7 @@ every row's compute by 0.4–2.5×.
 
 ## Per-task human time, exp035 rows
 
-These are the estimates and the reasoning behind them, carried over from the
-withdrawn per-task material in `agent-work/removed/gdpval/`. Each estimates active
+These are the estimates and the reasoning behind them. Each estimates active
 professional effort on the task at expert skill, using ordinary office and research
 tools without AI assistance. They were built from the prompt and reference files,
 not from any timing observation, and the reference deliverables were used to
@@ -427,16 +404,14 @@ establish scope rather than treated as correct.
 
 ### The range on each of them
 
-Added 2026-09-17. No single estimate below has an alternative of its own, but the
-set does, and the bounds come from it. The 220 bottom-up estimates this project
-built cover exactly the 220 gold tasks OpenAI published a time distribution for, so
-the two are two descriptions of the same 220 numbers. Fitting a lognormal to each
+No single estimate below has an alternative of its own, but the set does, and the
+bounds come from it. Bottom-up estimates of the same kind were built for all 220 gold
+tasks OpenAI published a time distribution for, so the two are two descriptions of
+the same 220 numbers. Fitting a lognormal to each
 interquartile range gives a log spread of **0.727** for the estimates against
 **1.064** for Table 5, and the medians agree exactly at 5.00 h; the estimates are a
 rank-preserving, compressed image of the published distribution, which is the
-signature of judgment estimates regressing toward a central case. The derivation and
-the distribution-to-distribution comparison are in
-`agent-work/scouting/gdpval-human-time.md`.
+signature of judgment estimates regressing toward a central case.
 
 Two numbers follow from those two spreads.
 
@@ -451,18 +426,12 @@ the compression, the residual spread of the published value around `Q(h)` is
 `sqrt(1.064^2 - 0.727^2) = 0.777` in log, so one residual standard deviation is a
 factor of `exp(0.777) = 2.175` either way.
 
-Each row's bounds are `Q(h)/2.175` and `Q(h)*2.175`, in hours, converted to seconds.
+Seventeen rows take bounds `Q(h)/2.175` and `Q(h)*2.175`, in hours, converted to seconds.
+The eighteenth, the touring-band stage plot (`work-gdpval-f9a1c16c-gpt54`), takes its own
+1–3 hour sensitivity instead.
 The bounds are not a factor on the central, because `Q` is nonlinear: the low runs
 0.23x the central on the shortest task and 0.63x on the longest. The central stays
 where the bottom-up budget put it, and it sits inside the band on all seventeen.
-
-Whether the central should move to `Q(h)` is open and is Damon's to rule. It is the
-same question the collection rows already answered one way — they take Table 5's
-34,164 s over section A.2.1's 404 min — and answering it the same way here would
-move all seventeen and would put the evidence label in question, because the value
-would then be our ranking scaled onto the source's own published distribution rather
-than a judgment. The scouting note's recommendation to resolve the calibration target
-before touching a central stands.
 
 <a id="work-gdpval-d3d255b2-gpt54"></a>
 
@@ -510,7 +479,7 @@ Task `ffed32d8-d192-4e3f-8cd4-eda5a730aec3`; Pharmacists.
 
 Both original price/reimbursement PDFs were read. Reimbursements are already for 300 patients per fill; multiplying them by 300 again is wrong. Drug cost uses the per-1,000-tablet price, days per fill, fills and 300 enrollments. Vial costs are $0.008/$0.12/$0.26/$0.73 for the specified sizes, including the unusually low eight-dram price as supplied rather than silently changing it.
 
-The independent audit computes total net receipts after the two stated expenses: $72,766.88 for 90 days, $52,993.95 for 100 days, a difference of $19,772.93 (2.4716% of $800k). This exceeds $16k under the task's decision rule. The reference's $73,486/$53,009.40/$20,477.45 figures do not reconcile: for example, amlodipine 5mg's 90-day net is $7,084.80, not $7,384.80, and amlodipine 10mg reimbursement differs from its source. Decimal arithmetic from the native PDFs is retained in the portable audit.
+The independent audit computes total net receipts after the two stated expenses: $72,766.88 for 90 days, $52,993.95 for 100 days, a difference of $19,772.93 (2.4716% of $800k). This exceeds $16k under the task's decision rule. The reference's $73,486/$53,009.40/$20,477.45 figures do not reconcile: for example, amlodipine 5mg's 90-day net is $7,084.80, not $7,384.80, and amlodipine 10mg reimbursement differs from its source.
 
 The task calls reimbursement minus drug/vial expenses 'annual revenue'; identify that convention rather than confuse it with gross sales or full net profit after all operating costs. Three 100-day fills cover only 300 days (82.2% of 365), compared with 360 (98.6%); fill coverage is not measured adherence. The report can state the requested financial outcome while explaining the unequal-coverage assumption. Three hundred enrollments per medicine do not establish 3,000 distinct people, and no real patients or clinical outcomes are inferred.
 
@@ -568,9 +537,9 @@ Estimate: 3 hours = 0.5 code/check comments + 1 offers and communication sequenc
 
 ### Draw a touring-band stage plot
 
-Original task `f9a1c16c-53fd-4c8f-88cc-5c325ec2f0bb`; occupation: Audio and Video Technicians. Full prompt, rubric and URLs: `agent-work/sources/gdpval/fetched/f9a1c16c-53fd-4c8f-88cc-5c325ec2f0bb.json`. Inputs and reference outputs: `agent-work/sources/gdpval/fetched/f9a1c16c-53fd-4c8f-88cc-5c325ec2f0bb/`; text/worksheet/code extraction: `agent-work/sources/gdpval/fetched/tranche7-extracts.txt`.
+Task `f9a1c16c-53fd-4c8f-88cc-5c325ec2f0bb`; Audio and Video Technicians.
 
-Inspected the actual single-page reference visually: simple reusable icons, six input labels and seven outputs; some labels are truncated and the drummer is placed upstage despite prompt downstage wording. Target follows the prompt and readable layout rather than copying those defects. Four mics plus two DI inputs; five wedge outputs plus two IEM sends. Stage-right is performer-relative and wedge numbering/cross-referenced sends require checking. Estimate15min inventory,15min signal routing,60min icon/layout construction,30min orientation/send/label checks=2h;1–3h sensitivity. Static visual work permits Opus collection transfer despite the separate lack of audio-production evidence.
+Inspected the actual single-page reference visually: simple reusable icons, six input labels and seven outputs; some labels are truncated and the drummer is placed upstage despite prompt downstage wording. Target follows the prompt and readable layout rather than copying those defects. Four mics plus two DI inputs; five wedge outputs plus two IEM sends. Stage-right is performer-relative and wedge numbering/cross-referenced sends require checking. Estimate15min inventory,15min signal routing,60min icon/layout construction,30min orientation/send/label checks=2h;1–3h sensitivity.
 
 Selected human time: 7200seconds. This is a visual signal-routing document, not audio mixing, installing equipment or performing a show.
 
@@ -608,7 +577,7 @@ The input contains regular, supplemental and expected POs. Recomputed unshipped 
 
 The holiday calendar uses January 22 restart, February 5 capacity upgrade, February 19 Louis Riel Day and March 30 Good Friday. The contemporaneous Manitoba code is retained at https://web2.gov.mb.ca/laws/statutes/archive/e110(2018-06-03)e.php . Easter Monday is not automatically a general holiday for this private facility. Notice on January 2 permits a February 5–March 2 four-calendar-week extended period, containing nineteen working days. Staggered individual shifts and backfill, not paid overtime, allow the cell's ten hours. The reference uses 170 output on twenty-three days through March 9, exceeding the allowed four weeks.
 
-Guard throughput is not supplied. Using one full cell-day each week for its 100 units, moving that work after February 1 in scenarios 2/3, and assuming negligible changeovers with unused day fractions reusable, the portable audit gives running-board capacity by April 13 / April 30: scenario 1 6,090/7,305; scenario 2 7,440/8,925; scenario 3 8,105/9,590. These are transparent capacity checks, not a completed daily allocation schedule. Scenario 3 has only 25/35 units of headroom, so rounding whole days per product or adding unstated shutdowns can change feasibility. The task merits a full calendar and cumulative-order audit, not a rough weekly table.
+Guard throughput is not supplied. Using one full cell-day each week for its 100 units, moving that work after February 1 in scenarios 2/3, and assuming negligible changeovers with unused day fractions reusable, an audit gives running-board capacity by April 13 / April 30: scenario 1 6,090/7,305; scenario 2 7,440/8,925; scenario 3 8,105/9,590. These are transparent capacity checks, not a completed daily allocation schedule. Scenario 3 has only 25/35 units of headroom, so rounding whole days per product or adding unstated shutdowns can change feasibility. The task merits a full calendar and cumulative-order audit, not a rough weekly table.
 
 Estimate: 10 hours = 1.5 input/date reconciliation + 3.5 three daily schedules/formulas + 2 priority/deadline and assumption checks + 1.5 summaries/layout + 1.5 independent cross-checks. Actual production or supplier waiting is outside the work unit.
 
@@ -675,3 +644,69 @@ The source contains 66 populated POs, not the 113 rows suggested by worksheet di
 The requested delayed cohort requires both ship-start and cancel dates in June, then actual shipment in July: five POs across four accounts, ordered $13,300 and shipped $13,248. June-start windows ending in July are not automatically delayed under that explicit definition. Three source actual dates lie after the stated July 7 as-of date; these do not enter either selected cohort, but should not be represented as already observed on July 7. The existing reference's totals match the relevant native selection and are checked rather than treated as timing evidence.
 
 Estimate: 2 hours = 0.5 verify date/amount fields and selection + 0.5 grouped tables and formulas + 0.5 filterable layout and recap + 0.5 reconcile boundary records and rounding. No order fulfillment or account communication is included.
+
+<a id="gdpval-aa-v2-1"></a>
+
+## GDPval-AA v2.1 collection rows
+
+The Artificial Analysis GDPval-AA board (`https://artificialanalysis.ai/evaluations/gdpval-aa`, now titled v2.1), read 2026-12-22 from its server-rendered page payload, serves 27 model records in its default selection, one configuration per model. One is Claude Opus 5 at max effort, the existing `work-gdpval-collection-opus5`. Twenty-four of the other 26 are collection rows on that row's construction, built by `gdpval_aa_build.py` with the configuration-to-model map `gdpval-aa-model-map.csv`: the 220-task gold set at the Appendix Table 5 mean of 34,164 s against each model's per-task compute.
+
+Per task, counted positions are (input − cache reads + output) / 220, output being answer plus reasoning, plus the existing row's 10,000-position helper allowance. The board's `evalCacheTokens` is the existing row's cache split, now published: for Claude Opus 5 its `cacheRead` is the September payload's `cacheableInput` x `cacheHitRate` to the token, and the construction returns the existing row's `tokens`. The fractional counts in every record show the split comes from a typical cache-hit rate, as AA's methodology says, not from the run's logs. Compute = tokens x (2 x active parameters + 4 x attention layers x attention width x 108,500), the GDPval per-source context in `../attention-correction.md`. `ai_cost_usd` is AA's `evalCost.total` / 220, `list_price`, dated 2026-12-22.
+
+The six Claude records other than Haiku 5.5 carry AA's label "Max, Default Fallback". The same board lists "Claude Fable 5 (Max, Opus 4.8 Fallback)", so the suffix names a fallback model that may serve some turns, at a share AA does not publish. Those turns are counted at the row's own model's coefficient, as an assumption.
+
+**The human level is carried over from v2.** The v2.1 board is anchored to DeepSeek V4.1 Flash (max) at 1,600 and lists no human entry; the September v2 board anchored the expert deliverables at 1,000. Models rated on both boards moved unevenly: GPT-5 (high) from 1,015 to 931, DeepSeek V4.1 Flash (max) from 1,632 to 1,600, Claude Opus 5 (max) from 1,735 to 1,736. Holding each model's distance to the v2 human fixed puts the expert at about 916 to 1,000 on v2.1. Every row's 95% interval clears that range, the lowest being Nemotron 3.5 Super VL at 1,162 (1,144 to 1,181) and Beam 1.0 at 1,177 (1,158 to 1,196), so every row is `above`, with an expected preference over the expert deliverable from about 72% to 99%. `comparison_issues` is `different_assessment`, because no expert grading of these deliverables exists.
+
+Muse Wonder Full (Elo 1,857) publishes token totals but no cache split and no cost, and K2 Horizon 375B A23B (1,367) carries a zero cost and a split that assigns every input token to cache writes; neither has a row.
+
+<a id="work-gdpval-collection-opus56"></a>
+<a id="work-gdpval-collection-fable52"></a>
+<a id="work-gdpval-collection-sonnet56"></a>
+<a id="work-gdpval-collection-opus55"></a>
+<a id="work-gdpval-collection-gemini4carbon"></a>
+<a id="work-gdpval-collection-sol62"></a>
+<a id="work-gdpval-collection-sonnet55"></a>
+<a id="work-gdpval-collection-terra61"></a>
+<a id="work-gdpval-collection-kimik31pro"></a>
+<a id="work-gdpval-collection-musewonder"></a>
+<a id="work-gdpval-collection-qwen4max"></a>
+<a id="work-gdpval-collection-haiku55"></a>
+<a id="work-gdpval-collection-grok47"></a>
+<a id="work-gdpval-collection-dsv41flash1017"></a>
+<a id="work-gdpval-collection-ernie55flash"></a>
+<a id="work-gdpval-collection-inkling2small"></a>
+<a id="work-gdpval-collection-mimo26pro"></a>
+<a id="work-gdpval-collection-luna6"></a>
+<a id="work-gdpval-collection-beam10"></a>
+<a id="work-gdpval-collection-nemotron35supervl"></a>
+<a id="work-gdpval-collection-fable51"></a>
+<a id="work-gdpval-collection-ling31flash"></a>
+<a id="work-gdpval-collection-musespark13"></a>
+<a id="work-gdpval-collection-qwen38max0902"></a>
+
+| point_id | AA record | model_id | Input total | Output total | Cache reads total | tokens per task | compute_flops | Elo (95%) | Turns per task | Cost per task (USD) |
+|---|---|---|---:|---:|---:|---:|---:|---|---:|---:|
+| work-gdpval-collection-opus56 | Claude Opus 5.6 (Max, Default Fallback) | claude-opus-5-6 | 2636694303 | 37705316 | 2545547673 | 595691 | 2.226e+17 | 1768.8 (1745–1793) | 49.63 | 7.81 |
+| work-gdpval-collection-fable52 | Claude Fable 5.2 (Max, Default Fallback) | claude-fable-5-2 | 8042416381 | 66785146 | 7885890435 | 1025050 | 4.917e+17 | 1833.0 (1808–1857) | 121.88 | 26.43 |
+| work-gdpval-collection-sonnet56 | Claude Sonnet 5.6 (Max, Default Fallback) | claude-sonnet-5-6 | 3669036773 | 33402971 | 3568550281 | 618588 | 1.942e+17 | 1804.3 (1781–1828) | 77.50 | 4.28 |
+| work-gdpval-collection-opus55 | Claude Opus 5.5 (Max, Default Fallback) | claude-opus-5-5 | 3793360879 | 41178124 | 3714233711 | 556842 | 2.081e+17 | 1866.3 (1840–1892) | 85.71 | 8.92 |
+| work-gdpval-collection-gemini4carbon | Gemini 4 Carbon (High) | gemini-4-carbon | 570714529 | 17449993 | 510540908 | 362835 | 1.510e+17 | 1732.7 (1708–1757) | 33.62 | 3.14 |
+| work-gdpval-collection-sol62 | GPT-6.2 Sol (Max) | gpt-6-2-sol | 401500837 | 8379534 | 376790654 | 160408 | 8.590e+16 | 1551.8 (1530–1573) | 25.89 | 0.83 |
+| work-gdpval-collection-sonnet55 | Claude Sonnet 5.5 (Max, Default Fallback) | claude-sonnet-5-5 | 5359584001 | 62804183 | 5217790686 | 939989 | 2.951e+17 | 1837.8 (1814–1861) | 92.28 | 6.84 |
+| work-gdpval-collection-terra61 | GPT-6.1 Terra (Max) | gpt-6-1-terra | 607679945 | 9612367 | 580693565 | 176358 | 2.133e+16 | 1480.5 (1459–1502) | 35.65 | 0.50 |
+| work-gdpval-collection-kimik31pro | Kimi K3.1 Pro (Max) | kimi-k3-1-pro | 1675339789 | 18403324 | 1594842652 | 459548 | 1.691e+17 | 1856.8 (1831–1882) | 56.80 | 3.02 |
+| work-gdpval-collection-musewonder | Muse Wonder (Max) | muse-wonder | 1713893697 | 16773007 | 1667304288 | 298011 | 1.146e+17 | 1770.3 (1747–1793) | 75.49 | 3.89 |
+| work-gdpval-collection-qwen4max | Qwen4 Max | qwen4-max | 2118450973 | 20392910 | 1953537308 | 852303 | 2.891e+17 | 1815.1 (1793–1837) | 59.67 | 2.21 |
+| work-gdpval-collection-haiku55 | Claude Haiku 5.5 (Max) | claude-haiku-5-5 | 1561999035 | 48913826 | 1485237724 | 581251 | 4.269e+16 | 1631.8 (1612–1652) | 41.24 | 0.88 |
+| work-gdpval-collection-grok47 | Grok 4.7 (Xhigh) | grok-4-7 | 1485725401 | 29842981 | 1283079207 | 1066769 | 6.842e+17 | 1722.4 (1703–1741) | 54.42 | 5.57 |
+| work-gdpval-collection-dsv41flash1017 | DeepSeek V4.1 Flash 1017 (Max) | deepseek-v4-1-flash-1017 | 2319510948 | 30846227 | 2227753214 | 567291 | 4.166e+16 | 1745.8 (1725–1767) | 80.12 | 0.35 |
+| work-gdpval-collection-ernie55flash | ERNIE 5.5 Flash Preview | ernie-5.5-flash-preview | 1767055575 | 26120869 | 1573161129 | 1010070 | 9.500e+16 | 1699.8 (1677–1722) | 71.32 | 0.58 |
+| work-gdpval-collection-inkling2small | Inkling 2 Small | inkling-2-small | 1588423870 | 21008252 | 1540753181 | 322177 | 1.783e+16 | 1630.2 (1609–1652) | 70.30 | 0.37 |
+| work-gdpval-collection-mimo26pro | MiMo-V2.6-Pro | mimo-v2-6-pro | 911856109 | 19346525 | 876265966 | 259712 | 4.490e+16 | 1693.0 (1674–1712) | 46.05 | 0.16 |
+| work-gdpval-collection-luna6 | GPT-6 Luna (Max) | gpt-6-luna | 861278921 | 13430307 | 823627322 | 242190 | 1.394e+16 | 1451.4 (1432–1470) | 35.14 | 0.09 |
+| work-gdpval-collection-beam10 | Beam 1.0 | beam-1-0 | 258153001 | 4677036 | 236611507 | 129175 | 9.042e+15 | 1177.1 (1158–1196) | 34.01 | 0.10 |
+| work-gdpval-collection-nemotron35supervl | Nemotron 3.5 Super VL | nvidia-nemotron-3-5-super-vl-120b-a12b | 222290494 | 8317958 | 134636831 | 446235 | 1.626e+16 | 1162.4 (1144–1181) | 24.29 | 0.10 |
+| work-gdpval-collection-fable51 | Claude Fable 5.1 (Max, Default Fallback) | claude-fable-5-1 | 1596487185 | 23217838 | 1548286569 | 334629 | 2.087e+17 | 1774.0 (1757–1791) | 60.39 | 9.77 |
+| work-gdpval-collection-ling31flash | Ling 3.1 Flash 1019 | ling-3.1-flash-1019 | 5196165847 | 53181716 | 4605910089 | 2934716 | 2.641e+17 | 1666.9 (1645–1689) | 106.75 | 2.28 |
+| work-gdpval-collection-musespark13 | Muse Spark 1.3 (Max) | muse-spark-1-3 | 1627438075 | 18789289 | 1585236877 | 287229 | 6.434e+16 | 1681.0 (1662–1700) | 74.49 | 1.68 |
+| work-gdpval-collection-qwen38max0902 | Qwen3.8 Max (0902) | qwen3.8-max-0902 | 2181645786 | 26899971 | 2015028504 | 889624 | 3.810e+17 | 1680.1 (1662–1698) | 79.42 | 4.54 |

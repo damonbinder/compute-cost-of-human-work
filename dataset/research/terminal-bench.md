@@ -1,18 +1,9 @@
 # Terminal-Bench 2.1 and Terminal-Bench-Science 0.1
 
-*Created 2026-09-13 17:35.*
-*Last revised 2026-09-13 20:05 (Revision 2, on the recheck): MiniMax-M3 moved to the root
-registry's canonical 23B record, the five reasoning-effort model IDs collapsed onto their
-base IDs, and four wording and provenance fixes. Revision 1 is preserved under
-`candidates/terminal-bench/revision-1/` and the first submission of nineteen rows under
-`candidates/terminal-bench/first-submission/`; the twenty-row state the independent review
-checked is recorded row by row in `reviews/terminal-bench-independent.md`.*
-
 ## Summary
 
 Forty-five rows: forty-four on Terminal-Bench 2.1 and one on Terminal-Bench-Science 0.1.
-Thirteen are `match` and thirty-two are `below`, on the coordinator's 0.85 to 1.15 match
-band.
+Thirteen are `match` and thirty-two are `below`, on a 0.85 to 1.15 match band.
 
 Sixteen of the Terminal-Bench 2.1 rows come from the benchmark operator's own leaderboard
 submissions in `harbor-framework/terminal-bench-2-1`, which publish
@@ -20,7 +11,7 @@ submissions in `harbor-framework/terminal-bench-2-1`, which publish
 counted quantity measured directly, with cache reads already separated. The other
 twenty-eight come from Artificial Analysis's independent Terminus 2 run of the same 89
 tasks, which publishes `input`, `cacheableInput`, `answer` and `reasoning` per model. That
-board carries 29 scored cells and every one of them is now a row or a disposition. Human
+board carries 29 scored cells, and every one except `gpt-oss-120b` is a row. Human
 time on all forty-four is 12,402.27 s, the mean of the task authors' own expert-time
 estimates over 88 of the 89 tasks, recorded as `source_estimate`.
 
@@ -30,14 +21,14 @@ best in this batch — 70 tasks authored by practising scientists, mean expert e
 22.19 h, up to 600 h — and it is the only Terminal-Bench-Science cell on either board that
 clears the half-of-human guide. Compute is a dollar inversion, because neither board
 publishes a usable token count, and it rests on two irreconcilable donor readings of the
-cache structure whose geometric mean is the central. The other 42 cells are recorded in
-`candidates/terminal-bench/dispositions.csv`.
+cache structure whose geometric mean is the central. The other 42 cells are not rows, for
+the reasons under Dispositions.
 
-Nineteen new model records. Everything here is reproduced by
-`python3 research/terminal-bench/build_rows.py --sources agent-work/sources/terminal-bench --out <dir>`,
-which reads only the retained extracts in `agent-work/sources/terminal-bench/` and writes
-`points.csv`, `models.csv`, `dispositions.csv` and `calculations.json`. That is the
-reproduction path for every number below.
+Everything here is reproduced by
+`python3 research/terminal-bench/build_rows.py --sources SOURCE_DIR --out <dir>`,
+which reads only the source extracts and writes `points.csv`, `models.csv`,
+`dispositions.csv` and `calculations.json`. That is the reproduction path for every number
+below.
 
 ## The benchmark and the work unit
 
@@ -82,7 +73,7 @@ attempted a Terminal-Bench 2 task under measurement; the paper reports none, and
 "human-written solution" it mentions is the oracle, written by the task author with no
 time attached.
 
-From `agent-work/sources/terminal-bench/tb21-task-time-estimates.csv`, 88 of the 89 tasks carry
+From the `task.toml` files at the leaderboard's commit, 88 of the 89 tasks carry
 an expert estimate (`caffe-cifar-10` carries none):
 
 | Statistic | Expert (min) | Junior (min) |
@@ -134,7 +125,7 @@ compute_flops    = tokens_per_trial * flops_per_token
 `cached_input_tokens` is excluded, as `COLUMNS.md` requires for cache reads. That leaves
 fresh input plus cache creation plus output, which is `input_cache_creation_output`.
 
-**What the price check does and does not establish** (corrected in Revision 1). Pricing the
+**What the price check does and does not establish.** Pricing the
 three counters at published list rates reproduces `total_cost_usd` exactly, to the cent, on
 eleven of the sixteen official runs: both Gemini CLI runs (Gemini 3 Pro,
 2 x 47.653156 + 0.2 x 329.123284 + 12 x 7.219388 = 247.76 against 247.76; Gemini 3.1 Pro
@@ -150,11 +141,10 @@ price come to more than its reported figure — Opus 4.7 1.56x, Fable 5 1.59x, S
 at 3.00/0.30/15.00, Opus 4.8 1.21x — while Anthropic's own Terminus 2 runs roughly do
 reproduce (Opus 4.7 to 0.97x at 5.00/0.50/25.00 and 1.00x with uncached at the 6.25
 cache-write rate, Fable 5 to 1.15x). The gap is Claude Code specific, not Anthropic
-specific. An earlier version of this note argued the mapping from a pooled solve over Opus
-4.7 and Opus 4.8 under Claude Code that returned $6.04/M against a $6.25/M cache-write rate;
-that argument does not survive, because solving within a single model returns a negative
-cache-read price (Opus 4.7's two runs give p_C = -1.79, Fable 5's give -4.35), so no single
-price vector fits an Anthropic model's two runs and the $6.04 was a coincidence of pooling.
+specific. No single price vector fits an Anthropic model's two runs: solving within a single
+model returns a negative cache-read price (Opus 4.7's two runs give p_C = -1.79, Fable 5's
+give -4.35). A pooled solve over Opus 4.7 and Opus 4.8 under Claude Code returns $6.04/M,
+close to the $6.25/M cache-write rate, but that is a coincidence of pooling.
 
 The fifth is `agen-tbench21-glm51-claudecode`, which runs the other way: its reported
 $277.14 is **2.26x** the $122.52 its own counters give at the GLM-5 list rates, and still
@@ -165,14 +155,12 @@ None of this changes a token value. It changes what the evidence supports: eleve
 confirmed counter definitions and five have assumed ones, and no row's dollars depend on the
 check, since all sixteen official rows take `ai_cost_basis = reported`.
 
-**A price-table finding, since amended.** The board's costs for GPT-5.6 Sol, Terra and Luna
-reproduce at 5.00/0.50/30.00, 2.50/0.25/15.00 and 1.00/0.10/6.00 per million, which
-`research/cost/list-prices.csv` did not carry when these rows were first built. The table
-now carries six dated windows for the family and `research/cost/gpt56-repricing.md` records
-the history: all three launched 2026-07-09 at those rates; on 2026-07-30 Terra and Luna were
+**GPT-5.6 prices.** The board's costs for GPT-5.6 Sol, Terra and Luna reproduce at
+5.00/0.50/30.00, 2.50/0.25/15.00 and 1.00/0.10/6.00 per million.
+`research/cost/list-prices.csv` carries six dated windows for the family and
+`research/cost/gpt56-repricing.md` records the history: all three launched 2026-07-09 at those rates; on 2026-07-30 Terra and Luna were
 cut 20% and 80% permanently; on 2026-08-21 Sol was cut to 4.00/0.40/20.00 under the one
-promotional rate in the table. Only Sol's cut is promotional, and the earlier framing of the
-whole family as one promotion was wrong. No Terminal-Bench row's dollars depend on the
+promotional rate in the table. Only Sol's cut is promotional. No Terminal-Bench row's dollars depend on the
 table: the sixteen official rows and the Astra science row are `ai_cost_basis = reported`,
 and the Artificial Analysis rows price at that board's own published rates.
 
@@ -182,12 +170,11 @@ Artificial Analysis runs Terminal-Bench v2.1 itself: "We run Terminal-Bench v2.1
 Terminus 2 agent harness in an e2b sandbox and report pass@1 averaged over 3 repeats per
 task", on "the same 89 curated tasks". Its page also describes what v2.1 is — "v2.1
 incorporates environment and instruction fixes — patched Dockerfiles ... and corrected
-instruction-test mismatches across roughly a dozen tasks" — which an earlier version of this
-note misread as something Artificial Analysis did on top of the benchmark. It is not: it is
-the same refresh the Terminal-Bench 2.1 README describes from the other side, and both
-boards run that dataset. `different_assessment` was dropped from these rows in Revision 1
-accordingly; no row carries it, and the sixteen official rows span six harnesses without any
-of them carrying one either.
+instruction-test mismatches across roughly a dozen tasks". That is not something Artificial
+Analysis did on top of the benchmark: it is the same refresh the Terminal-Bench 2.1 README
+describes from the other side, and both boards run that dataset. No row carries
+`different_assessment`, and the sixteen official rows span six harnesses without any of them
+carrying one either.
 
 Its page payload carries, per model, `terminalbenchV21` (the score) and
 `canonicalEvalTokenCounts.terminalbenchV21` with `input`, `cacheableInput`, `answer` and
@@ -205,7 +192,7 @@ publishes a model-level `cacheHitRate` of 0.9934-0.9967 on every model but one. 
 missed share as fresh raises counted tokens by 2-6%; the rows take the straightforward
 `input - cacheableInput` and state the adjusted figure in notes.
 
-**Reconciliation, the main change in Revision 1.** The board carries 29 scored cells,
+**Reconciliation.** The board carries 29 scored cells,
 ranging 26.2% to 91.4%. The rule applied is: every scored cell is a row if it clears the
 half-of-human guide and its model has a parameter prior, in either registry or derivable by
 the method of the relevant report in `research/model-priors/`. Twenty-eight qualify;
@@ -213,19 +200,14 @@ the method of the relevant report in `research/model-priors/`. Twenty-eight qual
 runs one model at more than one reasoning effort — GPT-6 Astra at max, high and medium,
 Claude Fable 5.1 at max, xhigh and high, GPT-5.6 Sol at max and xhigh — each is its own row
 on **one shared model ID**, with the served effort recorded in `task_description` and
-`notes`. Revision 1 gave the five variants their own model IDs; Revision 2 collapsed them,
-following ALE-Bench and this batch's own sixteen official rows, which carry
-`reasoning_effort` the same way. The weights do not differ, so a second record would have
-carried a second copy of the same prior.
+`notes`. This follows ALE-Bench and the sixteen official rows, which carry
+`reasoning_effort` the same way. The weights do not differ, so a second record would carry a
+second copy of the same prior.
 
-The first submission built three of these on the stated ground that they were "the three
-frontier models the official board does not carry", which was not a rule that selects three:
-seventeen distinct models on this board are absent from the official one. It also
-dispositioned the Artificial Analysis cells for GPT-5.6 Sol, Terra and Luna as duplicates of
-official submissions, which was wrong — those official submissions are **Codex** runs, and
-the scores differ accordingly (Sol 88.0% here against 76.2% official). Under this batch's
-own practice a second harness is a second row, which is why Opus 4.7, Gemini 3 Pro,
-Gemini 3.1 Pro and Fable 5 each get two. All four are now rows.
+A second harness is a second row, which is why Opus 4.7, Gemini 3 Pro, Gemini 3.1 Pro and
+Fable 5 each get two, and why the Artificial Analysis cells for GPT-5.6 Sol, Terra and Luna
+are rows alongside the official submissions: those are **Codex** runs, and the scores differ
+accordingly (Sol 88.0% here against 76.2% official).
 
 Artificial Analysis's scores on the same 89 tasks run above the official board's at the top
 end (its Fable 5 Terminus 2 run scores 84.6% where the official Terminus 2 run scores 80.5%)
@@ -239,14 +221,11 @@ baseline it implies is completion — 100% on the benchmark's own pass/fail metr
 chance floor of zero because the tasks are open-ended and verified by programmatic tests.
 The ratio to the human baseline is therefore the resolution rate itself.
 
-The coordinator ruled on 2026-09-13 that this folder's match band is **0.85 to 1.15** of the
-human on the benchmark's own metric, the band recorded for ALE-Bench. Applied here, thirteen
+The match band is **0.85 to 1.15** of the human on the benchmark's own metric, the band used
+for ALE-Bench. Applied here, thirteen
 rows at 0.850 to 0.914 are `match` and thirty-two at 0.506 to 0.846 are `below`. Nothing
 reaches `above`, which would need 1.15, and nothing could: the implied human baseline is a
-ceiling. The first submission labelled every row `below` on the reasoning that none was
-"broadly comparable to an expert who finishes"; that reasoning is superseded, and the
-reviewer's point that the 100% baseline is itself an unmeasured ceiling cuts in the same
-direction — a real expert given these 89 tasks under the same timeouts would not resolve all
+ceiling. The 100% baseline is itself an unmeasured ceiling — a real expert given these 89 tasks under the same timeouts would not resolve all
 of them, so the true ratios are higher than the recorded ones, not lower.
 
 One caveat the band cannot resolve: the two boards are not score-comparable, and all
@@ -278,7 +257,7 @@ It produces exactly one row, and 37 cells that are not rows.
 **Performance removes most of them.** The official board's fourteen entries run 3.33% to
 40.0% resolution over 210 trials each (70 tasks x 3). Against the completion the authors'
 estimates imply, the best is a ratio of 0.400, 3.0 standard errors below the half-of-human
-guide; the rest are 6 to 38 standard errors below. Under the 2026-09-13 exclusion ruling and
+guide; the rest are 6 to 38 standard errors below. Under the half-of-human exclusion rule and
 the one-standard-error close-call rule, none is a row. The Vals AI board's 24 entries, one
 graded run per task with Terminus 2, run 0% to 65.71%, and only **GPT-6 Astra at 65.71%**
 clears the bar — 2.8 standard errors above it. That cell is the row; its derivation is under
@@ -295,7 +274,7 @@ p_U*U + p_C*C + p_O*O = total_cost_usd
 ```
 
 with an assumed U/O ratio. `python3 research/terminal-bench/tbscience_compute_probe.py
---sources agent-work/sources/terminal-bench` runs it. At OpenAI's current sheet, with U/O
+--sources SOURCE_DIR` runs it. At OpenAI's current sheet, with U/O
 transferred from each model's own Terminal-Bench 2.1 Codex run, the three OpenAI entries
 agree closely on the counted share of the gross total — Sol 1.538%, Terra 1.487%, Luna
 1.769% — implying 615,776, 539,575 and 1,200,265 counted tokens per trial, 6 to 11 times the
@@ -322,43 +301,35 @@ entirely, and of the fourteen models it does carry, none clears the performance 
 
 ## Models
 
-Eleven model IDs are reused. `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5-max`,
-`gemini-3-pro`, `gemini-3.1-pro-preview` and `gpt-5-6-sol` come from the Codex registry at
-`../AI Compute vs Human Time/dataset/models.csv` with its assumptions; `gpt-5-5`,
-`gpt-5-6-terra`, `gpt-5-6-luna`, `gpt-6-astra`, `kimi-k3` and `minimax-m3` from this folder's
-`models.csv`.
+Twelve model IDs are shared with other rows in `models.csv`: `claude-opus-4-7`,
+`claude-opus-4-8`, `claude-opus-5-max`, `gemini-3-pro`, `gemini-3.1-pro-preview`,
+`gpt-5-6-sol`, `gpt-5-5`, `gpt-5-6-terra`, `gpt-5-6-luna`, `gpt-6-astra`, `kimi-k3` and
+`minimax-m3`.
 
-`minimax-m3` takes the root registry's canonical record, 23B active at 4.6e10 per token, on
+`minimax-m3` takes the registry's canonical record, 23B active at 4.6e10 per token, on
 MiniMax's own developer summary of about 428B total and about 23B activated and on a count
-of the published config giving 23.3B excluding embeddings and the output head. Revision 1
-had minted a 22B record here from the priors report's efficient-MoE table; the root record
-is better sourced and is the one used.
+of the published config giving 23.3B excluding embeddings and the output head.
 
-`gpt-5-6-sol` is the one case where the ruled prior has not yet been applied: DECISIONS
-ruled 150B active for it, but the ID is shared with the Codex registry, which still carries
-100B, and shared IDs are updated once at merge. All three Sol rows —
+`gpt-5-6-sol` carries 150B active in `models.csv`, which the three Sol rows —
 `agen-tbench21-gpt56sol-codex`, `agen-tbench21-aa-gpt56sol` and
-`agen-tbench21-aa-gpt56sol-xhigh` — are therefore 1.5x low until `tools/apply_priors.py`
-runs, on the pattern of GAIA's `agen-gaia-hal-gemini20flash-l1`, and each says so in its
-`notes`. Revision 1 had given the xhigh row a batch-only record carrying the ruled 150B,
-which split one set of weights across two coefficients; collapsing the ID removed that.
+`agen-tbench21-aa-gpt56sol-xhigh` — use.
 
 `gemini-3-pro` is matched to the submissions' `gemini/gemini-3-pro-preview` endpoint; the
-Codex registry's record for that model is named without the `-preview` suffix while its
+registry's record for that model is named without the `-preview` suffix while its
 sibling `gemini-3.1-pro-preview` keeps it.
 
-Nineteen records are new, all grade C unless the basis says `reported`, each carrying its
-range in its own `notes` field. Five came with the first submission:
+Nineteen records originate in this note, all grade C unless the basis says `reported`, each
+carrying its range in its own `notes` field:
 
 | model_id | active (B) | flops_per_token | route |
 |---|---|---|---|
 | claude-fable-5 | 150 | 3.0e11 | the Anthropic report's own recommendation for the Fable class, 60-400B |
 | claude-fable-5-1 | 150 | 3.0e11 | the same recommendation, 60-400B |
-| claude-sonnet-5 | 100 | 2.0e11 | Sonnet-tier transfer from the Sonnet 4.5 and 4.6 priors the ruling held, 50-200B |
-| grok-4-5 | 100 | 2.0e11 | ruled Grok 4 sparsity of 15x on the 1.5T V9 foundation, 45-210B |
+| claude-sonnet-5 | 100 | 2.0e11 | Sonnet-tier transfer from the Sonnet 4.5 and 4.6 priors, 50-200B |
+| grok-4-5 | 100 | 2.0e11 | Grok 4 sparsity of 15x on the 1.5T V9 foundation, 45-210B |
 | glm-5.1 | 40 | 8.0e10 | bracketed by GLM-5 and GLM-5.2, both 744B total over 40B active, 30-50B |
 
-Fourteen are new in Revision 1, as amended:
+The other fourteen:
 
 | model_id | active (B) | basis | route |
 |---|---|---|---|
@@ -382,9 +353,7 @@ Three of these deserve flagging rather than burying in a table. **`mistral-mediu
 disclosed no Medium 3.x architecture, and 128B sits above the registry's 41B for the larger
 Mistral Large 3. It is an order-of-magnitude placeholder and its row should be read that way.
 **`muse-glimmer` and `inkling` share one provenance** — a figure Artificial Analysis
-publishes with nothing to check it against — so both are `estimated`; Revision 1 had
-Glimmer as `reported` on the reasoning that the board's field reproduces the registries
-elsewhere, which is an argument about the field in general rather than about this model.
+publishes with nothing to check it against — so both are `estimated`.
 **`deepseek-v4-pro-0813` is kept separate from `deepseek-v4-pro-preview`** not because their
 dates differ but because that record's own note says its run "used the April preview, before
 the August general release"; this is that general release, and both carry DeepSeek's own 49B.
@@ -392,7 +361,7 @@ the August general release"; this is that general release, and both carry DeepSe
 Artificial Analysis's `activeParams` field is used as a source where it exists, because it
 reproduces the registries' own counts wherever both exist — gpt-oss-120b 5.1B, Kimi K3 104B,
 DeepSeek V4-Pro 49B, GLM-5.3 40B, GLM-5.3-Flash 18B all match, and its 23B for MiniMax-M3
-matches the root record this batch now uses. It is null on every closed frontier model,
+matches the registry record. It is null on every closed frontier model,
 which is consistent with the priors reports' finding that no lab discloses.
 
 Release dates come from the Artificial Analysis model records retrieved 2026-09-13, which
@@ -400,7 +369,7 @@ for Fable 5 and Fable 5.1 agree with the Terminal-Bench-Science leaderboard's ow
 `model_release_date` metadata. Claude Fable 5's submissions are dated 2026-06-05 and
 2026-06-07, before its 2026-06-09 release — a pre-release partner evaluation. `grok-4-5` and
 `grok-4-6` take `company = xAI` rather than the "SpaceXAI" label Artificial Analysis uses,
-so the merged registry does not carry one lab under two names; the official submission's own
+so the registry does not carry one lab under two names; the official submission's own
 `metadata.model_org` says xAI.
 
 Anthropic serves Fable 5 with an Opus 4.8 fallback, so a share of the Fable 5 rows' turns
@@ -409,10 +378,10 @@ notes.
 
 ## Cached-context attention
 
-Under the DECISIONS ruling, every run whose contexts exceed roughly 10k tokens re-read per
-call carries a quantified scenario for the attention term the 2 x active-parameters
+Every run whose contexts exceed roughly 10k tokens re-read per call carries a quantified
+scenario for the attention term the 2 x active-parameters
 convention omits. `python3 research/terminal-bench/attention_scenario.py --calculations
-candidates/terminal-bench/calculations.json` prints it per row.
+<calculations.json from build_rows.py>` prints it per row.
 
 The recipe is the dataset's RULER one: attention costs 4 x L x d_model x N_context per
 processed token against 2 x active_parameters for the parameter term, so the ratio is
@@ -426,11 +395,11 @@ from 30B to 100B, 32/4096 to 48/6144 below 30B.
 The term runs **0.01x to 5.25x** the parameter-only value across the forty-five rows, and
 thirty-one of them sit between 0.12x and 1.35x. The extremes are informative rather than
 typical: the lean-in-tokens, large-in-parameters Artificial Analysis rows sit at 0.01-0.05x,
-and GPT-5.5 under the early Codex build is the reverse at 2.33-5.25x. The term is one-sided: including it raises every row. It is now included — `research/attention-correction.md`
+and GPT-5.5 under the early Codex build is the reverse at 2.33-5.25x. The term is one-sided: including it raises every row. It is included — `research/attention-correction.md`
 folds it into `compute_flops` across the file, on a per-model attention shape rather than the
 size-class bracket used here.
 
-One limit of the recipe on these runs, which the reviewer is right about. The "mean prefix" it derives is a context length only where the
+One limit of the recipe on these runs. The "mean prefix" it derives is a context length only where the
 counted tokens really are one growing dialog. On GPT-5.5 under Codex 0.125.0 the 770,255
 counted tokens per trial are largely repeated prefix re-processing, not a 385,128-token
 context that harness ever held, so its 2.33-5.25x is an overestimate; on the heavily cached
@@ -439,7 +408,7 @@ underestimates. The scenario is an order-of-magnitude bracket, not a per-row mea
 
 ## Dispositions
 
-`candidates/terminal-bench/dispositions.csv` records 42 cells that are not rows, with the
+`build_rows.py` writes the 42 cells that are not rows to `dispositions.csv`, with the
 resolution rate, its ratio to the human baseline, how many standard errors that ratio sits
 below the half-of-human guide, and the reason.
 
@@ -458,8 +427,8 @@ Luna's kept rows are their clean 0.144.1 runs. The dispositions say so.
 
 ## Per-point arithmetic
 
-Every row's inputs, arithmetic and per-row judgments follow. They are generated from
-`candidates/terminal-bench/calculations.json` by
+Every row's inputs, arithmetic and per-row judgments follow. They are generated from the
+`calculations.json` that `build_rows.py` writes, by
 `python3 research/terminal-bench/emit_point_sections.py --calculations <file>`.
 
 ### agen-tbench21-aa-dsv4pro0813
@@ -483,30 +452,7 @@ compute_flops = 36488.8652 x 9.8e+10 = **3.57591e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 40704.1441 tokens per trial instead, 11.6% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.13210** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.787, so `below`. Attention term 0.22-0.39x the parameter-only value, since folded into `compute_flops`.
-
-### agen-tbench21-aa-dsv4pro0813
-
-Artificial Analysis model slug `deepseek-v4-pro` (DeepSeek V4 Pro 0813 (Reasoning, Max Effort), DeepSeek), Terminus 2 in an e2b sandbox, 3 repeats of each of the 89 tasks.
-
-| Input | Value |
-|---|---|
-| trials | 267 |
-| input tokens (gross) | 125630545 |
-| cacheable input tokens (excluded) | 122337659 |
-| answer tokens | 1098260 |
-| reasoning tokens | 5351381 |
-| published cache hit rate | 0.990800 |
-| resolution rate (%) | 78.65 |
-| binomial standard error (pp) | 2.51 |
-
-uncached input = 125630545 - 122337659 = 3292886; counted tokens = 3292886 + 1098260 + 5351381 = 9742527; per trial 9742527 / 267 = **36488.8652**.
-
-compute_flops = 36488.8652 x 9.8e+10 = **3.57591e+15**.
-
-Treating the share the published hit rate says missed cache as fresh gives 40704.1441 tokens per trial instead, 11.6% higher; the row takes the straightforward figure and states this in notes.
-
-ai_cost_usd = **0.13210** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.787, so `below`. Attention term 0.22-0.39x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.13210** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.787, so `below`. Attention term 0.22-0.39x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-fable5
 
@@ -529,7 +475,7 @@ compute_flops = 39116.9850 x 3e+11 = **1.17351e+16**.
 
 Treating the share the published hit rate says missed cache as fresh gives 40569.1499 tokens per trial instead, 3.7% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **1.34558** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.846, so `below`. Attention term 0.14-0.31x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **1.34558** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.846, so `below`. Attention term 0.14-0.31x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-fable51
 
@@ -552,7 +498,7 @@ compute_flops = 47138.9925 x 3e+11 = **1.41417e+16**.
 
 Treating the share the published hit rate says missed cache as fresh gives 50061.2207 tokens per trial instead, 6.2% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **1.40646** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.914, so `match`. Attention term 0.16-0.37x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **1.40646** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.914, so `match`. Attention term 0.16-0.37x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-fable51-high
 
@@ -575,7 +521,7 @@ compute_flops = 13871.6966 x 3e+11 = **4.16151e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 14948.4211 tokens per trial instead, 7.8% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.39003** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.899, so `match`. Attention term 0.05-0.11x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.39003** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.899, so `match`. Attention term 0.05-0.11x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-fable51-xhigh
 
@@ -598,7 +544,7 @@ compute_flops = 28386.9738 x 3e+11 = **8.51609e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 30222.8656 tokens per trial instead, 6.5% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.82832** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.910, so `match`. Attention term 0.10-0.22x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.82832** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.910, so `match`. Attention term 0.10-0.22x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gemini35flashlite
 
@@ -621,7 +567,7 @@ compute_flops = 24107.2285 x 4e+10 = **9.64289e+14**.
 
 Treating the share the published hit rate says missed cache as fresh gives 164857.1716 tokens per trial instead, 583.8% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.04769** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.536, so `below`. Attention term 0.16-0.36x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.04769** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.536, so `below`. Attention term 0.16-0.36x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gemini38flash
 
@@ -644,7 +590,7 @@ compute_flops = 45471.5206 x 8e+10 = **3.63772e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 157052.8327 tokens per trial instead, 245.4% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.16395** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.876, so `match`. Attention term 0.34-0.60x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.16395** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.876, so `match`. Attention term 0.34-0.60x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-glm53
 
@@ -667,7 +613,7 @@ compute_flops = 35394.7266 x 8e+10 = **2.83158e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 37697.0795 tokens per trial instead, 6.5% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.21682** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.839, so `below`. Attention term 0.26-0.46x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.21682** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.839, so `below`. Attention term 0.26-0.46x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-glm53flash
 
@@ -690,7 +636,7 @@ compute_flops = 37204.4007 x 3.6e+10 = **1.33936e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 39870.3087 tokens per trial instead, 7.2% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.02507** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.843, so `below`. Attention term 0.27-0.61x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.02507** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.843, so `below`. Attention term 0.27-0.61x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gpt56luna
 
@@ -713,7 +659,7 @@ compute_flops = 13902.4457 x 1.6e+10 = **2.22439e+14**.
 
 Treating the share the published hit rate says missed cache as fresh gives 15907.6253 tokens per trial instead, 14.4% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.01689** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.809, so `below`. Attention term 0.23-0.51x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.01689** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.809, so `below`. Attention term 0.23-0.51x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gpt56sol
 
@@ -732,11 +678,11 @@ Artificial Analysis model slug `gpt-5-6-sol` (GPT-5.6 Sol (max), OpenAI), Termin
 
 uncached input = 31153636 - 29223016 = 1930620; counted tokens = 1930620 + 589903 + 716956 = 3237479; per trial 3237479 / 267 = **12125.3895**.
 
-compute_flops = 12125.3895 x 2e+11 = **2.42508e+15**.
+Parameter term = 12125.3895 x 3e+11 = **3.63762e+15**, at the registry's 150B active.
 
 Treating the share the published hit rate says missed cache as fresh gives 12848.7766 tokens per trial instead, 6.0% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.17060** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.880, so `match`. Attention term 0.06-0.14x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.17060** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.880, so `match`. The attention term, 0.05555 of the parameter term at the registry's shape, is folded into `compute_flops`: 3.63762e+15 x 1.05555 = **3.83970e+15**.
 
 ### agen-tbench21-aa-gpt56sol-xhigh
 
@@ -755,11 +701,11 @@ Artificial Analysis model slug `gpt-5-6-sol-xhigh` (GPT-5.6 Sol (xhigh), OpenAI)
 
 uncached input = 18963277 - 17507646 = 1455631; counted tokens = 1455631 + 516757 + 442910 = 2415298; per trial 2415298 / 267 = **9046.0599**.
 
-compute_flops = 9046.0599 x 2e+11 = **1.80921e+15**.
+Parameter term = 9046.0599 x 3e+11 = **2.71382e+15**, at the registry's 150B active.
 
 Treating the share the published hit rate says missed cache as fresh gives 9479.4445 tokens per trial instead, 4.8% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.11992** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.895, so `match`. Attention term 0.05-0.11x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.11992** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.895, so `match`. The attention term, 0.04144 of the parameter term at the registry's shape, is folded into `compute_flops`: 2.71382e+15 x 1.04144 = **2.82629e+15**.
 
 ### agen-tbench21-aa-gpt56terra
 
@@ -782,7 +728,7 @@ compute_flops = 20279.5581 x 4e+10 = **8.11182e+14**.
 
 Treating the share the published hit rate says missed cache as fresh gives 22053.5653 tokens per trial instead, 8.7% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.18120** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.880, so `match`. Attention term 0.13-0.30x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.18120** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.880, so `match`. Attention term 0.13-0.30x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gpt6astra
 
@@ -805,7 +751,7 @@ compute_flops = 12892.6816 x 6e+11 = **7.73561e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 13315.5190 tokens per trial instead, 3.3% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.37415** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.884, so `match`. Attention term 0.02-0.05x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.37415** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.884, so `match`. Attention term 0.02-0.05x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gpt6astra-high
 
@@ -828,7 +774,7 @@ compute_flops = 7466.3633 x 6e+11 = **4.47982e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 7769.2793 tokens per trial instead, 4.1% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.19766** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.899, so `match`. Attention term 0.01-0.03x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.19766** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.899, so `match`. Attention term 0.01-0.03x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-gpt6astra-medium
 
@@ -851,7 +797,7 @@ compute_flops = 5413.7378 x 6e+11 = **3.24824e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 5642.9515 tokens per trial instead, 4.2% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.13705** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.895, so `match`. Attention term 0.01-0.02x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.13705** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.895, so `match`. Attention term 0.01-0.02x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-grok46
 
@@ -874,7 +820,7 @@ compute_flops = 12408.0974 x 2e+11 = **2.48162e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 66742.2574 tokens per trial instead, 437.9% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.18844** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.884, so `match`. Attention term 0.07-0.15x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.18844** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.884, so `match`. Attention term 0.07-0.15x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-inkling
 
@@ -897,7 +843,7 @@ compute_flops = 38583.0037 x 8.2e+10 = **3.16381e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 59083.9145 tokens per trial instead, 53.1% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.26728** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.551, so `below`. Attention term 0.28-0.49x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.26728** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.551, so `below`. Attention term 0.28-0.49x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-k2horizon
 
@@ -918,7 +864,7 @@ uncached input = 117207453 - 112772864 = 4434589; counted tokens = 4434589 + 662
 
 compute_flops = 28996.1948 x 4.6e+10 = **1.33382e+15**.
 
-The board publishes no price fields for this model, so the cost columns are empty and `ai_cost_basis` is `not_available`. Ratio to the human baseline 0.719, so `below`. Attention term 0.17-0.37x the parameter-only value, since folded into `compute_flops`.
+The board publishes no price fields for this model, so the cost columns are empty and `ai_cost_basis` is `not_available`. Ratio to the human baseline 0.719, so `below`. Attention term 0.17-0.37x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-kimik3
 
@@ -937,11 +883,11 @@ Artificial Analysis model slug `kimi-k3` (Kimi K3 (max), Kimi), Terminus 2 in an
 
 uncached input = 52251794 - 49461474 = 2790320; counted tokens = 2790320 + 525087 + 1420531 = 4735938; per trial 4735938 / 267 = **17737.5955**.
 
-compute_flops = 17737.5955 x 2.08e+11 = **3.68942e+15**.
+Parameter term = 17737.5955 x 2.08e+11 = **3.68942e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 22480.6900 tokens per trial instead, 26.7% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.19623** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.850, so `match`. Attention term 0.09-0.20x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.19623** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.850, so `match`. The attention term, 0.06287 of the parameter term at the record's shape (24 full-attention layers at query width 15,360, mean context 8,868.8), is folded into `compute_flops`: 3.68942e+15 x 1.06287 = **3.92138e+15**.
 
 ### agen-tbench21-aa-minimaxm3
 
@@ -964,7 +910,7 @@ compute_flops = 32536.9663 x 4.6e+10 = **1.4967e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 60618.1701 tokens per trial instead, 86.3% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.08349** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.652, so `below`. Attention term 0.19-0.42x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.08349** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.652, so `below`. Attention term 0.19-0.42x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-mistralmedium35
 
@@ -987,7 +933,7 @@ compute_flops = 58824.1236 x 2.56e+11 = **1.5059e+16**.
 
 Treating the share the published hit rate says missed cache as fresh gives 94998.6400 tokens per trial instead, 61.5% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.35296** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.506, so `below`. Attention term 0.24-0.54x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.35296** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.506, so `below`. Attention term 0.24-0.54x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-museglimmer
 
@@ -1010,7 +956,7 @@ compute_flops = 13736.5318 x 6e+10 = **8.24192e+14**.
 
 Treating the share the published hit rate says missed cache as fresh gives 13736.5318 tokens per trial instead, 0.0% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.04340** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.517, so `below`. Attention term 0.14-0.24x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.04340** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.517, so `below`. Attention term 0.14-0.24x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-musespark13
 
@@ -1033,7 +979,9 @@ compute_flops = 42844.9101 x 2e+11 = **8.56898e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 93629.5655 tokens per trial instead, 118.5% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.25365** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.843, so `below`. Attention term 0.22-0.51x the parameter-only value, since folded into `compute_flops`.
+The row's compute is at Muse Spark 1.3's 42B prior of 2026-12-22 (`model-priors/december-2026.md#muse-spark-1-3`), not the 100B above.
+
+ai_cost_usd = **0.25365** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.843, so `below`. Attention term 0.22-0.51x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-nemotron3ultra
 
@@ -1056,7 +1004,7 @@ compute_flops = 25209.8464 x 1.1e+11 = **2.77308e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 401436.5761 tokens per trial instead, 1492.4% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.15163** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.539, so `below`. Attention term 0.14-0.24x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.15163** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.539, so `below`. Attention term 0.14-0.24x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-opus5
 
@@ -1079,7 +1027,7 @@ compute_flops = 40057.5693 x 2e+11 = **8.01151e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 41633.3299 tokens per trial instead, 3.9% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.76875** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.891, so `match`. Attention term 0.21-0.47x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.76875** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.891, so `match`. Attention term 0.21-0.47x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-qwen3827b
 
@@ -1102,7 +1050,7 @@ compute_flops = 63995.5543 x 5.4e+10 = **3.45576e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 212468.3588 tokens per trial instead, 232.0% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.13196** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.798, so `below`. Attention term 0.31-0.70x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.13196** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.798, so `below`. Attention term 0.31-0.70x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-aa-qwen38max
 
@@ -1125,7 +1073,7 @@ compute_flops = 30586.6779 x 1.9e+11 = **5.81147e+15**.
 
 Treating the share the published hit rate says missed cache as fresh gives 43233.7807 tokens per trial instead, 41.3% higher; the row takes the straightforward figure and states this in notes.
 
-ai_cost_usd = **0.20923** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.820, so `below`. Attention term 0.09-0.17x the parameter-only value, since folded into `compute_flops`.
+ai_cost_usd = **0.20923** per trial, `list_price` at the rates Artificial Analysis publishes for this model, dated 2026-09-13 because the board gives no run date. Ratio to the human baseline 0.820, so `below`. Attention term 0.09-0.17x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-fable5-claudecode
 
@@ -1149,7 +1097,7 @@ compute_flops = 68395.2135 x 3e+11 = **2.05186e+16**.
 
 ai_cost_usd = 552.67 / 445 = **1.24196**, `reported`, dated 2026-06-07.
 
-Cache structure: cached input is 8.50 times uncached input, and uncached input is 2.06 times output. Ratio to the human baseline 0.838, so `below` on the 0.85 to 1.15 match band. Attention term 0.24-0.54x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 8.50 times uncached input, and uncached input is 2.06 times output. Ratio to the human baseline 0.838, so `below` on the 0.85 to 1.15 match band. Attention term 0.24-0.54x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-fable5-terminus2
 
@@ -1173,7 +1121,7 @@ compute_flops = 34352.1753 x 3e+11 = **1.03057e+16**.
 
 ai_cost_usd = 438.64 / 445 = **0.98571**, `reported`, dated 2026-06-05.
 
-Cache structure: cached input is 7.13 times uncached input, and uncached input is 1.06 times output. Ratio to the human baseline 0.804, so `below` on the 0.85 to 1.15 match band. Attention term 0.12-0.27x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 7.13 times uncached input, and uncached input is 1.06 times output. Ratio to the human baseline 0.804, so `below` on the 0.85 to 1.15 match band. Attention term 0.12-0.27x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gemini31pro-geminicli
 
@@ -1197,7 +1145,7 @@ compute_flops = 114532.0315 x 2e+11 = **2.29064e+16**.
 
 ai_cost_usd = 236.49 / 445 = **0.53144**, `reported`, dated 2026-05-05.
 
-Cache structure: cached input is 8.17 times uncached input, and uncached input is 7.32 times output. Ratio to the human baseline 0.658, so `below` on the 0.85 to 1.15 match band. Attention term 0.60-1.35x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 8.17 times uncached input, and uncached input is 7.32 times output. Ratio to the human baseline 0.658, so `below` on the 0.85 to 1.15 match band. Attention term 0.60-1.35x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gemini31pro-terminus2
 
@@ -1221,7 +1169,7 @@ compute_flops = 90924.4742 x 2e+11 = **1.81849e+16**.
 
 ai_cost_usd = 229.99 / 445 = **0.51683**, `reported`, dated 2026-05-05.
 
-Cache structure: cached input is 3.49 times uncached input, and uncached input is 2.13 times output. Ratio to the human baseline 0.656, so `below` on the 0.85 to 1.15 match band. Attention term 0.48-1.07x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 3.49 times uncached input, and uncached input is 2.13 times output. Ratio to the human baseline 0.656, so `below` on the 0.85 to 1.15 match band. Attention term 0.48-1.07x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gemini3pro-geminicli
 
@@ -1245,7 +1193,7 @@ compute_flops = 123309.0876 x 2e+11 = **2.46618e+16**.
 
 ai_cost_usd = 247.76 / 445 = **0.55676**, `reported`, dated 2026-05-01.
 
-Cache structure: cached input is 6.91 times uncached input, and uncached input is 6.60 times output. Ratio to the human baseline 0.658, so `below` on the 0.85 to 1.15 match band. Attention term 0.65-1.45x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 6.91 times uncached input, and uncached input is 6.60 times output. Ratio to the human baseline 0.658, so `below` on the 0.85 to 1.15 match band. Attention term 0.65-1.45x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gemini3pro-terminus2
 
@@ -1269,7 +1217,7 @@ compute_flops = 87543.9236 x 2e+11 = **1.75088e+16**.
 
 ai_cost_usd = 224.44 / 445 = **0.50436**, `reported`, dated 2026-05-01.
 
-Cache structure: cached input is 3.43 times uncached input, and uncached input is 2.03 times output. Ratio to the human baseline 0.739, so `below` on the 0.85 to 1.15 match band. Attention term 0.46-1.03x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 3.43 times uncached input, and uncached input is 2.03 times output. Ratio to the human baseline 0.739, so `below` on the 0.85 to 1.15 match band. Attention term 0.46-1.03x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-glm51-claudecode
 
@@ -1293,7 +1241,7 @@ compute_flops = 54395.5798 x 8e+10 = **4.35165e+15**.
 
 ai_cost_usd = 277.14 / 445 = **0.62279**, `reported`, dated 2026-05-01.
 
-Cache structure: cached input is 27.60 times uncached input, and uncached input is 1.28 times output. Ratio to the human baseline 0.587, so `below` on the 0.85 to 1.15 match band. Attention term 0.40-0.71x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 27.60 times uncached input, and uncached input is 1.28 times output. Ratio to the human baseline 0.587, so `below` on the 0.85 to 1.15 match band. Attention term 0.40-0.71x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gpt55-codex
 
@@ -1317,7 +1265,7 @@ compute_flops = 770255.4697 x 3.46e+11 = **2.66508e+17**.
 
 ai_cost_usd = 2059.19 / 445 = **4.62739**, `reported`, dated 2026-05-01.
 
-Cache structure: cached input is 1.17 times uncached input, and uncached input is 56.45 times output. Ratio to the human baseline 0.832, so `below` on the 0.85 to 1.15 match band. Attention term 2.33-5.25x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 1.17 times uncached input, and uncached input is 56.45 times output. Ratio to the human baseline 0.832, so `below` on the 0.85 to 1.15 match band. Attention term 2.33-5.25x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gpt56luna-codex
 
@@ -1341,7 +1289,7 @@ compute_flops = 113826.0112 x 1.6e+10 = **1.82122e+15**.
 
 ai_cost_usd = 241.45 / 445 = **0.54258**, `reported`, dated 2026-07-11.
 
-Cache structure: cached input is 34.39 times uncached input, and uncached input is 3.77 times output. Ratio to the human baseline 0.757, so `below` on the 0.85 to 1.15 match band. Attention term 1.86-4.20x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 34.39 times uncached input, and uncached input is 3.77 times output. Ratio to the human baseline 0.757, so `below` on the 0.85 to 1.15 match band. Attention term 1.86-4.20x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-gpt56sol-codex
 
@@ -1361,11 +1309,11 @@ GPT-5.6 Sol under Codex 0.144.0 at reasoning effort max, submitted 2026-07-10 in
 
 counted tokens = 25266704 + 5935747 = 31202451; per trial 31202451 / 445 = **70117.8674**.
 
-compute_flops = 70117.8674 x 2e+11 = **1.40236e+16**.
+Parameter term = 70117.8674 x 3e+11 = **2.10354e+16**, at the registry's 150B active.
 
 ai_cost_usd = 574.68 / 445 = **1.29142**, `reported`, dated 2026-07-10.
 
-Cache structure: cached input is 21.39 times uncached input, and uncached input is 4.26 times output. Ratio to the human baseline 0.762, so `below` on the 0.85 to 1.15 match band. Attention term 0.37-0.83x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 21.39 times uncached input, and uncached input is 4.26 times output. Ratio to the human baseline 0.762, so `below` on the 0.85 to 1.15 match band. The attention term, 0.3212 of the parameter term at the registry's shape, is folded into `compute_flops`: 2.10354e+16 x 1.3212 = **2.77929e+16**.
 
 ### agen-tbench21-gpt56terra-codex
 
@@ -1389,7 +1337,7 @@ compute_flops = 86541.9461 x 4e+10 = **3.46168e+15**.
 
 ai_cost_usd = 421.15 / 445 = **0.94640**, `reported`, dated 2026-07-11.
 
-Cache structure: cached input is 28.99 times uncached input, and uncached input is 3.42 times output. Ratio to the human baseline 0.784, so `below` on the 0.85 to 1.15 match band. Attention term 0.57-1.28x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 28.99 times uncached input, and uncached input is 3.42 times output. Ratio to the human baseline 0.784, so `below` on the 0.85 to 1.15 match band. Attention term 0.57-1.28x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-grok45-cursorcli
 
@@ -1413,7 +1361,7 @@ compute_flops = 38886.5326 x 2e+11 = **7.77731e+15**.
 
 ai_cost_usd = 134.09 / 445 = **0.30133**, `reported`, dated 2026-07-09.
 
-Cache structure: cached input is 12.81 times uncached input, and uncached input is 2.66 times output. Ratio to the human baseline 0.793, so `below` on the 0.85 to 1.15 match band. Attention term 0.20-0.46x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 12.81 times uncached input, and uncached input is 2.66 times output. Ratio to the human baseline 0.793, so `below` on the 0.85 to 1.15 match band. Attention term 0.20-0.46x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-opus47-claudecode
 
@@ -1437,7 +1385,7 @@ compute_flops = 104630.7293 x 2e+11 = **2.09261e+16**.
 
 ai_cost_usd = 599.52 / 447 = **1.34121**, `reported`, dated 2026-05-01.
 
-Cache structure: cached input is 25.31 times uncached input, and uncached input is 2.14 times output. Ratio to the human baseline 0.689, so `below` on the 0.85 to 1.15 match band. Attention term 0.55-1.23x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 25.31 times uncached input, and uncached input is 2.14 times output. Ratio to the human baseline 0.689, so `below` on the 0.85 to 1.15 match band. Attention term 0.55-1.23x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-opus47-terminus2
 
@@ -1461,7 +1409,7 @@ compute_flops = 65388.3348 x 2e+11 = **1.30777e+16**.
 
 ai_cost_usd = 582.26 / 445 = **1.30845**, `reported`, dated 2026-05-01.
 
-Cache structure: cached input is 20.19 times uncached input, and uncached input is 1.34 times output. Ratio to the human baseline 0.661, so `below` on the 0.85 to 1.15 match band. Attention term 0.34-0.77x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 20.19 times uncached input, and uncached input is 1.34 times output. Ratio to the human baseline 0.661, so `below` on the 0.85 to 1.15 match band. Attention term 0.34-0.77x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-opus48-claudecode
 
@@ -1485,7 +1433,7 @@ compute_flops = 47106.8337 x 2e+11 = **9.42137e+15**.
 
 ai_cost_usd = 286.94 / 445 = **0.64481**, `reported`, dated 2026-07-09.
 
-Cache structure: cached input is 12.58 times uncached input, and uncached input is 1.59 times output. Ratio to the human baseline 0.789, so `below` on the 0.85 to 1.15 match band. Attention term 0.25-0.56x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 12.58 times uncached input, and uncached input is 1.59 times output. Ratio to the human baseline 0.789, so `below` on the 0.85 to 1.15 match band. Attention term 0.25-0.56x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbench21-sonnet5-claudecode
 
@@ -1509,11 +1457,11 @@ compute_flops = 70458.5416 x 2e+11 = **1.40917e+16**.
 
 ai_cost_usd = 288.18 / 445 = **0.64760**, `reported`, dated 2026-07-09.
 
-Cache structure: cached input is 26.18 times uncached input, and uncached input is 1.80 times output. Ratio to the human baseline 0.746, so `below` on the 0.85 to 1.15 match band. Attention term 0.37-0.83x the parameter-only value, since folded into `compute_flops`.
+Cache structure: cached input is 26.18 times uncached input, and uncached input is 1.80 times output. Ratio to the human baseline 0.746, so `below` on the 0.85 to 1.15 match band. Attention term 0.37-0.83x the parameter-only value, folded into `compute_flops`.
 
 ### agen-tbsci-gpt6astra-valsai
 
-GPT-6 Astra under Terminus 2 in a fixed configuration on the Vals AI Terminal-Bench-Science 0.1 board, one graded run on each of the 70 tasks, board updated 2026-09-11. Built on the coordinator's 2026-09-13 ruling; reworked in Revision 1 to carry two donor readings of the cache structure. This is the only cell on either Terminal-Bench-Science board that clears the half-of-human guide.
+GPT-6 Astra under Terminus 2 in a fixed configuration on the Vals AI Terminal-Bench-Science 0.1 board, one graded run on each of the 70 tasks, board updated 2026-09-11. This is the only cell on either Terminal-Bench-Science board that clears the half-of-human guide.
 
 | Input | Value | Source |
 |---|---|---|
@@ -1541,7 +1489,7 @@ has three unknowns and needs two ratios: k = U/O and m = C/(U+O). k comes from t
 
 *Reading B, this operator's own Terminal-Bench 2.1 cell.* Vals runs the same 89 tasks and bills **$1.339493** per task. Artificial Analysis's measured volume for the same model on the same tasks costs **$0.3741** per trial at these rates with the cache discount its own split implies, and **$0.94993** priced gross with no discount at all. Vals therefore bills **3.58x** the discounted figure and **1.41x** the gross one — it is charging more than every token that volume contains would cost at the undiscounted input rate. Requiring Vals' dollars to cover Artificial Analysis's counted tokens puts the missing money on cache reads: m = **79.838**, sixteen times Reading A's.
 
-The published fields do not choose between them. Reading A says Vals simply processes about 3.6x the tokens at the donor's mix, which its own error re-attempts and a longer agent budget would produce; Reading B says Vals' deployment caches far more aggressively or is billed on a different basis. Neither is privileged, so the central is their geometric mean, as DECISIONS requires for cost-inverted compute with a transferred cache structure.
+The published fields do not choose between them. Reading A says Vals simply processes about 3.6x the tokens at the donor's mix, which its own error re-attempts and a longer agent budget would produce; Reading B says Vals' deployment caches far more aggressively or is billed on a different basis. Neither is privileged, so the central is their geometric mean, the dataset's rule for cost-inverted compute resting on two transferred cache structures.
 
 Each reading is itself bracketed on the benchmark-length growth in m. Three models appear on both Terminal-Bench boards, so that growth is measurable:
 
@@ -1564,5 +1512,5 @@ Central: sqrt(475520 x 98260) = **216158.83** counted tokens per task. compute_f
 
 **Cross-checks.** Artificial Analysis measures GPT-6 Astra and GPT-5.6 Sol within 6% of each other in counted tokens per trial on Terminal-Bench 2.1 (ratio 1.063). Scaling Sol's independently inverted Terminal-Bench-Science figure by that ratio gives 654742 counted tokens per task, but Sol ran under Codex; the four official pairs that run one model under both Terminus 2 and its own lab's CLI put a Terminus 2 run at 0.625 (Opus 4.7), 0.502 (Fable 5), 0.710 (Gemini 3 Pro), 0.794 (Gemini 3.1 Pro) of the CLI run, so the reading becomes 328851 to 519785. The central of 216159 sits below that band, which is what Reading B pulls it to. The implied output rate is 4.1 to 35.3 tokens per second against the board's 5427 s mean latency; the low end is Reading B's length-corrected cell and is slow for this model, which is the clearest single argument against that corner.
 
-**Judgments.** `task_category = research_analysis` rather than `coding`: the deliverable is often code, but `COLUMNS.md` asks for the whole task, and the whole task is scientific research work whose binding skill is domain expertise, which is why the benchmark files tasks under astronomy, ocean sciences and neuroscience. Ratio to the human baseline 0.657, below the 0.85 match band, so `below`. `ai_cost_basis = reported`, the board's own figure, but cost and compute are not independent on this row because the compute was inverted from the cost, flagged as the GDPval and Remote Labor Index rows are. Vals re-attempts tasks that end in an infrastructure error and never re-runs a graded result, so the resolution rate is one-sidedly inflated and the runs behind the per-task dollar exceed 70; `ai_attempts` counts the 70 tasks. Attention term 0.38-0.85x the parameter-only value, since folded into `compute_flops`.
+**Judgments.** `task_category = research_analysis` rather than `coding`: the deliverable is often code, but `COLUMNS.md` asks for the whole task, and the whole task is scientific research work whose binding skill is domain expertise, which is why the benchmark files tasks under astronomy, ocean sciences and neuroscience. Ratio to the human baseline 0.657, below the 0.85 match band, so `below`. `ai_cost_basis = reported`, the board's own figure, but cost and compute are not independent on this row because the compute was inverted from the cost, flagged as the GDPval and Remote Labor Index rows are. Vals re-attempts tasks that end in an infrastructure error and never re-runs a graded result, so the resolution rate is one-sidedly inflated and the runs behind the per-task dollar exceed 70; `ai_attempts` counts the 70 tasks. Attention term 0.38-0.85x the parameter-only value, folded into `compute_flops`.
 

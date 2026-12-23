@@ -1,7 +1,5 @@
 # Physical Intelligence π0.6, π*0.6 and π0.7
 
-*Created 2026-09-14 12:14.*
-
 Thirteen rows across three Physical Intelligence models on nine household,
 laundry, cafe and factory manipulation tasks. The family is unusual in this
 category because the compute leg and the AI's own duration are both published:
@@ -9,12 +7,10 @@ the [π0.6 model card](https://website.pi-asset.com/pi06star/PI06_model_card.pdf
 gives the whole architecture and the evaluations report **throughput in
 successes per hour**, which converts directly into robot seconds per completed
 task. The human leg is the weak half — nothing in the family publishes a timed
-human on any of these tasks — so every human duration here is our estimate,
-recorded as `llm_estimate_judgment`.
+human on any of these tasks — so every human duration here is an estimate.
 
-Retained sources sit in `agent-work/sources/physical-intelligence/`: the model
-card PDF and its rendered pages, the π*0.6 paper (arXiv 2511.14759v1) and the
-π0.7 paper PDF and blog post.
+Sources: the model card PDF, the π*0.6 paper (arXiv 2511.14759v1) and the π0.7
+paper PDF and blog post.
 
 ## What each source supplies
 
@@ -66,7 +62,7 @@ positions for the task prompt and conditioning metadata, 2 state positions, a
 Attention is priced at 4 × layers × query width × context per processed position,
 the same convention as `research/attention-correction.md`, and is carried inside
 this operation count rather than through the `attention_context` columns, exactly
-as the earlier `research/robotics-science/pi0-shirt.md` recipe does.
+as the `research/robotics-science/pi0-shirt.md` recipe does.
 
 On top of the subtotal, **π0.6 and π*0.6 take a 10% allowance** and **π0.7 a 20%
 allowance**. The 10% covers the backbone's low-frequency discrete outputs — the
@@ -93,8 +89,7 @@ Multiplying through:
 π*0.6 shares π0.6's architecture; RL with Recap adds only an advantage-indicator
 text token to the prompt, which is inside the 20-position text allowance.
 
-The arithmetic is in `pi_chunk_flops.py` in this folder; it writes
-`agent-work/derived/physical-intelligence/pi-flops.csv`.
+The arithmetic is in `pi_chunk_flops.py` in this folder.
 
 ### Throughput read-off
 
@@ -163,11 +158,9 @@ the mobile-task rubrics.
 
 No publication in this family times a human doing any of these tasks with their
 own hands, and Physical Intelligence has released no teleoperation data whose
-episode durations could be read off. Every human duration below is therefore our
-own judgment estimate, built by summing the steps a competent adult would take at
-the same prepared workstation, and every row records
-`human_time_evidence = llm_estimate_judgment` with
-`human_time_statistic = point_estimate`.
+episode durations could be read off. Every human duration below is therefore a
+judgment estimate, built by summing the steps a competent adult would take at
+the same prepared workstation.
 
 | Task | Human seconds | Build-up |
 |---|---|---|
@@ -193,7 +186,7 @@ specified.
 
 ### Bounds on the eight budgets
 
-Added 2026-09-17. Each budget above is a sum of named steps, and each bound below
+Each budget above is a sum of named steps, and each bound below
 re-runs that sum with one or more steps at its own end. Nothing is a factor on the
 central.
 
@@ -256,7 +249,7 @@ evidence in the family and it applies to no other task in this note.
 
 ## Model records
 
-Three new models. All three share the recipe above, so none carries a single
+Three models. All three share the recipe above, so none carries a single
 FLOPs-per-token coefficient: the vision encoder, backbone and action expert
 process different position counts.
 

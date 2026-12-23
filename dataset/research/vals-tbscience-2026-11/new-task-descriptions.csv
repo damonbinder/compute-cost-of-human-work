@@ -1,0 +1,5 @@
+task,task_description
+dapi-he-alignment,Register DAPI fluorescence images to H&E histology and match single cells across the two in three breast-cancer tissue patches.
+ont-tn-qc,Audit a batch of paired tumor-normal nanopore sequencing alignments and report every actionable quality-control problem in each case.
+supraglacial-lake-classification,"Classify 40 Greenland meltwater lakes by how they drained, from a season of Sentinel-2 satellite images, following a written expert labeling protocol."
+xrd-multiphase-qpa,"Work out the weight-fraction phase composition of thirteen mixed powder samples from their X-ray diffraction patterns and supporting measurements, allowing for phases missing from the candidate library and for amorphous content."

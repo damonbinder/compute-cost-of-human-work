@@ -37,7 +37,7 @@ No text-token coefficient applies: sparse accumulator reuse and variable search 
 
 ## Arithmetic
 
-`instrumentation.patch` adds counters to the pinned source without changing its evaluation or search calculations. The build uses the original ARM NEON implementation. The only compatibility edit in both control and instrumented sources removes an obsolete Clang option from the Makefile. The complete original source archive, network and native output are retained.
+`instrumentation.patch` adds counters to the pinned source without changing its evaluation or search calculations. The build uses the original ARM NEON implementation. The only compatibility edit in both control and instrumented sources removes an obsolete Clang option from the Makefile.
 
 For each NNUE evaluation, the three affine layers execute 17,440 products. The inspected NEON implementation performs the corresponding 17,440 additions and three extra reduction additions for each of its 65 outputs: **35,075 affine operations** per evaluation. Counters also record:
 
@@ -55,7 +55,7 @@ Copying a cached accumulator incurs no invented matrix multiplication. The measu
 | Output divisions | 740,487 | 9,564,451 |
 | Total | 28,817,138,716 | 368,649,537,164 |
 
-The CSV records each total divided by 1,000: `mean`, `all`, 1,000 AI attempts, `measured_operations`. The saved native output supports every counter and outcome. No assumption about omitted output tokens or failed-call generation is required.
+The CSV records each total divided by 1,000. The saved native output supports every counter and outcome.
 
 ## Human time and performance
 
@@ -65,7 +65,7 @@ Experts received the maximum master rating on **93% of trials**. Rating 10 means
 
 The target human is an expert solving a complete sampled puzzle on an interactive board without an engine, with opponent replies supplied. The estimate is **35 seconds**: approximately 29 seconds to find the initial tactical plan plus an assumed six seconds for entering that move and checking/entering the continuation. The sample averages 1.276 further own moves. Planning already involves continuations, so multiplying the first-move decision time by the number of moves would repeat much of the reasoning. Inspection of sampled puzzles found short mating, material-winning and defensive lines, with some longer calculation problems. **15–90 seconds** is a sensitivity range for easier or harder mixtures and continuation effort; it is not a confidence interval.
 
-This is `transferred_timings` and `estimated`, with a `point_estimate`, donor subset `all` and 136 contributing attempts. The 136 is a donor count, not a measurement of people doing these 1,000 puzzles. Both performance classifications are broad transfer judgments. The donor's 93% first-move score does not establish a 93% full-line baseline: 6.2% conditional continuation failures would reduce it to 87.2%. Both 87.2% and 96.6% complete success are treated as broadly comparable with this expert baseline. `different_assessment` records the different problem collections, first-move versus complete-line endpoints and grading criteria. The study does not supply a measured human full-puzzle success rate for this sample.
+The 136 contributing attempts are a donor count, not a measurement of people doing these 1,000 puzzles. Both performance classifications are broad transfer judgments. The donor's 93% first-move score does not establish a 93% full-line baseline: 6.2% conditional continuation failures would reduce it to 87.2%. Both 87.2% and 96.6% complete success are treated as broadly comparable with this expert baseline. `different_assessment` records the different problem collections, first-move versus complete-line endpoints and grading criteria. The study does not supply a measured human full-puzzle success rate for this sample.
 
 ## game-stockfish13-puzzle-nodes2500
 
@@ -86,7 +86,7 @@ python3 -B /path/to/research/stockfish13/recompute.py \
   --output /path/to/new-results/stockfish13.json
 ```
 
-To collect new observations, an ARM NEON host, Clang, Make and `python-chess` are needed. Prepare a new working directory from the retained original archive and network:
+To collect new observations, an ARM NEON host, Clang, Make and `python-chess` are needed. Prepare a new working directory from the original `sf_13` source archive and network:
 
 ```bash
 python3 -B /path/to/research/stockfish13/prepare_instrumentation.py \
@@ -105,4 +105,4 @@ python3 -B /path/to/research/stockfish13/run_observations.py \
   --max-runtime-seconds 1800
 ```
 
-The runner preserves partial output if its runtime guard is reached. The retained complete log is losslessly gzip-compressed; its original and compressed hashes are in `build-metadata.json` and the source manifest. `calculations.json` contains the full regrade and summary. Sources are read only; reruns must write new files.
+The runner preserves partial output if its runtime guard is reached. `recompute.py` writes the full regrade and summary. Sources are read only; reruns must write new files.

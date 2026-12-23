@@ -2,6 +2,10 @@
 """Recompute the Crystal estimate from explicit SOURCE_DIR and NEW_OUTPUT_DIR.
 
 Python 3 standard library only. Reads evidence; never executes downloaded code.
+
+Its central is the run as counted. Since 2026-12-22 the dataset's row credits the caching a
+sensibly run version of the task would use (research/pokemon-agents/pokemon-crystal.md), applied by
+research/caching/recompute_remaining.py; rerunning this script alone does not reproduce the row.
 """
 import argparse
 import hashlib

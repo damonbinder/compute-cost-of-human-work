@@ -1,9 +1,6 @@
 # METR RE-Bench — evidence and calculations
 
-*Created 2026-09-13 17:48.*
-*Last revised 2026-09-13 19:05.*
-
-## TL;DR
+## Summary
 
 Eight rows from METR's RE-Bench (arXiv 2411.15114v2), covering four agent configurations
 at total time budgets of 2, 8, and 32 hours per environment. The human side needs no
@@ -18,17 +15,11 @@ pooled 58 describes none of them. Environment-level rows are not defensible on c
 are recorded as dispositions. At 2 hours the agents beat the humans by 1.3 to 3.7 times; at
 8 hours the best agent reaches 68% of the human score; at 32 hours 51 to 55%.
 
-Revision 1 replaced the pooled-ratio inversion with the Figure 12 route on the independent
-review's finding, relabeled the two `far_above` rows `above` on the coordinator's ruling,
-and replaced four unmeasured claims with measurements. `candidates/rebench/REVISION.md`
-lists the changes and the old and new `compute_flops`.
-
 ## Source
 
 Hjalmar Wijk et al., *RE-Bench: Evaluating frontier AI R&D capabilities of language model
 agents against human experts*, METR, arXiv 2411.15114, v1 submitted 2024-11-22, v2
-2025-05-27. Retained at `agent-work/sources/rebench/rebench-2411.15114v2.pdf`; verbatim
-passages behind every claim below are in `agent-work/sources/rebench/rebench-key-passages.md`.
+2025-05-27.
 
 Seven hand-built ML research engineering environments. Each gives the worker a weak
 starting solution, a VM with 0 to 6 H100s, and a scoring function they may run at will.
@@ -38,11 +29,8 @@ work under the same conditions on the same environments, scored by the same code
 
 Four agent configurations were evaluated: `claude-3-5-sonnet-20241022` and
 `claude-3-5-sonnet-20240620` in METR's Modular scaffold, and `claude-3-5-sonnet-20241022`
-and `o1-preview` in AIDE. All three model IDs already exist in the Codex registry at
-`../AI Compute vs Human Time/dataset/models.csv` with 100B, 100B, and 50B active
-parameters respectively; none is touched by the accepted-priors ruling in
-`research/model-priors/accepted-priors.csv`, so this batch adds no model records and
-`candidates/rebench/models.csv` carries only its header.
+and `o1-preview` in AIDE. The three model records in `models.csv` carry 100B, 100B, and
+50B active parameters respectively.
 
 The paper's footnote gives the environments as `github.com/METR/ai-rd-tasks`; that
 repository was renamed and now redirects to `github.com/METR/RE-Bench`, which is what the
@@ -67,13 +55,12 @@ per-attempt human data and the agent trajectories. Checked on 2026-09-13,
 `github.com/METR/RE-Bench` holds only the environments, build steps, and password-protected
 official solutions; `github.com/METR/eval-analysis-public` holds only the Time Horizon 1.0
 and 1.1 reports; `transcripts.metr.org` serves a Vivaria front end whose API is not
-reachable. There is no public per-run token counter, and per the no-outreach ruling in
-`DECISIONS.md` none was sought.
+reachable. There is no public per-run token counter, and none was requested from the
+authors.
 
 ## Grain: why these rows and not environment-level rows
 
-Damon's question for this source was whether environment-level rows survive the
-`transferred_workload` rules. They do not, and the reason is compute alone.
+Environment-level rows are not built, and the reason is compute alone.
 
 **No per-environment token or cost figure exists anywhere in the paper**, and the suite
 figures cannot be pushed onto one environment. Runs are bounded by wall clock, not tokens,
@@ -91,9 +78,7 @@ Two secondary points. Per-environment run counts differ — 3 to 5 8-hour attemp
 environment per agent for the score-over-time analysis, unstated counts for the shorter runs
 — so the suite average is not an equal-weight average across the seven and cannot be undone
 into one. And the performance side of an environment-level row *would* be buildable from
-Appendices G, H, and I; it is the compute side that stops it. (Revision 1: the first
-submission said per-environment scores exist only as Figure 9. That was wrong, and it was the
-weaker of the two reasons.)
+Appendices G, H, and I; it is the compute side that stops it.
 
 What survives is the suite grain, which is what Figures 2, 6, 7, 8, 11, and 12 all report:
 the mean normalized score across the seven environments, for one agent configuration, at one
@@ -106,12 +91,11 @@ the total-time-budget grain, where the paper's headline comparisons and all the
 per-configuration evidence sit. The rows use the second. Figure 12 does give output tokens
 for an 8-hour run, but Figure 11 plots cost only at each configuration's *best* allocation,
 so an 8h@1 row has no route to input tokens and would have to transfer the pooled 29M/499K
-across scaffolds whose measured ratios run from 3.8 to 133. The 8h@1 cells are recorded in
-`candidates/rebench/dispositions.csv` with their scores (0.096, 0.139, 0.167, and 0.368).
+across scaffolds whose measured ratios run from 3.8 to 133. The 8h@1 scores are 0.096,
+0.139, 0.167, and 0.368.
 
 The three budgets built are the three the abstract names. Figure 11 also plots 16-hour and
-64-hour human budgets with matching agent points; those are buildable and are listed as
-dispositions rather than built, because the marginal information is small and they compound
+64-hour human budgets with matching agent points; those are buildable and are not built, because the marginal information is small and they compound
 the non-independence noted below.
 
 ## Human time
@@ -123,14 +107,9 @@ baselines to 8 hours" (Section 3.4), repeated in Appendix A.1. Breaks were exclu
 carefully monitor whether people spent exactly 8 hours in all cases", checking commit logs
 instead; no per-attempt duration is published.
 
-The work unit therefore fixes the duration rather than sampling it, which is
-`human_time_evidence = defined_duration` under the 2026-09-13 revision of COLUMNS.md, with
-`human_time_subset` and `human_attempts` both `not_applicable`. The 71 attempts are the
-performance sample, not a timing sample, and are stated in `performance_evidence` instead.
-This matches the treatment `DECISIONS.md` gives the ALE-Bench contest window and the Codex
-OTIS rows. `human_time_method = work_rate` follows this folder's two ARTEMIS
-defined-duration rows, which use the same field combination; the column is due to be dropped
-at the unified build.
+The work unit therefore fixes the duration rather than sampling it (`defined_duration`, as
+for the ALE-Bench contest window). The 71 attempts are the performance sample, not a timing
+sample.
 
 The three budgets:
 
@@ -173,8 +152,7 @@ Two spreads belong on the record rather than in a cell. At 32 hours Figure 2 rea
 against Figure 11's 1.110; on Figure 2's value `agen-rebench-32h-sonnet35new-modular` sits at
 0.502 rather than 0.515, still `below` and still inside the close-call band, but on the line
 under a defensible alternative read. At 2 hours the three published readings span 0.073
-(Figure 2), 0.077 (Figure 11), and about 0.095 (Figure 5, the reviewer's read, which I have
-not re-digitized): Figure 5 is built from log-linear interpolations between score-log entries
+(Figure 2), 0.077 (Figure 11), and about 0.095 (Figure 5, an approximate read): Figure 5 is built from log-linear interpolations between score-log entries
 (Section 4.1), which anticipate later gains and read high at intermediate times, so Figure 11
 is the right source for a budget-axis value. Across that whole span the four 2-hour rows stay
 `above`, with ratios from 1.06 to 3.9.
@@ -190,11 +168,11 @@ MIT.
 ### Digitizing the figures
 
 `research/rebench/digitize_figures.py` reads the PDF, pulls the figure bitmaps out at native
-resolution, and writes `agent-work/derived/rebench/figure-data.csv`: 115 points covering Figure 2's
+resolution, and writes a figure-data table of 115 points covering Figure 2's
 markers, Figure 6's twelve bars with their whiskers, Figure 7's and Figure 8's score@k
 markers, Figure 11's cost-versus-score markers, Figure 12's eight violin medians with their
 whiskers, and the Figure 7 and 8 confidence bands at the four 32-hour allocations. Axis
-calibration is pinned to the gridline pixel rows of the retained bitmaps and is verified at
+calibration is fixed to the gridline pixel rows of the extracted bitmaps and is verified at
 run time — each calibration row must still be mostly gridline grey, and the value-versus-pixel
 fit must be linear to better than 1.5 px. Markers are found by eroding the series color mask
 so the thin connecting line drops out; violin medians and whisker caps by their vertical
@@ -252,7 +230,7 @@ Figure 12 is two stacked violin panels in Appendix A.2.2, four violins each in s
 every violin carrying a median tick between two whisker caps. The top panel is completion
 tokens per second during time waiting for completion requests; the bottom is the proportion
 of run time spent waiting for completion requests. Their product is output tokens per second
-of run wall clock; times the run limit it is output tokens per run. My digitized medians:
+of run wall clock; times the run limit it is output tokens per run. The digitized medians:
 
 | Configuration | Completion tok/s | API-time share | Run limit | Output tok/run |
 |---|---|---|---|---|
@@ -264,8 +242,9 @@ of run wall clock; times the run limit it is output tokens per run. My digitized
 Input tokens are then what is left of the run cost after paying for that output, at the
 October 2024 list prices in `research/cost/list-prices.csv` — $3 and $15 per million for
 both Claude 3.5 Sonnet revisions, $15 and $60 for o1-preview with reasoning billed as
-output. Caching is not in play: the paper states no prompt caching was used, so the input
-side is gross re-processing and the uncached-harness ruling in `DECISIONS.md` applies.
+output. The paper states no prompt caching was used, so as run the input side was gross
+re-processing. A row's compute is what the task costs run sensibly, so the rows credit
+caching ([Caching credited](#caching-credited)).
 
 | Configuration | Cost per run | Input tok/run | Total tok/run | Measured r = in/out |
 |---|---|---|---|---|
@@ -274,18 +253,16 @@ side is gross re-processing and the uncached-harness ruling in `DECISIONS.md` ap
 | claude-3-5-sonnet-20241022 / AIDE | 10.88 | 2610875 | 2814231 | 12.8 |
 | o1-preview / AIDE | 29.37 | 952986 | 1204221 | 3.8 |
 
-A row's tokens are k times its configuration's total per run, and FLOPs are tokens times
-`flops_per_token` from the Codex registry: 2e11 for both Claude 3.5 Sonnet revisions, 1e11
-for o1-preview.
+As first built, a row's tokens were k times its configuration's total per run, and FLOPs
+were tokens times `flops_per_token` from `models.csv`.
 
-**This refutes the pooled ratio the first submission used.** Transferring the paper's pooled
+**The pooled ratio does not describe any configuration.** Transferring the paper's pooled
 r = 58 to each configuration implies completion rates of 73 and 84 tokens per second for the
 two Modular configurations and 15 and 13 for the two AIDE ones; the Figure 12 whiskers for
 those configurations are 9 to 67, 13 to 84, 37 to 59, and 3 to 130. The Modular pair sit above
 their own violins and the AIDE pair below. That is the expected shape — Modular accumulates
 context while AIDE does tree search over whole solutions, and o1-preview bills reasoning as
-output — and it is why a pooled ratio cannot describe both. The correction is small for the
-Modular rows (+3.7%) and large for the AIDE ones (−17% for Sonnet, −35% for o1-preview).
+output — and it is why a pooled ratio cannot describe both.
 
 **The band.** Three assumptions sit behind the output figure: the product of two medians is
 not the median of the product; the violins do not say which run lengths they pool, while the
@@ -294,7 +271,49 @@ plot. The band scales the measured output rate by 0.5 and 1.5 and lets input abs
 residual of the fixed cost. Because output is 3 to 4% of the Modular bill, 28% of the
 Sonnet/AIDE bill and 51% of the o1-preview bill, that band is 0.99x to 1.01x on the Modular rows, 0.86x to 1.14x on the
 Sonnet/AIDE rows, and 0.69x to 1.31x on the o1-preview rows. Each row states its own in
-`notes`. `compute_evidence` stays `derived_assumed_inputs`.
+`notes`.
+
+<a id="caching-credited"></a>
+
+### Caching credited
+
+Since 2026-12-22 each row is computed as a run using the provider's caching sensibly. The
+arithmetic is [`caching/recompute_cached.py`](caching/recompute_cached.py).
+
+**Modular** accumulates one dialog per run, which is the METR scaffold, so it takes the METR
+cached-run recipe ([cache-accounting.md](metr/cache-accounting.md#caching-credited)): per run
+`D = min(C − O, sqrt(2·(C − O)·1,269))`, `P = D + O` and a context of `D/2`, with `C` the total
+per run above and `O` the output per run from Figure 12 (20,262 and 15,893), which carries no
+band. That gives 99,042 and 89,268 processed positions per 30-minute run against 2,465,604 and
+2,137,199 as run, at contexts of 39,390 and 36,687. The bar takes the constant at 857.5 and
+6,826.2 with the parameter band.
+
+**AIDE** rebuilds its prompt every step: a call-type introduction, the task description, the
+Memory of earlier good nodes, then the instructions, the parent's code and its execution output
+(aideml `agent.py`). The task description and the earlier Memory are cacheable, so the cached
+share of input is taken between 0.25 and 0.60, a reading of the prompt order rather than a
+count. AIDE keeps no growing dialog, so the half-the-counted-tokens fallback that held these
+rows at the 200,000 cap does not describe it, and the context comes from the per-call prompt,
+input per run over calls per run, with calls the output per run over an output per call of
+3,000 to 10,000 tokens for o1-preview and 1,000 to 3,000 for Claude 3.5 Sonnet. That gives
+per-call prompts of 11,380 to 37,932 tokens for o1-preview and 12,839 to 38,517 for Claude
+3.5 Sonnet, and contexts of 17,733 and 16,976. The central takes the geometric means, and the
+bar the extremes over the share's ends, the per-call ends and the parameter band.
+
+| point_id | Processed tokens | compute_flops | Low | High | As run |
+|---|---:|---:|---:|---:|---:|
+| agen-rebench-2h-sonnet35old-modular | 396,168 | 1.15e+17 | 4.96e+16 | 7.18e+17 | 6.5e+18 |
+| agen-rebench-2h-sonnet35new-modular | 357,072 | 1.01e+17 | 4.35e+16 | 6.38e+17 | 5.63e+18 |
+| agen-rebench-2h-sonnet35new-aide | 1,642,234 | 3.92e+17 | 1.44e+17 | 1.31e+18 | 1.85e+18 |
+| agen-rebench-2h-o1preview-aide | 781,608 | 9.65e+16 | 3.71e+16 | 4.81e+17 | 4.39e+17 |
+| agen-rebench-8h-sonnet35new-modular | 1,428,286 | 4.06e+17 | 1.74e+17 | 2.55e+18 | 2.25e+19 |
+| agen-rebench-8h-o1preview-aide | 3,126,431 | 3.86e+17 | 1.48e+17 | 1.92e+18 | 1.76e+18 |
+| agen-rebench-32h-sonnet35new-modular | 5,713,145 | 1.62e+18 | 6.97e+17 | 1.02e+19 | 9.01e+19 |
+| agen-rebench-32h-o1preview-aide | 12,505,724 | 1.54e+18 | 5.94e+17 | 7.7e+18 | 7.02e+18 |
+
+At 2 hours the frontier stays with `agen-rebench-2h-o1preview-aide` at 9.65e16 against the
+Modular row's 1.01e17, a margin of 5%. It would pass to the Modular row if AIDE's per-call
+context exceeded about 22,600 tokens, which is inside the range above.
 
 ### Cross-checks on the token route
 
@@ -312,13 +331,9 @@ b are o1-preview's shares of pooled input and output, gives a between 1.7% and 8
 pooled compute is 92 to 98% Claude 3.5 Sonnet and its blended coefficient is 1.92e11 to
 1.97e11 rather than 2e11. That is why no single-model row can carry it.
 
-One comparison the first submission overstated: it called the agreement between the 8-hour
-Modular row's token count and the paper's pooled 29.5M "the strongest evidence available that
-the inversion is not badly wrong". Under the old method both sides were computed from the same
-ratio and the same price pair, so the agreement was close to an identity and tested only the
-cost reading, which the $1,862-versus-$1,855 anchor tests far more tightly. Under the Figure
-12 method the two sides are independent, and the 8-hour Modular row's 34.2M tokens at $105.6
-against the paper's 29.5M at $123 is a real, if loose, check.
+Under the Figure 12 method the 8-hour Modular row's token count and the paper's pooled
+figure are independent, and the row's 34.2M tokens at $105.6 against the paper's 29.5M at
+$123 is a real, if loose, check.
 
 ### Compute deliberately excluded, and how much it is
 
@@ -329,8 +344,7 @@ Two workloads are inside `task_description` on a strict reading of COLUMNS.md an
 the seven (4, 1, 1, 6, 2, 2, and 0 per Appendix C), and the agent uses them to train and
 evaluate the models it is building. Eight hours at 2.29 H100s and 989 TFLOP/s BF16 is
 6.5e19 FLOPs fully utilized, roughly 2e19 at a realistic 30% — ten times the agent's own
-token compute on the 8-hour rows. The coordinator has ruled it stays excluded, and the
-reasons are that no utilization figure is published and the agent chooses what to run, so the
+token compute on the 8-hour rows. It stays excluded, because no utilization figure is published and the agent chooses what to run, so the
 number would be invented; and that the allocation is a fixed grant that does not vary with the
 agent, so adding 2e19 to 2.3e19 at the 8-hour budget would put all four configurations within
 a few percent of each other and the row would measure the GPU grant instead of the agent. The
@@ -338,13 +352,9 @@ contrast between 1.2e17 for o1-preview at 2 hours and 2.7e19 for Modular at 32 h
 information content of this block, and the GPU term would erase it. METR's own Figure 11
 excludes H100 cost on the same axis.
 
-**This conflicts with a Codex row and the conflict is logged for Damon.** The Codex dataset's
-`agen-mlebench-operand-insults` includes the agent-trained classifier's compute explicitly,
-its note calling "subordinate classifier training is included task work"; that row's fit is
-2.06e10 FLOPs against 2.87e16 of LLM work, seven orders down, so the precedent has never been
-tested where it bites. The two treatments cannot both be right, and the coordinator has logged
-the question for Damon as a cross-batch specification item, since it governs every future
-agentic-ML row.
+This treatment differs from `agen-mlebench-operand-insults`, which includes the
+agent-trained classifier's compute as task work; there the fit is 2.06e10 FLOPs against
+2.87e16 of LLM work, seven orders down, so the difference does not move that row.
 
 **GPT-3.5 inside Scaffolding for Rust CodeContests.** In one of the seven environments the
 agent's deliverable is a scaffold around `gpt-3.5-turbo-0125`, and the environment supplies
@@ -377,23 +387,19 @@ score ratio.
 | agen-rebench-32h-sonnet35new-modular | 32 h | Sonnet 1022 / Modular | 0.572 | 1.110 | 0.51 | below |
 | agen-rebench-32h-o1preview-aide | 32 h | o1-preview / AIDE | 0.606 | 1.110 | 0.55 | below |
 
-**No row is `far_above`, by the coordinator's ruling.** The first submission labeled two of
-the 2-hour rows `far_above` on the numerical guide, where the human scores 27% of the AI. The
-ruling is that neither side has done the job at a 2-hour budget — the best agent reaches 0.28
+**No row is `far_above`.** On the numerical guide two of the 2-hour rows, where the human
+scores 27% of the AI, would be `far_above`. Neither side has done the job at a 2-hour budget — the best agent reaches 0.28
 on a scale whose 1.0 is a strong reference solution — so the label reports a 3.6-times edge on
 partial progress rather than a job the human cannot do. This follows the ARTEMIS A2 row,
-accepted four hours earlier at 1.55 times the human mean as `above` "not `far_above` because
-one professional scored higher", and the reading of the label in
-`research/codex-performance-relabel.md`: `far_above` is for a human side that is not doing the
+labeled `above` at 1.55 times the human mean "not `far_above` because one professional scored
+higher", and the reading of the label used across the dataset: `far_above` was for a human side that is not doing the
 job while the AI is. A second limb points the same way. The human figure is a mean, the
 8-hour distribution has a long right tail with 24% of attempts at or above the reference, and
 nothing published rules out individual 2-hour checkpoints above 0.28; and the 2-hour human
 value is the least stable number in the set, spanning 0.073 to 0.095 across three figures.
 
-The four 8-hour and 32-hour cells that fall under the exclusion line are in
-`candidates/rebench/dispositions.csv` rather than built as rows, following the GAIA
-precedent that sets built after the exclusion ruling record excluded cells in a dispositions
-file. All four were tested against the close-call rule on measured bands, using Figure 6's
+The four 8-hour and 32-hour cells that fall under the exclusion line are not built as rows.
+All four were tested against the close-call rule on measured bands, using Figure 6's
 whiskers where a bar exists and the Figure 7 or Figure 8 confidence band otherwise:
 
 | Cell | Agent score | Band | Agent SE | Ratio | Ratio SE | SE below the 0.5 guide |
@@ -403,10 +409,9 @@ whiskers where a bar exists and the Figure 7 or Figure 8 confidence band otherwi
 | agen-rebench-32h-sonnet35old-modular | 0.341 | 0.289 to 0.364 | 0.0193 | 0.307 | 0.0236 | 8.17 |
 | agen-rebench-32h-sonnet35new-aide | 0.437 | 0.146 to 0.453 | 0.0782 | 0.394 | 0.0736 | 1.44 |
 
-All four are more than one standard error under the guide, so none is restored. (Revision 1:
-the first submission said the 32-hour bands could not be read. They can — the series that
-overlap them have ended by k = 16 and k = 64 — and reading them resolves the one genuine
-close call against restoration at 1.44 standard errors.) The kept 32-hour Modular row is 0.45
+All four are more than one standard error under the guide, so none is restored. The 32-hour
+bands can be read because the series that overlap them have ended by k = 16 and k = 64. The
+kept 32-hour Modular row is 0.45
 standard errors *above* the guide, so it is inside the close-call band in the other direction
 and protected either way.
 
@@ -416,7 +421,7 @@ using it. Rows whose agent side is a best-of-k selection also carry
 `different_attempt_selection`; the two 2-hour AIDE rows are single runs and do not. The
 2-hour rows carry `different_assessment` for the truncated-attempt point above.
 
-Three facts about the selection that the rows now state rather than gloss. The k results are
+Three facts about the selection. The k results are
 sampled **with replacement** from METR's recorded pool, whose size the paper does not give, so
 `ai_attempts` = k is the run count of the work unit `task_description` defines rather than a
 count of distinct recorded runs. The selection is by best score in six of the seven
@@ -432,11 +437,6 @@ is one experiment.
 
 ## Points
 
-Shared across all eight rows: `compute_scope = inference`, `compute_method = params_tokens`,
-`compute_evidence = derived_assumed_inputs`, `compute_statistic = total`,
-`compute_subset = all`, `tokens_accounting = input_output`, `task_category = coding`,
-`human_skill = expert`, `human_time_evidence = defined_duration`,
-`human_time_method = work_rate`, `human_time_statistic = point_estimate`.
 `ai_cost_basis = reported` on every row, with `ai_cost_date = 2024-11-22`: the runs fall
 between the 2024-10-22 release of `claude-3-5-sonnet-20241022` and the v1 submission, and both
 price sheets held across that window, so the arXiv date stands in as the price-sheet date.
@@ -446,6 +446,10 @@ on the 32-hour rows. The 2-hour rows are `not_available`. METR does plot a human
 off the same axis: $468 is a pro-ration of the $1,855 average, which is time times a wage and
 is what the column forbids, whereas the AI budget is k times the cost of a run that was
 actually made.
+
+The token and FLOP figures in the row sections below are the runs as counted, before the
+attention correction and before caching was credited; the rows' values are under
+[Caching credited](#caching-credited).
 
 `task_category = coding` rather than `research_analysis`: six of the seven environments
 deliver optimized ML code judged by running it, and the seventh, Scaling Law Experiment,
@@ -463,8 +467,8 @@ the human at 2 hours. Ratio 2.28, `above`.
 
 `claude-3-5-sonnet-20241022` in Modular, 2 total hours as four 30-minute runs. Cost
 4 × $6.60 = $26.41. Tokens 8.55M at r = 133. FLOPs 1.71e18; band 1.68e18 to 1.74e18. Score
-0.278 (Figure 7, 30min@4; Figure 11 reads 0.285) against 0.077. Ratio 3.63, `above` on the
-coordinator's ruling; the numerical guide alone would give `far_above`.
+0.278 (Figure 7, 30min@4; Figure 11 reads 0.285) against 0.077. Ratio 3.63, `above` for
+the reason under Labels; the numerical guide alone would give `far_above`.
 
 ### agen-rebench-2h-sonnet35new-aide
 
@@ -479,7 +483,7 @@ side.
 `o1-preview` in AIDE, 2 total hours as one 2-hour run. Cost $29.37. Tokens 1.20M at r = 3.8,
 the lowest ratio in the set because o1-preview bills reasoning as output and AIDE does not
 accumulate context. FLOPs 1.20e17; band 8.27e16 to 1.58e17. Score 0.282 (Figure 8, 2h@1;
-Figure 2 reads 0.281) against 0.077. Ratio 3.68, `above` on the coordinator's ruling. It is
+Figure 2 reads 0.281) against 0.077. Ratio 3.68, `above` for the reason under Labels. It is
 the cheapest row in the set, at a fifth the FLOPs of the next cheapest, and it beats the
 human at 2 hours by 3.7 times, which is the paper's point. It is also the row where the
 excluded GPT-3.5 helper would matter most, at roughly a quarter of the recorded total.
@@ -521,8 +525,8 @@ label is unchanged.
 
 ## Dispositions
 
-`candidates/rebench/dispositions.csv` records eight cells: the four budget-and-configuration
-cells that fall under the exclusion line, and four grain decisions.
+Eight cells are not rows: the four budget-and-configuration cells that fall under the
+exclusion line, and four grain decisions.
 
 | Cell | Outcome | Short reason |
 |---|---|---|
@@ -535,27 +539,4 @@ cells that fall under the exclusion line, and four grain decisions.
 | 8h@1 rows per configuration | not a row | Figure 12 gives output tokens at 8 hours but Figure 11 gives cost only at each configuration's best allocation, so input cannot be backed out |
 | 16-hour and 64-hour budget rows | not a row | Buildable from Figure 11; not built, to avoid multiplying rows off one resampled run pool |
 
-## Coordinator rulings applied in revision 1
 
-1. **The environment GPU compute stays excluded**, with the quantified scenario kept in the
-   note and in every row's `notes`. The conflict with the Codex MLE-bench row is recorded
-   above and logged for Damon as a cross-batch specification item.
-2. **The two `far_above` rows become `above`.** All four 2-hour rows are now `above`, on the
-   ARTEMIS A2 precedent and the batch's own reading of the label.
-3. **The 32-hour exclusions stand** on the measured bands, with the one genuine close call at
-   1.44 standard errors under the guide.
-4. **All three budgets are kept**, with their non-independence recorded.
-5. **`different_attempt_selection` is kept**, and the rows now state that the k runs are
-   sampled with replacement and that selection is random in one of the seven environments.
-
-## Open items
-
-- **Placement of the retained extracts.** The rows cite `agent-work/sources/rebench/` in
-  `source_record`, which the 2026-09-13 ruling moves to `agent-work/sources/rebench/` at acceptance.
-  Eight `source_record` strings and two paths in this note and in `PROVENANCE.md` need
-  rewriting then; `source_record` has 102 characters of headroom.
-- **Which score to take for `agen-rebench-32h-o1preview-aide`.** Figure 8 gives 0.606, and
-  Figures 11 and 2 give 0.580 and 0.586. The rows take Figure 8. The label is `below` either
-  way.
-- **The human 32-hour value.** Figure 11 gives 1.110 and Figure 2 gives 1.139. The rows take
-  Figure 11. On Figure 2 the kept 32-hour Modular row sits at 0.502 rather than 0.515.

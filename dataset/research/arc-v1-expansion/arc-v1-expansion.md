@@ -1,38 +1,49 @@
-# ARC-AGI-1: six additional configurations
+# ARC-AGI-1: additional configurations
 
-The work unit is the first test grid of an ARC-AGI-1 public evaluation task, with two independent AI responses and up to two observed human submissions. These six configurations add coverage distinct from the earlier five ARC1 configurations and all ARC2 points. They do not use published headline accuracy or inherited workload estimates.
+The work unit is the first test grid of an ARC-AGI-1 public evaluation task, with two independent AI responses and up to two observed human submissions. The rows use per-response usage and exact-grid rescoring, not published headline accuracy or inherited workload estimates. [The ARC-AGI-1 note](../arc-v1/arc-v1.md) covers five other configurations on the same human data.
 
 ## Sources and common human reference
 
-All **2,402 original run files**, 83,238,105 bytes, are retained from [ARC Prize's release at commit 3e9c9d1](https://huggingface.co/datasets/arcprize/arc_agi_v1_public_eval/tree/3e9c9d1a8402aff82356815c106cecaea65cb7d9). The source manifest has 2,418 original files with URL, SHA256 and, for run files, original Git blob identity. Native model endpoints and generation settings are checked in every available response. All prompts' examples and test inputs exactly match the original H-ARC task grids; available Boolean AI correctness labels agree with exact-grid rescoring. No array-index repair is needed.
+The source is all **2,402 original run files**, 83,238,105 bytes, from [ARC Prize's release at commit 3e9c9d1](https://huggingface.co/datasets/arcprize/arc_agi_v1_public_eval/tree/3e9c9d1a8402aff82356815c106cecaea65cb7d9). The source manifest has 2,418 original files with URL, SHA256 and, for run files, original Git blob identity. Native model endpoints and generation settings are checked in every available response. All prompts' examples and test inputs exactly match the original H-ARC task grids; available Boolean AI correctness labels agree with exact-grid rescoring. No array-index repair is needed.
 
-The [H-ARC paper](https://www.nature.com/articles/s41597-025-05687-1), “User Interface” and “Procedure,” and its [original OSF data](https://osf.io/bh8yq/) define the human work. Reuse the same original action CSV, attempt-summary CSV and task-grid CSV as the reviewed ARC1 tranche. Their hashes are recorded in `shared-human-manifest.json`; the calculator accepts their directory explicitly. The 475 MB action file is not copied into this tranche.
+The [H-ARC paper](https://www.nature.com/articles/s41597-025-05687-1), “User Interface” and “Procedure,” and its [original OSF data](https://osf.io/bh8yq/) define the human work. The rows use the same original action CSV, attempt-summary CSV and task-grid CSV as [the ARC-AGI-1 note](../arc-v1/arc-v1.md); the calculator checks their hashes and accepts their directory explicitly.
 
 There are 4,101 recorded human participant–task sessions. Ten have no action timestamps and are excluded from both sides' common reference. Include every timed session on the selected tasks, with either success or failure, including completed tasks from participants who later withdrew from the study. The source's whole-study `complete` field does not define task success. No duration is imputed for an unobserved assigned task.
 
-For each session, duration is first automatic `reset_grid` to the last observed `submit` with attempt number at most two. Score the grid on the **actual submit event**, not the attempt-summary grid. Independent review of the first tranche found four summary-grid mismatches, including two summaries storing a later reset after a correct submission. Those fixes are included here. There remain 24 genuine native-label/grid disagreements among the original 7,820 submissions; both outcomes are retained in the audit.
+For each session, duration is first automatic `reset_grid` to the last observed `submit` with attempt number at most two. Score the grid on the **actual submit event**, not the attempt-summary grid: four summary grids disagree with their submit events, including two summaries storing a later reset after a correct submission. There are 24 genuine native-label/grid disagreements among the original 7,820 submissions; the calculation output records both outcomes.
 
-The recorded clock is a proxy for active effort; thinking and editing remain included, and pauses cannot be identified reliably. The first written explanation has no separate start timestamp, so its inseparable interval remains. The separately timestamped final explanation after grid submissions is excluded. Human colored-grid tools and correctness feedback differ from AI text grids and independent guesses. These support the same three concrete flags: `different_task`, `different_inputs_or_tools`, `different_assessment`.
+The recorded clock is a proxy for active effort; thinking and editing remain included, and pauses cannot be identified reliably. The first written explanation has no separate start timestamp, so its inseparable interval remains. The separately timestamped final explanation after grid submissions is excluded. Human colored-grid tools and correctness feedback differ from AI text grids and independent guesses. These support the flags `different_task`, `different_inputs_or_tools` and `different_assessment`.
 
-Let `n[t]` be the number of included timed human sessions for task `t`. Weight the AI's two-response token total and success by `n[t]`; divide by the total included human sessions. Human time and success use those same sessions. This gives both axes and both scores a common task distribution. The weights do not represent extra independent AI runs; `ai_attempts=not_applicable` describes a benchmark aggregate. Recorded human-session counts are retained in `human_attempts`.
+Let `n[t]` be the number of included timed human sessions for task `t`. Weight the AI's two-response token total and success by `n[t]`; divide by the total included human sessions. Human time and success use those same sessions. This gives both axes and both scores a common task distribution. The weights do not represent extra independent AI runs.
 
 ## Native workload and missing responses
 
-All six releases obey `total_tokens = prompt_tokens + completion_tokens`. Completion already contains reasoning work: do not add GPT-5.4's reasoning subcount again, or retokenize Claude's separately retained reasoning text and add it. Kimi's normalized separate reasoning counter is zero, but its full native completion count is retained; a zero auxiliary field does not establish zero thinking. The two non-thinking configurations are identified by explicit GPT-5.2 effort `none` and Qwen's Instruct model identity, not by inference from this field.
+All six releases obey `total_tokens = prompt_tokens + completion_tokens`. Completion already contains reasoning work: do not add GPT-5.4's reasoning subcount again, or retokenize Claude's separately recorded reasoning text and add it. Kimi's normalized separate reasoning counter is zero, but its full native completion count is used; a zero auxiliary field does not establish zero thinking. The two non-thinking configurations are identified by explicit GPT-5.2 effort `none` and Qwen's Instruct model identity, not by inference from this field.
 
 The complete metadata traversal finds no cache-named field and no nonempty `tool_calls` or `num_turns` field. Two independent response records are the observed work per included task. Prior model training and the external exact-grid checker are outside this inference work unit.
 
-GPT-4o lacks attempt 2 for `5a5a2103`; its available attempt has 7,171 tokens. Kimi has missing first-test responses for `1990f7a8`, `212895b5`, `896d5239`, `e2092e0c` and `e9bb6954`; the five available partner responses total 244,851 tokens. Require a complete pair for the point and restrict the human reference to exactly those tasks. These available counters stay in the audit, outside the defined point subset. No error evidence establishes whether an absent response was dispatched or processed, so absent responses are not mechanically assigned zero work or a full generation. Kimi has two additional absent responses on second test inputs, which are outside the H-ARC first-test work unit regardless of completion.
+GPT-4o lacks attempt 2 for `5a5a2103`; its available attempt has 7,171 tokens. Kimi has missing first-test responses for `1990f7a8`, `212895b5`, `896d5239`, `e2092e0c` and `e9bb6954`; the five available partner responses total 244,851 tokens. Require a complete pair for the point and restrict the human reference to exactly those tasks. No error evidence establishes whether an absent response was dispatched or processed, so absent responses are not mechanically assigned zero work or a full generation. Kimi has two additional absent responses on second test inputs, which are outside the H-ARC first-test work unit regardless of completion.
 
 ## Cache assumption
 
-With no retained cache counters, central compute charges each native input once plus native output. This is a **full-input-processing assumption**, not a physical cache-adjusted measurement. [Fireworks documents default prompt caching](https://docs.fireworks.ai/guides/prompt-caching), matching prefixes and replica-local caches. Kimi and Qwen's two prompts are identical within each pair; cache reuse could therefore matter, but there is no observed hit rate or replica routing. OpenAI's missing cache decomposition also matters for its short-output runs. All points use `derived_assumed_inputs`.
+With no cache counters in the source, central compute charges each native input once plus native output. This is a **full-input-processing assumption**, not a physical cache-adjusted measurement. [Fireworks documents default prompt caching](https://docs.fireworks.ai/guides/prompt-caching), matching prefixes and replica-local caches. Kimi and Qwen's two prompts are identical within each pair; cache reuse could therefore matter, but there is no observed hit rate or replica routing. OpenAI's missing cache decomposition also matters for its short-output runs. All points use `derived_assumed_inputs`.
 
-Two cache sensitivities retain all output: (1) only the second prompt is completely cached; (2) every prompt is completely cached. The latter is an output-only limiting scenario, not an estimated serving configuration. These vary the parameter-multiplication term; context-dependent and cached-context attention remain outside `2P`. Estimated model size varies independently.
+Two cache sensitivities keep all output: (1) only the second prompt is completely cached; (2) every prompt is completely cached. The latter is an output-only limiting scenario, not an estimated serving configuration. These vary the parameter-multiplication term; context-dependent and cached-context attention remain outside `2P`. Estimated model size varies independently.
+
+<a id="caching-credited"></a>
+
+**Caching credited.** A row's compute is what the task costs run sensibly, with caching where the provider offered it. Each task's two attempts send one identical prompt, so since 2026-12-22 the second prompt is read from cache and only the first is processed; all output is still counted. The arithmetic is [`recompute_cached.py`](../caching/recompute_cached.py), from this note's own second-prompt-cached sensitivity. The rows' values, with the full-input value in the last column:
+
+| point_id | Processed tokens | compute_flops | Low | High | As run |
+|---|---:|---:|---:|---:|---:|
+| reas-arcagi-v1-gpt54-high | 19,888 | 4.5e+15 | 1.87e+15 | 1.09e+16 | 5.58e+15 |
+| reas-arcagi-v1-kimi-k25 | 46,412 | 5.94e+15 | — | — | 6.54e+15 |
+| reas-arcagi-v1-opus46-max | 51,360 | 1.36e+16 | 7.18e+15 | 3.17e+16 | 1.48e+16 |
+
 
 ## Models
 
-Four existing shared model rows remain unchanged. Two new rows preserve distinctions in the actual source: unsuffixed GPT-4o is not assigned a guessed dated snapshot, and Qwen Instruct-2507 is distinct from Thinking-2507.
+Two model records preserve distinctions in the source: unsuffixed GPT-4o is not assigned a guessed dated snapshot, and Qwen Instruct-2507 is distinct from Thinking-2507.
 
 | Model | Public date | Active parameters | FLOPs/token | Original evidence and interpretation |
 |---|---|---:|---:|---|
@@ -47,7 +58,7 @@ All size sensitivities scale FLOPs directly; they are not confidence intervals. 
 
 ## Reproduction
 
-Python 3.10+ and standard library only. The calculator checks both the new source manifest and the three shared human-file hashes, then reads the original CSV/JSON without executing generated content. Provide explicit source, shared-human, selection, model and **new** output paths:
+Python 3.10+ and standard library only. The calculator checks the source manifest and the three shared human-file hashes, then reads the original CSV/JSON without executing generated content. Provide explicit source, shared-human, selection, model and new output paths:
 
 ```sh
 python3 -B /path/to/research/arc-v1-expansion/recompute.py \
@@ -58,11 +69,11 @@ python3 -B /path/to/research/arc-v1-expansion/recompute.py \
   --output /path/to/new-reconstruction.json
 ```
 
-In the collection workspace, shared human originals are currently in `collection-work/batches/arc-v1/sources`; after incorporation they are in `dataset/sources/arc-v1`. Neither directory is written by the calculator. [calculations.json](agent-work/derived/arc-v1-expansion/calculations.json) retains every included session, individual response usage and answer, source settings/timestamps, all omitted response slots, three-submission human sensitivity and source-label outcomes.
+The calculator writes nothing into the source directories. Its output records every included session, individual response usage and answer, source settings/timestamps, all omitted response slots, the three-submission human sensitivity and source-label outcomes.
 
 ## Calculated operating points
 
-All values use common human-session weights. AI success counts below are the actual unweighted task-pair counts; the percentages use the stated weights. The CSV and reconstruction retain more precision.
+All values use common human-session weights; the percentages use those weights. The CSV and calculator output carry more precision. Three of the six configurations are dataset rows, with sections below; the GPT-4o, GPT-5.2 none and Qwen3 Instruct-2507 configurations are not.
 
 | Configuration | Tasks | Human sessions | Human seconds | AI success | Human success | Tokens | FLOPs |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -82,23 +93,7 @@ All values use common human-session weights. AI success counts below are the act
 | Opus 4.6 max, 120k thinking | 1.123039e+16 | 1.027198e+16 | 9.313566e+15 | 376.290638 / 64.9719% |
 | Qwen3 Instruct-2507 | 4.780389e+14 | 2.696764e+14 | 6.131396e+13 | 376.290638 / 64.9719% |
 
-The three-submission human sensitivity leaves the six above/below classifications unchanged. The full-source task-clock means, including final explanations, are also retained in the reconstruction.
-
-## reas-arcagi-v1-gpt4o
-
-Endpoint `gpt-4o`; native settings `{"stream":true,"max_output_tokens":8000}`. Recorded starts range from `2026-03-17T15:53:43.881343+00:00` to `2026-03-17T16:15:08.692778+00:00`. Native gpt-4o alias does not reveal the dated checkpoint. One task lacks a second response; its available usage is outside this defined subset.
-
-Mean input 9479.586637298 + output including reasoning 2052.990210475 = **11532.576847773 tokens**; multiply by 100000000000 FLOPs/token = **1.15325768478e+15 FLOPs**. Exact first-grid successes: 46/399 complete pairs before weighting. The weighted outcome is below the stated human baseline.
-
-Omitted first-test IDs: `5a5a2103`.
-
-All absent source slots, including any non-first tests, are recorded under `source_metadata_diagnostics.empty_response_slots`. Available partner responses remain separately auditable.
-
-## reas-arcagi-v1-gpt52-none
-
-Endpoint `gpt-5.2-2025-12-11`; native settings `{"background":true,"reasoning":{"effort":"none"},"max_output_tokens":196608}`. Recorded starts range from `2025-12-06T22:43:37.192460+00:00` to `2025-12-06T23:06:39.488566+00:00`. Native endpoint was evaluated December 6, before its December 11 public release.
-
-Mean input 9467.020288438 + output including reasoning 1391.495722317 = **10858.516010755 tokens**; multiply by 200000000000 FLOPs/token = **2.17170320215e+15 FLOPs**. Exact first-grid successes: 66/400 complete pairs before weighting. The weighted outcome is below the stated human baseline.
+The three-submission human sensitivity leaves the above/below classification of all six configurations unchanged.
 
 ## reas-arcagi-v1-gpt54-high
 
@@ -114,17 +109,10 @@ Mean input 9446.852264291 + output including reasoning 41688.802276664 = **51135
 
 Omitted first-test IDs: `1990f7a8`, `212895b5`, `896d5239`, `e2092e0c`, `e9bb6954`.
 
-All absent source slots, including any non-first tests, are recorded under `source_metadata_diagnostics.empty_response_slots`. Available partner responses remain separately auditable.
+The calculator output lists all absent source slots, including non-first tests, under `source_metadata_diagnostics.empty_response_slots`.
 
 ## reas-arcagi-v1-opus46-max
 
 Endpoint `claude-opus-4-6`; native settings `{"max_tokens":128000,"betas":["effort-2025-11-24","max-effort-2026-01-24"],"stream":true,"thinking":{"type":"enabled","budget_tokens":120000},"output_config":{"effort":"max"}}`. Recorded starts range from `2026-02-03T23:44:41.657522+00:00` to `2026-02-04T04:51:44.548524+00:00`. Native endpoint was evaluated February 3–4, before its February 5 public release.
 
 Mean input 9584.109508678 + output including reasoning 46567.830359325 = **56151.939868003 tokens**; multiply by 200000000000 FLOPs/token = **1.12303879736e+16 FLOPs**. Exact first-grid successes: 387/400 complete pairs before weighting. The weighted outcome is above the stated human baseline.
-
-## reas-arcagi-v1-qwen3-235b
-
-Endpoint `accounts/fireworks/models/qwen3-235b-a22b-instruct-2507`; native settings `{"max_tokens":100000}`. Recorded starts range from `2025-07-22T21:58:26.964153+00:00` to `2025-07-22T23:42:25.619318+00:00`. Native endpoint is the non-thinking Instruct-2507 revision, not Thinking-2507.
-
-Mean input 9471.020288438 + output including reasoning 1393.499144463 = **10864.519432901 tokens**; multiply by 44000000000 FLOPs/token = **4.78038855048e+14 FLOPs**. Exact first-grid successes: 70/400 complete pairs before weighting. The weighted outcome is below the stated human baseline.
-

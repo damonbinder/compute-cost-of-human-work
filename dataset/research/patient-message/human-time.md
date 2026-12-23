@@ -1,6 +1,6 @@
 # Physician time for the original Ayers forum reply
 
-Recommended **120 seconds**, with **80–230 seconds** as the bounds. This estimates an ordinary physician's first forum reply at the original human quality and length. It does not estimate producing the longer, higher-rated AI answer.
+The estimate is **120 seconds**, with **80–230 seconds** as the bounds. This estimates an ordinary physician's first forum reply at the original human quality and length. It does not estimate producing the longer, higher-rated AI answer.
 
 ## Work inspected
 
@@ -30,33 +30,20 @@ The clinical study's 58–71-second reply medians concern short responses of 210
 
 The bounds are the two measured studies rather than a factor on the central. The low adds the portal study's own medians together, 21 seconds reading and 58 seconds replying: 80 seconds. The high is Ferguson's 3.83 minutes per portal message, 230 seconds, a measured mean over 2,061 messages for work that also carries the record navigation the forum task lacks. Neither is a confidence interval or a claim about every physician's reply time. The central estimate is 120 seconds by judgment, not the sum of measured medians or the time spent on a clinical encounter.
 
-## Recommended fields and counts
+## Contributing count
 
-| Field | Value |
-|---|---|
-| `human_time` | `120` |
-| `human_skill` | `expert` |
-| `human_time_scope` | `task_performance` |
-| `human_time_evidence` | `transferred_timings` |
-| `human_time_method` | `estimated` |
-| `human_time_statistic` | `point_estimate` |
-| `human_time_subset` | `all` |
-| `human_attempts` | `3680` |
-
-The 3,680 count is the number of distinct T0 clinical replies contributing to the calibration. Each has reading, reply and length measurements; count it once, not three times. This is neither a count of timed Reddit replies nor the 195 original quality comparisons or 585 rater judgments. The donor clinical messages have different content and workflow. Those transfer limitations belong in the notes; the estimated human task remains the original forum reply, so the donor alone does not establish a different-task comparison. The AI's `above` performance label should continue to describe the original forum comparison.
-
-Suggested point note: “Human time estimates an ordinary 52-word first forum reply, calibrated from 3,680 pre-AI clinical messages; the EHR timings concern different questions and workflow. It does not estimate reproducing the longer AI reply.”
+The 3,680 count is the number of distinct T0 clinical replies contributing to the calibration. Each has reading, reply and length measurements; count it once, not three times. This is neither a count of timed Reddit replies nor the 195 original quality comparisons or 585 rater judgments. The donor clinical messages have different content and workflow, but the estimated human task remains the original forum reply, so the donor alone does not establish a different-task comparison. The AI's `above` performance label describes the original forum comparison.
 
 ## Sources and reproduction
 
-The original open-access XMLs are retained from Europe PMC as `tai-seale2024.xml` and `ferguson2023.xml`; `source-manifest.json` records their URLs, sizes and hashes. `ayers-paper.txt` is extracted from the original PDF supplied in the parent batch; its provenance and PDF hash are recorded in the manifest. `assumptions.json` stores the chosen activity budgets.
+The calculation reads the open-access XMLs of Tai-Seale et al. (2024) and Ferguson et al. (2023) from Europe PMC, text extracted from the Ayers et al. PDF, a manifest of their URLs and hashes, and an `assumptions.json` holding the activity budgets above.
 
-`recompute_human.py` requires Python 3.9+ standard library only. It verifies the retained source hashes, reads the three T0 rows directly from the original XML, counts unique contributing replies once, and applies the explicit assumptions. Use actual source and new output paths:
+`recompute_human.py` requires Python 3.9+ standard library only. It verifies the source hashes, reads the three T0 rows directly from the original XML, counts unique contributing replies once, and applies the explicit assumptions. Use actual source and new output paths:
 
 ```sh
 python3 -B /path/to/recompute_human.py \
-  --sources /path/to/published/human-sources \
-  --output /tmp/patient-message-human-replay.json
+  --sources /path/to/human-sources \
+  --output /path/to/new-output.json
 ```
 
-The script does not modify evidence or access any patient system. `human-calculations.json` is the retained output for review.
+The script does not modify its inputs or access any patient system.

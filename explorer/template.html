@@ -153,6 +153,16 @@
   }
   .collapse:hover { color: var(--ink); border-color: var(--faint); }
   #main.wide .collapse { right: 16px; }
+  /* Between the fallback gate and about 1000px there is no room for the panel
+     beside the plot, so it goes below it and flows into columns. */
+  @media (max-width: 1000px) {
+    #main, #main.wide { grid-template-columns: minmax(0,1fr); }
+    #main .collapse { display: none; }
+    #main.wide #side { padding: 13px 13px 12px; }
+    #main.wide #side > * { display: revert; }
+    #side { overflow: visible; column-width: 200px; column-gap: 30px; }
+    #side > * { break-inside: avoid; }
+  }
 
   /* The grab cursor only where a drag would actually move something. */
   #chart.pannable { cursor: grab; }
@@ -306,14 +316,14 @@
   <h1>Compute cost of human work</h1>
   <img src="__FALLBACK__" width="1400" height="965"
        alt="Scatter plot of AI compute in FLOPs against human active time in
-            seconds, for 395 tasks, coloured by task category. Compute rises
+            seconds, for 444 tasks, coloured by task category. Compute rises
             with human time across roughly nine orders of magnitude on each
             axis.">
   <p>This explorer is only available on a desktop device, or a wider window.
   The chart above is a static version of the same data.</p>
   <p>This explorer and the underlying dataset were created with the assistance
   of Claude and ChatGPT.</p>
-  <p class="links"><a href="#" class="postlink">The write-up</a>
+  <p class="links"><a href="https://defensesindepth.bio/when-they-can-perform-a-task-ais-are-much-cheaper-than-humans/" class="postlink">The write-up</a>
   &middot; <a href="https://github.com/damonbinder/compute-cost-of-human-work"
   target="_blank" rel="noopener">The dataset</a></p>
 </div>
@@ -361,7 +371,7 @@
       <p>This explorer and the underlying dataset were created with the
       assistance of Claude and ChatGPT. Further information is in the write-up
       and the full dataset on GitHub.</p>
-      <p class="more"><a href="#" class="postlink">The write-up</a>
+      <p class="more"><a href="https://defensesindepth.bio/when-they-can-perform-a-task-ais-are-much-cheaper-than-humans/" class="postlink">The write-up</a>
       &middot; <a href="https://github.com/damonbinder/compute-cost-of-human-work"
       target="_blank" rel="noopener">The dataset</a></p>
     </div>
@@ -457,6 +467,10 @@ const MEASURES = [
   { name: "Model release", log: false, get: i => DATA.release[i], ticks: yearTicks,
     // Four systems predate 2020 and would stretch the axis back to 1998.
     start: (Date.UTC(2020, 0, 1) / DAY) },
+  // Appended, not inserted, so the axis indices in saved links keep their meaning.
+  // Rows with no input count have a blank input_bits and drop out of the plot.
+  { name: "Input per human second", unit: "bits/s", log: true,
+    get: i => { const b = num(i, "input_bits"); return b === null ? null : b / num(i, "human_time"); } },
 ];
 
 /* Compute in other units. Each is one constant away from the FLOP figure, so
@@ -768,12 +782,21 @@ const main = document.getElementById("main");
 const BAR = 42;
 const MIN_PLOT = 240;
 
+const stackedQuery = matchMedia("(max-width: 1000px)");
+stackedQuery.addEventListener("change", () => render());
+
 function layout() {
   const chrome = document.querySelector("header").offsetHeight +
                  document.getElementById("bar").offsetHeight;
   const avail = document.documentElement.clientHeight - 48 - chrome - BAR - 42;
-  const chartW = main.clientWidth - (main.classList.contains("wide") ? 36 : 226);
-  main.style.height = Math.max(MIN_PLOT, Math.min(avail, chartW / MAX_RATIO)) + "px";
+  // Stacked, the panel is below the plot: the plot takes the full width and
+  // carries the height itself, and the row grows to hold the panel.
+  const stacked = stackedQuery.matches;
+  const chartW = stacked ? main.clientWidth
+    : main.clientWidth - (main.classList.contains("wide") ? 36 : 226);
+  const h = Math.max(MIN_PLOT, Math.min(avail, chartW / MAX_RATIO)) + "px";
+  main.style.height = stacked ? "" : h;
+  box.style.height = stacked ? h : "";
 }
 
 /* ---------- render ---------- */
@@ -826,12 +849,32 @@ function render() {
       if (m.floor !== undefined) dom[0] = Math.max(dom[0], m.floor);
       return dom;
     };
-    state.full = { x: bound(span(px, mx.log), mx), y: bound(span(py, my.log), my) };
+    const fit = { x: bound(span(px, mx.log), mx), y: bound(span(py, my.log), my) };
+    state.full = { x: fit.x.slice(), y: fit.y.slice() };
+    // A reference line marked reach is a bound the data sits far from. The
+    // opening view stays fitted to the data, but zooming out can go as far as
+    // the line across the whole x range, so the gap to it can be seen.
+    for (const l of family() || []) {
+      if (!l.reach) continue;
+      for (const u of state.full.x) {
+        const v = l.s * u + l.k;
+        state.full.y[0] = Math.min(state.full.y[0], Math.floor(v));
+        state.full.y[1] = Math.max(state.full.y[1], Math.ceil(v));
+      }
+    }
+    // Zooming out goes half as far again as that extent, a quarter on each
+    // side, so the data can be seen with room around it.
+    for (const [axis, m] of [["x", mx], ["y", my]]) {
+      const d = state.full[axis], pad = (d[1] - d[0]) * 0.25;
+      d[0] -= pad;
+      d[1] += pad;
+    }
     // The opening view may be narrower than the data; zooming out still reaches
     // everything, since state.full is what the zoom clamps against.
     const open = (dom, m) =>
       [m.start !== undefined ? Math.max(dom[0], m.start) : dom[0], dom[1]];
-    state.view = { x: open(state.full.x, mx), y: open(state.full.y, my) };
+    state.view = { x: open(fit.x, mx), y: open(fit.y, my) };
+    state.home = { x: state.view.x.slice(), y: state.view.y.slice() };
   }
   const vx = state.view.x, vy = state.view.y;
   const x0 = PAD.l, x1 = w - PAD.r, y0 = PAD.t, y1 = h - PAD.b;
@@ -937,7 +980,11 @@ function render() {
   zoomBox.style.bottom = (10 + PAD.b + 16) + "px";
   const full = atFullExtent("x") && atFullExtent("y");
   document.getElementById("zoomout").disabled = full;
-  document.getElementById("zoomreset").hidden = full;
+  // Reset shows whenever the view has left the one the plot opened on.
+  const home = !!state.home && ["x", "y"].every(a =>
+    Math.abs(state.view[a][0] - state.home[a][0]) < 1e-6 &&
+    Math.abs(state.view[a][1] - state.home[a][1]) < 1e-6);
+  document.getElementById("zoomreset").hidden = home;
   box.classList.toggle("pannable", !full);
   onAxes = ROWS.map((r, i) => px[i] !== null && py[i] !== null);
   if (pointer) setHover(nearest(pointer.x, pointer.y));
@@ -1037,6 +1084,11 @@ const FAMILIES = {
     ({ s: 1, k: -Math.log10(t), label: { tail: l } })),
   // AI compute x AI price: dollars charged per FLOP delivered
   "1,3": [12, 15, 18, 21].map(e => ({ s: 1, k: -e, label: power10(e, " FLOP/$") })),
+  // compute per human second x input per human second: the Blockhead bound, the
+  // least compute that reads the input at all. One bit operation per input bit,
+  // at 300 bit operations per FLOP, so bits/s = 300 x FLOP/s. Points cannot lie
+  // on the low-compute side of it.
+  "2,5": [{ s: 1, k: Math.log10(300), reach: true, label: { tail: "Blockhead bound" } }],
 };
 
 function family() {
@@ -1045,7 +1097,7 @@ function family() {
   if (!lines) return null;
   // Written for (a on x, b on y); flip when the axes are the other way round.
   return state.x === a ? lines
-    : lines.map(l => ({ s: l.s, k: -l.s * l.k, label: l.label }));
+    : lines.map(l => ({ s: l.s, k: -l.s * l.k, label: l.label, reach: l.reach }));
 }
 
 function drawReference(X, Y, x1, y0, y1) {
@@ -1059,18 +1111,23 @@ function drawReference(X, Y, x1, y0, y1) {
     gRef.appendChild(el("line", {
       class: "refline", x1: X(vx[0]), y1: Y(a), x2: X(vx[1]), y2: Y(b),
     }));
-    // Label where the line leaves the frame: at the right edge if it gets
-    // there, otherwise just inside the top, where it crosses.
-    const yl = Y(b);
+    // The label lies along the line, just above it, and ends where the line
+    // leaves the frame: at the right edge if it gets there, otherwise the top.
+    const sx0 = X(vx[0]), sy0 = Y(a), sx1 = X(vx[1]), sy1 = Y(b);
+    const turn = Math.atan2(sy1 - sy0, sx1 - sx0) * 180 / Math.PI;
     let at = null;
-    if (yl > y0 + 12 && yl < y1 - 4) {
-      at = { x: x1 - 8, y: yl - 5, anchor: "end" };
+    if (sy1 > y0 + 12 && sy1 < y1 - 4) {
+      at = { x: x1, y: sy1, back: 14 };
     } else {
       const u = (vy[1] - l.k) / l.s;
-      if (u > vx[0] && u < vx[1]) at = { x: X(u), y: y0 + 13, anchor: "middle" };
+      // Leaving by the top, the label stops far enough back that its own
+      // height stays inside the frame.
+      const rise = Math.abs(Math.tan(turn * Math.PI / 180)) || 1;
+      if (u > vx[0] && u < vx[1]) at = { x: X(u), y: y0, back: Math.min(220, 18 / rise + 6) };
     }
     if (at) {
-      const t = el("text", { class: "reftext", x: at.x, y: at.y, "text-anchor": at.anchor },
+      const t = el("text", { class: "reftext", x: at.x - at.back, y: at.y - 5, "text-anchor": "end",
+                             transform: "rotate(" + turn + " " + at.x + " " + at.y + ")" },
                    l.label.base || "");
       if (l.label.exp !== undefined) {
         t.appendChild(el("tspan", { "baseline-shift": "super", "font-size": "9.5" }, l.label.exp));
@@ -1362,11 +1419,9 @@ collapse.addEventListener("click", () => {
 /* Scrolling over the plot zooms both axes. Scrolling over an axis — the margin
    outside the frame where its ticks are — zooms that axis alone, which is the
    convention in Plotly and Bokeh. Shift or Alt does the same from anywhere. */
-/* The wheel belongs to the page: with the plot filling most of the window, a
-   chart that takes it leaves nothing to scroll with. Zoom is on the two
-   buttons in the corner of the plot, since zooming out is the rare move and a
-   mouse has nothing better than a wheel to offer. Shift and Alt still zoom one
-   axis for anyone who reaches for them. */
+/* The wheel zooms the plot at the pointer, and the two buttons in the corner
+   do the same about the centre. The page scrolls when the pointer is off the
+   plot. Shift zooms the horizontal axis alone and Alt the vertical. */
 /* Pointer position in the SVG's own coordinates, which is what plotted[] and
    frame are measured in. */
 function localPoint(e) {
@@ -1413,7 +1468,6 @@ box.addEventListener("dblclick", e => {
 
 box.addEventListener("wheel", e => {
   if (!state.view || !frame) return;
-  if (!e.shiftKey && !e.altKey && !e.ctrlKey) return;   // the page scrolls
   e.preventDefault();
   const p = localPoint(e);
   const fx = (p.x - frame.x0) / (frame.x1 - frame.x0);

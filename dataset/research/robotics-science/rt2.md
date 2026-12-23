@@ -31,10 +31,10 @@ The ordinary human is assumed reliably capable of this familiar-object pick. The
 
 The source reports the evaluated RT-2-PaLI-X-55B but does not establish public availability of the exact robot-finetuned weights. Leave release date blank. Encoder/decoder allocations are explicitly estimated; no shared token coefficient is used for this multimodal operation recipe.
 
-## Retained evidence and reproduction
+## PaLI-X architecture
 
-The original PaLI-X CVPR paper is retained as `agent-work/sources/robotics-science/pali-x-cvpr2024.pdf` and extracted text. Section 3 identifies 50 layers in each language encoder/decoder and the native 224-pixel first-stage resolution; its video section identifies 16×16 patch positions at this resolution. `python3 build_tranche3.py` records the component arithmetic in `research/tranche3-operations.json`. The model table encoder total is 22B vision plus 14B language; these components process different sequence lengths and must not be treated as one shared per-token coefficient.
+The original PaLI-X CVPR paper's Section 3 identifies 50 layers in each language encoder/decoder and the native 224-pixel first-stage resolution; its video section identifies 16×16 patch positions at this resolution. The model table encoder total is 22B vision plus 14B language; these components process different sequence lengths and must not be treated as one shared per-token coefficient.
 
-## Reviewed accounting and comparison
+## Token count and comparison
 
 The token field records 9 × 20 = **180 decoder-processed positions**. Visual patches and language-encoder positions remain separate component workloads and are excluded from this token total. The easy-unseen-object group combines picks and relocations, so its transferred performance evidence is flagged `different_assessment`, alongside the human-hand/robot-gripper tool difference.

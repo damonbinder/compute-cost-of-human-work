@@ -8,15 +8,13 @@ Central values: **7.5764e22 neural FLOPs and 17,075,108.6 human seconds** (4,743
 
 ### Original evidence
 
-* [Vinyals et al., *Grandmaster level in StarCraft II using multi-agent reinforcement learning*](https://doi.org/10.1038/s41586-019-1724-z), Nature, 2019: main league/evaluation sections; Methods: Architecture, Supervised learning, Reinforcement learning, Infrastructure and Evaluation; Extended Data Fig. 6 and Table 1. `agent-work/sources/alphastar-training/alphastar-paper.pdf` is an archival copy of the original article, [retrieved here](https://gwern.net/doc/reinforcement-learning/model-free/alphastar/2019-vinyals.pdf). Publisher HTML and the [original DeepMind announcement](https://deepmind.google/blog/alphastar-grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning/) are retained too.
-* [Original supplementary data](https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41586-019-1724-z/MediaObjects/41586_2019_1724_MOESM2_ESM.zip), retained as `alphastar-supp-data.zip`: `Supplementary Information/detailed-architecture.txt`, nested `pseudocode.zip` and `bnet.json`. The publisher's reporting summary is retained separately. The architecture describes input preprocessing, every major network block and five training-only baselines. The pseudocode establishes the frozen teacher and the three separate supervised learners.
-* [Thompson et al., *Video Game Telemetry as a Critical Tool in the Study of Complex Skill Learning*](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0075129), 2013, especially Methods: Data Collection, Exclusion Criteria and Sample Characteristics; [authors' original SkillCraft data deposited at UCI](https://archive.ics.uci.edu/dataset/272/skillcraft1+master+table+dataset). Retained study HTML, metadata and `skillcraft.zip`.
-
-The source manifest records URLs and SHA-256 hashes. No inherited point values are used.
+* [Vinyals et al., *Grandmaster level in StarCraft II using multi-agent reinforcement learning*](https://doi.org/10.1038/s41586-019-1724-z), Nature, 2019: main league/evaluation sections; Methods: Architecture, Supervised learning, Reinforcement learning, Infrastructure and Evaluation; Extended Data Fig. 6 and Table 1. An archival copy of the original article is [here](https://gwern.net/doc/reinforcement-learning/model-free/alphastar/2019-vinyals.pdf); see also the [original DeepMind announcement](https://deepmind.google/blog/alphastar-grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning/).
+* [Original supplementary data](https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41586-019-1724-z/MediaObjects/41586_2019_1724_MOESM2_ESM.zip): `Supplementary Information/detailed-architecture.txt`, nested `pseudocode.zip` and `bnet.json`. The architecture describes input preprocessing, every major network block and five training-only baselines. The pseudocode establishes the frozen teacher and the three separate supervised learners.
+* [Thompson et al., *Video Game Telemetry as a Critical Tool in the Study of Complex Skill Learning*](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0075129), 2013, especially Methods: Data Collection, Exclusion Criteria and Sample Characteristics; [authors' original SkillCraft data deposited at UCI](https://archive.ics.uci.edu/dataset/272/skillcraft1+master+table+dataset) (`skillcraft.zip`).
 
 ### Human learning history
 
-`SkillCraft1_Dataset.csv` contains 35 rows with `LeagueIndex=7` (Grandmaster), all with a numerical `TotalHours`. Those values are self-reported hours of StarCraft II play. Their mean is 1,581.0286 hours, median 1,250 hours and range 240–10,000 hours. We retain all 35 without an additional filter. The source paper excluded the Grandmaster group from its classifier analysis because it was small and mixed professionals with top casual players; the authors retained these records in the public dataset. The 55 professional replay records are a different group, with missing survey histories, and are not substituted.
+`SkillCraft1_Dataset.csv` contains 35 rows with `LeagueIndex=7` (Grandmaster), all with a numerical `TotalHours`. Those values are self-reported hours of StarCraft II play. Their mean is 1,581.0286 hours, median 1,250 hours and range 240–10,000 hours. All 35 are used without an additional filter. The source paper excluded the Grandmaster group from its classifier analysis because it was small and mixed professionals with top casual players; the authors retained these records in the public dataset. The 55 professional replay records are a different group, with missing survey histories, and are not substituted.
 
 `3 specialists × mean(35 Grandmaster TotalHours) × 3,600 = 17,075,108.6 person-seconds`.
 
@@ -30,7 +28,7 @@ The one 10,000-hour report raises the mean: removing only that report would give
 
 ### Performance and comparison conditions
 
-The original `bnet.json` has 90 AlphaStar Final games: Terran 18/30 wins, Protoss 25/30, Zerg 18/30; 61/90 in total. Their mixed opponent ratings mean this win percentage is not a win rate against a fixed Grandmaster cohort. The paper's fitted ratings put all three agents at Grandmaster level. The timing cohort's35 records also have verified Grandmaster league labels. These support broad `match` independently of how their duration is estimated.
+The original `bnet.json` has 90 AlphaStar Final games: Terran 18/30 wins, Protoss 25/30, Zerg 18/30; 61/90 in total. Their mixed opponent ratings mean this win percentage is not a win rate against a fixed Grandmaster cohort. The paper's fitted ratings put all three agents at Grandmaster level. The timing cohort's 35 records also have verified Grandmaster league labels. These support broad `match` independently of how their duration is estimated.
 
 AlphaStar uses structured lists of visible units and numerical attributes, not human visual perception. Extended Data Table 1 explicitly includes information humans must infer or remember, such as attack cooldowns and armour upgrades, and entities occluded by other entities. The camera and action-rate restrictions improve comparability but do not remove that difference. `different_inputs_or_tools` records it; `different_task` and `different_assessment` record the old-game/rank-cohort transfer. No generic embodiment flag is used.
 
@@ -53,14 +51,14 @@ The source reports 55 million policy weights used during inference, 139 million 
 | Repeated component | Source dimensions or assumption |
 |---|---|
 | Entity input projection | 512 slots, 3,585 input features projected to 256; width/projection convention borrowed from the reproduction below |
-| Entity transformer | 3 layers, 2 heads, 128-dimensional Q/K/V;256→1,024→256 MLP; explicit QK and AV products |
-| Entity output/scatter | 256→256 and256→32 matrices applied over entity slots |
-| Spatial encoder | 128² map;52 preprocessed channels→32; stride2/kernel 4 convolutions to64²×64,32²×128,16²×128 |
-| Spatial residual blocks | 4 blocks, 2 convolutions/block, 128 channels, kernel 3 at16² |
-| Location decoder | 132→128 at16²;4 gated residual blocks; kernel 4 transpose convolutions 128→128→64→16→1, from 16² up to 256² |
+| Entity transformer | 3 layers, 2 heads, 128-dimensional Q/K/V; 256→1,024→256 MLP; explicit QK and AV products |
+| Entity output/scatter | 256→256 and 256→32 matrices applied over entity slots |
+| Spatial encoder | 128² map; 52 preprocessed channels→32; stride 2/kernel 4 convolutions to 64²×64, 32²×128, 16²×128 |
+| Spatial residual blocks | 4 blocks, 2 convolutions/block, 128 channels, kernel 3 at 16² |
+| Location decoder | 132→128 at 16²; 4 gated residual blocks; kernel 4 transpose convolutions 128→128→64→16→1, from 16² up to 256² |
 | Unit-selection heads | Separate selected/target key projections; up to 64 recurrent selections with 32-dimensional keys/LSTM and 1024-dimensional autoregressive state |
 
-The transposed-convolution arithmetic uses each input position's kernel applications, not the enlarged output area multiplied by a dense full kernel. Boundary and activation differences are within the explicit 3% remaining-operations allowance. All individual terms are in `calculations.json`.
+The transposed-convolution arithmetic uses each input position's kernel applications, not the enlarged output area multiplied by a dense full kernel. Boundary and activation differences are within the explicit 3% remaining-operations allowance. `recompute.py` writes every individual term to its output file.
 
 The paper does not specify the complete categorical vocabulary width or the initial projection implementation. For those inputs only, the recipe uses the [mini-AlphaStar authors' original reconstruction](https://github.com/liuruoze/mini-AlphaStar), pinned commit `554206724da64b684308634fff54d3828a6114a2`: named full-size `AlphaStar_Arch_Hyper_Parameters.embedding_size=3585`, and `EntityEncoder.embedd` projecting it to 256. These are transferred implementation assumptions, not DeepMind disclosures. Its spatial/location implementation also supports the conventional two-convolution residual block. The disclosed original paper dimensions override the smaller reproduction's spatial/input scales.
 
@@ -74,11 +72,11 @@ The original paper reports 971,000 human replays, followed by fine-tuning on 16,
 
 Central initialization assumes 10 passes and 1,635 action steps per player replay. The step scale comes from the SkillCraft study's mean moves/player/game; transferring 2011 human actions to 2019 filtered replay steps is approximate. Two player trajectories per replay are counted for the main dataset, one winning trajectory for fine-tuning. Across all three races this gives 31.7517 billion initial steps plus 261.6 million fine-tuning steps. Do not multiply those totals by three again: the race partition already exhausts the replay players.
 
-The 10-pass prior comes from the mini-AlphaStar authors' README, which recommends 10 epochs after finding more prone to overfitting in their smaller experiment. It is not evidence of the actual AlphaStar schedule. The broad scenario varies 1–100 passes and 800–5,000 steps/player/replay. Initialization plus fine-tuning is 0.90% of the central total; its uncertainty does not dominate the central estimate.
+The 10-pass prior comes from the mini-AlphaStar authors' README, which recommends 10 epochs after finding more epochs prone to overfitting in their smaller experiment. It is not evidence of the actual AlphaStar schedule. The broad scenario varies 1–100 passes and 800–5,000 steps/player/replay. Initialization plus fine-tuning is 0.90% of the central total; its uncertainty does not dominate the central estimate.
 
 Extended Data Fig. 6 shows 6,000 evaluator tasks for 192,000 concurrent training games. Assuming equal per-task progress, evaluator home steps are 6,000/192,000 of generated home steps. Each evaluation counts both policies' forwards, with no teacher. This produces 5.05194e20 FLOPs, 0.67% of total. Relative evaluator progress 0.5–2× is tested. The few hundred supervised/midpoint Battle.net checks are negligible within this allowance; the final 90-game performance attempt is not a separate learning stage.
 
-The paper also mentions held-out validation agents trained to follow human strategies, without reporting their distinct training schedule or whether all share existing supervised weights. We allow one additional copy of the entire three-race supervised/fine-tuning budget for that training (0.90% of central total), varying zero to three such budgets. This is an explicit missing-helper allowance, not an invented number of measured validation agents. It avoids silently treating unidentified training as zero. Independent ablations, January's earlier AlphaStar, game-engine simulation and non-neural coordinator/data movement are excluded.
+The paper also mentions held-out validation agents trained to follow human strategies, without reporting their distinct training schedule or whether all share existing supervised weights. One additional copy of the entire three-race supervised/fine-tuning budget is allowed for that training (0.90% of central total), varying zero to three such budgets. This is an explicit missing-helper allowance, not an invented number of measured validation agents. It avoids silently treating unidentified training as zero. Independent ablations, January's earlier AlphaStar, game-engine simulation and non-neural coordinator/data movement are excluded.
 
 | Component | Central FLOPs |
 |---|---:|
@@ -101,9 +99,9 @@ The compact-execution scenario gives 2.76695e22 FLOPs, compared with 8.36073e22 
 Python 3 standard library only:
 
 ```sh
-python3 research/recompute.py --sources sources --recipe research/recipe.json --output /absolute/path/to/new-alphastar-calculation.json
+python3 recompute.py --sources <sources dir> --recipe recipe.json --output <new JSON>
 ```
 
-After publication use the actual directories, for example `--sources /path/to/dataset/sources/alphastar-training --recipe /path/to/dataset/research/alphastar-training/recipe.json`, and invoke the published script by its absolute path. The script verifies original-source hashes, reconstructs the 35 human records directly from the ZIP, reads native Battle.net results, and refuses an existing output or any output inside the source directory. It does not modify evidence.
+The script verifies original-source hashes, reconstructs the 35 human records directly from the ZIP, reads native Battle.net results, and refuses an existing output or any output inside the source directory. It does not modify evidence.
 
-The existing `alphastar-final-2019` model record is reused unchanged after checking its 55 million inference weights against the original paper. No token coefficient applies. The public availability of the exact final policies is not established; publication date is not substituted for release date.
+The `alphastar-final-2019` model record's 55 million inference weights match the original paper. No token coefficient applies. The public availability of the exact final policies is not established; publication date is not substituted for release date.

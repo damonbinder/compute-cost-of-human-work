@@ -14,6 +14,10 @@ Usage:
         --out candidates/ale-bench
 
 Dependencies: Python 3.10+ standard library only.
+
+The rows it writes are as first built. Since 2026-12-22 their values credit caching
+(research/ale-bench.md#caching-credited), applied by research/caching/recompute_cached.py;
+rerunning this script alone restores the as-built values.
 """
 
 from __future__ import annotations

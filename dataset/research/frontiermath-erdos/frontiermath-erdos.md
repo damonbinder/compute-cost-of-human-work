@@ -1,25 +1,8 @@
 # FrontierMath Erdős — GPT-6 Astra resolving five open Erdős problems
 
-*Created 2026-09-16 08:07.*
-*Last revised 2026-09-16 11:44, revision 7. Revision 2 replaced the compute side, which is now
-built from measured per-attempt token counters rather than inverted from cost, because the five
-submission repositories were found. Revision 3 made `human_time` the active time the person who
-solved the problem spent, conditional on that person succeeding, with no multiple for other
-people's failed attempts. Revisions 4 and 5 fix the arithmetic: every anchor is now
-people × elapsed days × 8 h/day × an on-task fraction with each factor pointed at the record or
-labelled as an assumption, each row is one anchor times one stated multiplier, and the
-formalization rate comes from Li's own Lean work rather than the Imperial FLT project's.
-Revision 6 removes the divide-by-three that revisions 1 to 5 applied to the measured Lean line
-counts: it was an analogy, not a measurement. Years open and the partial-result counts are
-reported as sanity checks and used in no figure. Revision 7 replaces the anchor-times-multiplier
-construction and Li's 31.7 lines-per-hour formalization rate with the research-mathematics
-calibration of `research/math-human-time/math-human-time.md`, which Damon ruled on 2026-09-16 to
-be the standing method for research-mathematics rows. The anchors survive as corroboration and,
-on #548, as the direct record the method's step 4 prefers.*
-
 ## Summary
 
-Five candidate rows, one per Erdős problem GPT-6 Astra resolved in Epoch AI's FrontierMath
+Five rows, one per Erdős problem GPT-6 Astra resolved in Epoch AI's FrontierMath
 Erdős (FME): 68 problems open as of August 2026, selected by Thomas Bloom for mathematical
 interest and difficulty, stated in Lean 4 and graded by the Lean FRO's Comparator, with five
 models each given one attempt per problem at $300 and 72 hours. Only Astra resolved anything.
@@ -36,14 +19,14 @@ All five are `match` by construction, `human_time_evidence = llm_estimate_from_d
 `compute_evidence = derived_assumed_inputs`, and both sides select successful attempts:
 `compute_subset = successful` and `human_time_subset = successful`.
 
-**The compute side is now measured.** Each of the five per-problem submission repositories
+**The compute side is measured.** Each of the five per-problem submission repositories
 publishes, per attempt, the input, output, cache-read and cache-write token counts from the
 harness's own eval logs. Pricing those counters at Astra's published rates reproduces thirteen
 of the fourteen reported dollar figures to within 1.4% and the fourteenth to within 4.4%, so the
 counters and the dollars corroborate each other and neither is assumed. What remains assumed is the 300B
 active-parameter prior, which every frontier row in the collection carries.
 
-**The human side is the ruled quantity: what the solve cost the person who solved it**, priced
+**The human side is what the solve cost the person who solved it**, priced
 by the research-mathematics calibration in `research/math-human-time/math-human-time.md`. Each
 artifact's measured Lean line count is converted to written pages at 417 formal lines per
 research-paper page, the pages are charged at the size class's hours per page from thirty
@@ -53,21 +36,8 @@ provides for: Riordan and Scott worked that exact argument in a dated eight-day 
 solve term is that direct record rather than the class rate. The arithmetic is in
 [Human time](#human-time), one line each.
 
-Six revisions walked the human side down by two to three orders of magnitude, and the
-calibration moves it back up by 1.2 to 1.8×, essentially all of it the formalization rate:
-
-| Problem | Rev 1 | Rev 2 | Rev 3 | Rev 6 | **Rev 7** | Solve | Lean |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 31320 | 1138 | 438 | 194 | **239** | 47 | 193 |
-| 74 | 16731 | 523 | 393 | 158 | **248** | 48 | 200 |
-| 126 | 12880 | 553 | 423 | 175 | **301** | 59 | 243 |
-| 548 | 41220 | 6470 | 220 | 101 | **160** | 61 | 99 |
-| 571 | 53561 | 7289 | 1289 | 563 | **1031** | 207 | 825 |
-
 The arithmetic is in `research/frontiermath-erdos/compute_frontiermath_erdos.py`, its output in
-`research/frontiermath-erdos/calculations.json`. `research/frontiermath-erdos/build_rows.py`
-wrote the rows' first submission and is superseded: `points.csv` is hand-maintained, and the
-human-time columns, their range and their evidence label now come from the calibration.
+`research/frontiermath-erdos/calculations.json`.
 
 ## What FME is, and what one unit of work is
 
@@ -118,10 +88,10 @@ are published**, with `compute_subset = successful` and `ai_attempts` the count 
 alternatives were considered and rejected: the benchmark-run attempt alone, which exists for
 only two of the five and is one draw from a $47 to $271 spread; the cheapest resolution, which
 is the cherry-pick the FME paper was written against; total spend per resolution including
-failures, which is the quantity I would rather have and which Epoch publishes only as a
-$220,000 aggregate over all additional attempts; and one collection row, which the 2026-09-14
-ruling reserves for the case where the only evidence is a per-task average, not this one, where
-each problem has its own measured counters.
+failures, which would be the better quantity but which Epoch publishes only as a $220,000
+aggregate over all additional attempts; and one collection row, which is reserved for the case
+where the only evidence is a per-task average, not this one, where each problem has its own
+measured counters.
 
 **On #74 and #126 the selection costs nothing**, because 7 of 7 and 5 of 5 attempts resolved
 the problem: the successful-attempt mean is also the all-attempt mean, so those two rows omit
@@ -143,7 +113,7 @@ not reach. Each submission repository re-runs that check in CI, and all five set
 
 ### The artifacts, measured
 
-I cloned all five repositories at their 2026-09-06 commits and counted them
+All five repositories were counted at their 2026-09-06 commits
 (`wc -l` over `*.lean`; commits `0e39515`, `e127ee5`, `2516785`, `82ffb75`, `62d1aa9`).
 
 | Problem | Repository | Resolutions published | Primary module lines | All resolution modules | Repository total |
@@ -300,7 +270,7 @@ pre-release checkpoint does, the per-token coefficient scales with an undisclose
 ### The range
 
 `compute_flops_low` and `compute_flops_high` combine exactly the two uncertainties COLUMNS
-names, recomputed through the attention recipe at each end rather than scaled: Astra's ruled
+names, recomputed through the attention recipe at each end rather than scaled: Astra's
 100–600B band with the attention shape each end implies under the estimated-shape rule at
 OpenAI's 0.65 layer share — (52, 10240) at 100B and (94, 18560) at 600B against (75, 14720) at
 300B — and the new-tokens-per-call constant at the 10th and 90th percentiles of the sixteen
@@ -318,18 +288,12 @@ this row's own α.
 Spans of 8.6 to 10.5 against a collection median of 5.5 and a p10-to-p90 of 2.8 to 14.3. The
 200,000 cap does not bind at either end on any row.
 
-**One discrepancy to flag.** `research/compute-range/compute-range.md` states the endpoint
-formula with the superseded percentiles 1,866 and 13,368 in its "Which rows get a context band"
-block, while its own percentile table, `COLUMNS.md` and `compute_range.py` all give the
-consistent 1,976 and 19,088. COLUMNS is authoritative and is what these rows follow; the note's
-formula block is stale text from the earlier build.
-
 ## Model record
 
-**No new model record is needed.** The rows use `gpt-6-astra` as it stands in
-`dataset/models.csv`: release date 2026-09-03, 300B active parameters `estimated`, 6e11 FLOPs
-per token, 75 layers at 14,720 wide, `estimated`. The 300B is Damon's 2026-09-13 ruling on the
-pricing cross-check, not an OpenAI disclosure, and the 100–600B band is in the range columns.
+The rows use `gpt-6-astra` as it stands in `models.csv`: release date 2026-09-03, 300B active
+parameters `estimated`, 6e11 FLOPs per token, 75 layers at 14,720 wide, `estimated`. The 300B
+comes from the pricing cross-check in `research/model-priors/`, not an OpenAI disclosure, and the
+100–600B band is in the range columns.
 
 Epoch used "a pre-release version of GPT-6 Astra", recorded in `source_record` rather than
 minted as a separate identity. The dollar figures are computed at the released model's published
@@ -343,54 +307,37 @@ reprice at Astra's own rates, and those repriced figures are what the rows use.
 
 ## Human time
 
-**The quantity, per Damon's ruling of 2026-09-16.** How long it took the person who solved it,
+**The quantity.** How long it took the person who solved it,
 conditional on that person succeeding: the summed active time a strong combinatorialist who did
 solve this problem would spend, from sitting down with it to a written proof of the same result.
 Not the time the field spent, not what it would cost humanity to get there, and no multiple for
 other people's failed attempts. That matches the dataset's successful-attempt human timings
-elsewhere and matches the AI side here, which is a mean over successful resolutions.
+elsewhere and matches the AI side here, which is a mean over successful resolutions, so
+`different_attempt_selection` is not flagged.
 
-Two consequences. The `(1 + F) × attempt` construction of revision 2 is gone, along with the
-partial-result counts that drove it. And `different_attempt_selection` comes off all five rows:
-both sides now select successful attempts, so the flag has nothing left to describe.
-
-**The method, per Damon's ruling of 2026-09-16.** These five rows are priced by the
-research-mathematics calibration in `research/math-human-time/math-human-time.md`, which is now
-the standing method for research-mathematics rows. It has two tables behind it: thirty-five
+**The method.** These five rows are priced by the research-mathematics calibration in
+`research/math-human-time/math-human-time.md`, the method for research-mathematics rows. It has
+two tables behind it: thirty-five
 resolved research problems giving hours per written page by size class, and twelve formalization
 projects giving formal lines per active hour. Both tables read the same quantity these rows
 need, and both are built from recorded timelines rather than from judgment, so
-`human_time_evidence` is `llm_estimate_from_data` rather than the `llm_estimate_judgment` the
-earlier revisions carried. `human_time_subset = successful`, `human_time_statistic =
-point_estimate`, and `human_attempts` is the count of contributing donor records: 38 on four of
+`human_time_evidence` is `llm_estimate_from_data`. `human_attempts` is the count of contributing donor records: 38 on four of
 the rows, the calibration's 30 resolved problems in the fit plus its 8 formalization projects,
 and 9 on #548, whose solve term is one direct record rather than the class rate.
 
-**The anchors below are kept as corroboration.** Four of the five are rows of the calibration's
-own Table 1 — Erdős 1026, Riordan and Scott on #548, the Erdős 52 collaboration, and
-Sothanaphan's write-up of #728 — so they now enter the class rates rather than setting a figure
-directly. The exception is A2, which is a direct record on this study's own problem and
-supersedes the class rate at step 4 of the method.
-
-**The anchor-times-multiplier construction is withdrawn**, and with it the judgment multipliers
-of 1.0, 1.2, 1.5 and 3.0 that revisions 4 to 6 applied. The calibration reads each row's size
-off its measured artifact instead, which is why #571 moves most: its 3.0 was flagged in this note
-as the least defensible figure in it, and 24.9 estimated pages is a measurement.
-
-**Li's 31.7 formal lines per active hour is also withdrawn**, superseded by the calibration's
-12.6. The 31.7 divided an estimate by an estimate: Li never published a line count, so 4,160
-lines was inferred from 26 pages at Odd Order's 160 lines per page, and this note flagged that
-step as its weak link. The calibration's 12.6 is the median over eight projects measured on both
-ends, with a band of 5.4 to 15.0 — a dispersion of 2.8, the tightest number in that note. It
-sits between the 31.7 and `research/flt-anthropic.md`'s Imperial figure of 5.88, both of which
-it replaces.
+**The anchors below are corroboration.** Four of the five are rows of the calibration's own
+Table 1 — Erdős 1026, Riordan and Scott on #548, the Erdős 52 collaboration, and Sothanaphan's
+write-up of #728 — so they enter the class rates rather than setting a figure directly. The
+exception is A2, which is a direct record on this study's own problem and takes the place of the
+class rate at step 4 of the method. The calibration reads each row's size off its measured
+artifact. Its formalization rate, 12.6 formal lines per active hour, is the median over eight
+projects measured on both ends, with a band of 5.4 to 15.0.
 
 <a id="anchors"></a>
 
 ### The anchors
 
-Corroboration, and the source of #548's direct record. A5 is listed for the record and is no
-longer used for anything: it set the withdrawn 31.7 lines-per-hour rate.
+Corroboration, and the source of #548's direct record. A5 is not used in any figure.
 
 | Key | Arithmetic | Summed active hours, band | What it measures |
 |---|---|---:|---|
@@ -408,28 +355,28 @@ Where each factor comes from, and which are assumptions.
   "within hours", "less than an hour after that" and "approximately an hour of run time", which
   is one to three hours each over the window, so an eighth to three-eighths of one working day.
 - **A2.** People: two authors on `arXiv:2609.15893`. Days: 6 September, when the submission
-  repositories were pushed, to their 14 September submission. Fraction: **my assumption.** Both
+  repositories were pushed, to their 14 September submission. Fraction: **assumed.** Both
   are Oxford professors with teaching and administration, but 14 September falls before
   Michaelmas term starts, so the fraction is set above a term-time one; 0.40 is 3.2 hours a day
   each for eight straight days including a weekend.
 - **A3.** People: four authors on `arXiv:2605.28781`. Days: 20 May, the AI disproof of #90 that
   the erdosproblems wiki records as having inspired the paper, to their 27 May submission.
-  Fraction: **my assumption.** Four working mathematicians in late May, out of term in both the
+  Fraction: **assumed.** Four working mathematicians in late May, out of term in both the
   UK and the US, collaborating intensively; 0.35 is 2.8 hours a day each. Four people full time
   for a week would be 224 hours, and they were not full time on it.
 - **A4.** People: sole author of `arXiv:2601.07421`. Days: about four weeks spanning v1 to v5,
-  the last dated 27 January 2026, against an AI resolution earlier that January. Fraction: **my
-  assumption**, and lower than A2's and A3's because this is one author over a month rather than
+  the last dated 27 January 2026, against an AI resolution earlier that January. Fraction:
+  **assumed**, and lower than A2's and A3's because this is one author over a month rather than
   a collaborative burst.
 - **A5.** People: sole author of `arXiv:2606.23659`. Days: v1 on 22 June 2026 to v2 on 2 August
-  2026, whose comment reads "The proof has been formally verified in Lean". Fraction: **my
-  assumption**, set above term time because the window is the long vacation.
+  2026, whose comment reads "The proof has been formally verified in Lean". Fraction:
+  **assumed**, set above term time because the window is the long vacation.
 
 **The whole anchor set lies between 24 and 131 summed active hours**, and the only figure above
 100 is a formalization. Two of the five bear directly on this study: A2 is problem #548 itself,
 and A3 is one of Bloom's own ten favourite Erdős problems, resolved by humans including Bloom.
 Read against the calibration, these anchors are all short-class solves and they sit inside its
-short-class total-hours band of 28 to 504, which is the check they now provide.
+short-class total-hours band of 28 to 504.
 
 **Not an anchor.** Noga Alon's "a few dozen Erdős problems over his career" (Quanta, August
 2026) is about 36 problems over a career from 1979, one per 1.3 years. It does not convert to
@@ -438,8 +385,7 @@ way, at tens of hours per successful solve rather than thousands — and contrib
 
 ### What is not in the anchor set
 
-No paper resolving an Erdős problem that I could reach states its own duration in an
-acknowledgement: not the #52 paper, not Li's, not Riordan and Scott's. Quanta's survey of the
+No accessible paper resolving an Erdős problem states its own duration in an acknowledgement: not the #52 paper, not Li's, not Riordan and Scott's. Quanta's survey of the
 field quotes no mathematician on how long a problem takes. So every anchor above is an elapsed
 window with an assumed on-task fraction, and the fraction is the weakest factor in all five.
 Halving every fraction halves every row.
@@ -459,16 +405,19 @@ research-paper page**, and the page count sets the size class and its rate.
 | 571 | 10390 | 24.9 | medium | 8.3 | **207** |
 
 **#548 keeps its direct record**, because step 4 of the method prefers one to any rate: A2's
-51 hours times the 1.2 cold-start multiplier this note argued, 61 hours. Riordan and Scott
-worked that exact argument in a dated eight-day window, which no rate can improve on. At the
+51 hours times a 1.2 cold-start multiplier, 61 hours. Riordan and Scott
+worked that exact argument in a dated eight-day window, which no rate can improve on. The
+multiplier is above 1 because a solver starting cold has to find the argument rather than read
+it, and only barely above, because Riordan and Scott's eight days also bought the extremal graphs
+and a further conjecture, which the row does not need, and because the argument is one counting
+identity and an induction over the smallest artifact of the five, at 1,243 lines. At the
 short-class rate the same row would price at 24 hours, so the direct record is the more
 expensive of the two readings and is kept for being the better evidence rather than the larger
 number.
 
 **#571 crosses into the medium class**, at 24.9 estimated pages against the other four's 3 to 7.
-That is where the old judgment multiplier of 3 used to sit, and the calibration replaces it with
-a measurement: the artifact is four times any other of the five, and the class break at twelve
-pages is what registers it.
+The artifact is four times any other of the five, and the class break at twelve pages registers
+it.
 
 **The 417 is the method's largest discretionary step** and the note that sets it says so: the
 lines-per-research-paper-page ratio has a dispersion of 7.3 across its four projects, against
@@ -490,8 +439,7 @@ over eight completed projects, each with a measured line count and a measured au
 | 548 | 1243 | **99** | 83 | 230 |
 | 571 | 10390 | **825** | 693 | 1924 |
 
-**No compression is applied to the measured line counts**, which is unchanged from revision 6.
-Nothing here measures a boilerplate or redundancy share of these files, and the calibration's
+**No compression is applied to the measured line counts.** Nothing here measures a boilerplate or redundancy share of these files, and the calibration's
 rate has Mathlib-idiom Lean in its numerator, so **the Lean term is an upper bound**: a human
 would write fewer lines than the machine did, and any compression only lowers it. The
 calibration's own method section makes the same point at step 6 and asks that the term be
@@ -523,14 +471,12 @@ and the class rate together and compound one discretionary step with another. #5
 narrower than its siblings' for a reason worth stating: its solve term is a direct record, which
 carries no class dispersion, so its band is the formalization rate's alone.
 
-**The ruling reorders the five, and the calibration keeps that order.** #548 is the cheapest
+**The order of the five.** #548 is the cheapest
 human task at 160 hours, despite being the problem with a survey devoted to its failed partial
 results, and #571 the dearest at 1,031. Conditional on success, a solve costs what the argument
 that exists costs, not what the problem's history cost.
 
-**The Lean term is now 62% to 81% of each total**, up from 39% to 58% at revision 6, and the
-whole of the rise is the rate: 12.6 against 31.7 is a factor of 2.5 on a term that was already
-half of each row. The `Excluding Lean` column is the mathematics alone, and it is the column to
+**The Lean term is 62% to 81% of each total.** The `Excluding Lean` column is the mathematics alone, and it is the column to
 read if a reader wants these rows priced on a deliverable without a formal artifact.
 
 <a id="years-open"></a>
@@ -545,12 +491,11 @@ read if a reader wants these rows priced on a deliverable without a formal artif
 | 548 | 1962 | 64 | $100 | 5 | about 20 |
 | 571 | 1974 | 52 | none | 6 | about 20 |
 
-**No figure above uses any column of this table**, and the last column is kept only as the
-record of what revision 2 used. Tao's wiki says why years open is not a difficulty measure: "If
+**No figure above uses any column of this table.** Tao's wiki says why years open is not a difficulty measure: "If
 an Erdős problem was posed N years ago and was recently solved by AI, it may be tempting to
 conclude: 'the problem resisted all human attempts at solution for N years' in order to imply
 the problem is difficult. Instead, it could be that the problem has received little attention."
-Under the ruled quantity even the partial-result count is beside the point, because it counts
+Under this human-time quantity even the partial-result count is beside the point, because it counts
 other people's failures.
 
 The check the table provides: years open ranks the five 1 > 126 > 548 > 571 > 74, the
@@ -571,17 +516,16 @@ match.
 
 ### Sanity checks
 
-- Against the batch's two neighbours, now priced by the same calibration: Navier–Stokes 14,892
+- Against the two other research-mathematics rows priced by the same calibration: Navier–Stokes 14,892
   hours for a Millennium problem, FLT 27,758 for formalizing a known proof, and these five at
   160 to 1,031. Those two price a whole programme and a whole library; these price one person's
-  successful attempt at one theorem, which is the ruled quantity and a different thing. All
-  three sets now sit on one method, so the spread between them is the spread in the
+  successful attempt at one theorem, which is a different thing. All three sets sit on one
+  method, so the spread between them is the spread in the
   deliverables rather than in the constructions.
 - The Lean component is 62% to 81% of each total, and uncompressed it is an upper bound.
 - **The ratios are among the collection's cheapest.** 4.3e12 to 2.8e13 FLOPs per human second
   against a collection 95th percentile of 2.57e14, and the five rank 849th, 888th, 919th,
-  1,301st and 1,396th of 1,683. The finding is unchanged by the calibration: a few hundred
-  dollars of API spend bought what a strong combinatorialist would spend six to twenty-six weeks
+  1,301st and 1,396th of 1,683: a few hundred dollars of API spend bought what a strong combinatorialist would spend six to twenty-six weeks
   of concentrated work on.
 
 ## Performance and comparison
@@ -597,7 +541,7 @@ baseline that does not exist; `unknown` would discard the matched-quality estima
 provides for. What `match` does not mean is parity of achievement: on every one of these five
 the AI did something no human has done.
 
-`comparison_issues`, now two values on every row:
+`comparison_issues`, two values on every row:
 
 - **`different_inputs_or_tools`**, all five. The agent had Lean with Mathlib, SageMath, Python
   with a numerical stack, pantograph, subagents, persistent memory, and an offline snapshot of
@@ -610,11 +554,10 @@ the AI did something no human has done.
   AI side includes a kernel check no human proof of this class gets. The asymmetry runs both
   ways and the flag says the assessments differ. #548 is the partial exception: Riordan and
   Scott have now read and simplified that argument.
-- **`different_attempt_selection` is not flagged on any row**, which changed at revision 3.
-  Both sides now select successful attempts: the AI figure is the mean over verified resolutions
-  and the human figure is the solver's own time conditional on succeeding. The failed attempts'
-  spend on #1, #548 and #571 is still unpublished, and under the ruled quantity that is no
-  longer a comparison defect, because neither side counts failures.
+- **`different_attempt_selection` is not flagged on any row.** Both sides select successful
+  attempts: the AI figure is the mean over verified resolutions and the human figure is the
+  solver's own time conditional on succeeding. The failed attempts' spend on #1, #548 and #571 is
+  unpublished, and that is not a comparison defect, because neither side counts failures.
 
 Considered and not flagged. `different_task` does not apply: both sides are priced on the same
 statement to the same verification standard. An estimated human baseline is not itself a flag,
@@ -625,11 +568,6 @@ per COLUMNS.
 ```
 python3 research/frontiermath-erdos/compute_frontiermath_erdos.py \
     --out research/frontiermath-erdos/calculations.json
-
-python3 research/frontiermath-erdos/build_rows.py \
-    --calculations  research/frontiermath-erdos/calculations.json \
-    --points-header points.csv \
-    --out           /path/to/points-fragment.csv
 ```
 
 Python 3.9 or later, standard library only. `compute_frontiermath_erdos.py` reads nothing: every
@@ -639,9 +577,8 @@ new-tokens-per-call constant, the measured Lean line counts, the attempt cost, t
 counts and the calibration's rates are all in one place and all auditable. The rates themselves
 are derived in `research/math-human-time/compute_math_human_time.py`, which reads the two
 calibration CSVs; this script carries their published values as constants and does not recompute
-them. `build_rows.py` wrote the rows' first submission and is superseded — `points.csv` is
-hand-maintained — so its text and its `human_time_evidence` reflect revision 6 and not the rows
-as they now stand.
+them. `build_rows.py` writes row text from an earlier construction of the human side and does not
+reproduce the current rows.
 
 To re-measure the artifacts:
 
@@ -659,11 +596,11 @@ The commits the counts above were taken at are `0e39515`, `e127ee5`, `2516785`, 
 
 - **The 63 unresolved conjectures.** 66 of Astra's 68 benchmark attempts ran to the $300 cap
   without a verified submission, 59 conjectures were attempted two to six more times for 269
-  further attempts with no resolution, and four models resolved nothing at all. No row is
-  proposed for any of them under the uninformative-failure ruling. The count is what the five
-  rows should be read against and it belongs in a write-up rather than in `points.csv`.
+  further attempts with no resolution, and four models resolved nothing at all. No row is built
+  for any of them, because a failed attempt gives no matched human comparison. The count is what
+  the five rows should be read against.
 - **The $220,000 aggregate.** The right numerator for a cost-per-resolution figure, and not
-  splittable by problem. Worth quoting: five resolutions for $220,000 of additional attempts is
+  splittable by problem. Five resolutions for $220,000 of additional attempts is
   $44,000 each all in, against Epoch's own $10,000 estimate from the benchmark run's 3% rate at
   $300 an attempt. Even at $44,000 the human comparison is not close.
 - **The repositories' file-name dollar figures.** `Erdos571_325usd_42h.lean` and its siblings
@@ -671,9 +608,8 @@ The commits the counts above were taken at are `0e39515`, `e127ee5`, `2516785`, 
   in the file name is wall clock rather than working time. The README tables carry the repriced
   figures and the working times, and those are what the rows use.
 - **Years open, prize values, Erdős's restatement counts and the partial-result counts.**
-  Reported in one table as a sanity check and used in no figure. The partial-result counts drove
-  revision 2's human side and are out under Damon's ruling, because they count other people's
-  failed attempts.
+  Reported in one table as a sanity check and used in no figure. The partial-result counts count
+  other people's failed attempts, which the human quantity excludes.
 - **Astra's own working time.** Five to 84 hours per resolution, recorded nowhere in the rows:
   it is the agent's clock, not its compute, and the human figure is active hours rather than
   elapsed time.

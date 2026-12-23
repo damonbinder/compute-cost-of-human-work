@@ -1,14 +1,10 @@
-# Codex cost backfill — non-GDPval/METR/Epoch/Cost-of-Pass rows, point_id m–z and digits
+# Cost: other rows, point_id m–z and digits
 
-*Created 2026-09-13 14:29.*
+## Summary
 
-## TL;DR
+139 rows are keyed in `other-m-z.csv`. **47 carry an AI dollar figure: 31 `reported` and 16 `list_price`; 92 are `not_available`.** ARC Prize's released response files carry a per-attempt `metadata.cost` block, so 26 of the 30 ARC rows get a `reported` cost recomputed under the same human-observation weighting the dataset uses for tokens — the recomputed token means reproduce `points.csv` to the last digit, which is what verifies the weighting. Andon Labs states a per-run `mean_cost` for all four Vending-Bench 2 rows, and SketchAgent states $0.05 per sketch. **Exactly one human cost is recoverable:** Zhang et al. pay freelance writers $4 per article summarized, matching `writing-news-summary-textdavinci002`'s unit exactly. Every other paid human study in scope (H-ARC, ARC-AGI-2 testing, Noy–Zhang, Simulating Human Memory) pays a session fee covering several tasks, so nothing isolates to one attempt.
 
-139 Codex-built rows are keyed in `other-m-z.csv`. **47 carry an AI dollar figure: 31 `reported` and 16 `list_price`; 92 are `not_available`.** The single largest find is that ARC Prize's released response files carry a per-attempt `metadata.cost` block, so 26 of the 30 ARC rows get a `reported` cost recomputed under the same human-observation weighting the dataset uses for tokens — the recomputed token means reproduce `points.csv` to the last digit, which is what verifies the weighting. Andon Labs states a per-run `mean_cost` for all four Vending-Bench 2 rows, and SketchAgent states $0.05 per sketch. **Exactly one human cost is recoverable:** Zhang et al. pay freelance writers $4 per article summarized, matching `writing-news-summary-textdavinci002`'s unit exactly. Every other paid human study in scope (H-ARC, ARC-AGI-2 testing, Noy–Zhang, Simulating Human Memory) pays a session fee covering several tasks, so nothing isolates to one attempt.
-
-The 92 `not_available` rows split into four reasons: never-API-served models (CNNs, robots, classical OCR, research checkpoints), self-hosted open weights, rows whose token workload is a first-principles allowance, and rows whose tokens are a tokenizer reconstruction of released text rather than a usage counter. The last group is a convention borrowed from the sibling `other-a-l.csv` so the merged column is internally consistent; the computed figure is preserved in each such row's `evidence` cell, so flipping any of them to `list_price` is a one-cell edit.
-
-**Next action for the merge:** apply `other-m-z.csv` on `point_id`. The one judgement call worth a second look is flagged below (the two GPT-5.4 ARC rows).
+The 92 `not_available` rows split into four reasons: never-API-served models (CNNs, robots, classical OCR, research checkpoints), self-hosted open weights, rows whose token workload is a first-principles allowance, and rows whose tokens are a tokenizer reconstruction of released text rather than a usage counter. The last group follows the convention of the sibling `other-a-l.csv`; the computed figure is in each such row's `evidence` cell.
 
 ## Counts
 
@@ -30,7 +26,7 @@ The 92 `not_available` rows split into four reasons: never-API-served models (CN
 2. Otherwise, token counts exist **from the source's own usage counters or its released texts**, and the model had a published per-token list price in force on the run date → `list_price`, priced from `research/cost/list-prices.csv`.
 3. Otherwise → `not_available`.
 
-Step 2 prices only counts the source itself recorded, matching the convention `other-a-l.csv` adopted. Two kinds of count are therefore excluded:
+Step 2 prices only counts the source itself recorded, matching `other-a-l.csv`. Two kinds of count are therefore excluded:
 
 - **First-principles allowances** — VCT's 4,550 positions, the Codeforces checkpoint's 20.9M, FairLocator's assumed 400 output tokens, OmniDocBench's ground-truth-length proxy, the constructed GPT-4o audio minute, the assumed ImageNet text share.
 - **Tokenizer reconstructions of released text** — Natural Plan, the book name cloze, and the freelance news summaries, whose prompts and responses are released but whose usage counters are not. Where only part of a workload is reconstructed, that part is dropped from the figure and named in `evidence` rather than making the whole row blank; this affects the four LRM rows, whose reconstructed input is 1.3–1.7% of the priced total.
@@ -39,7 +35,7 @@ Step 2 prices only counts the source itself recorded, matching the convention `o
 
 ### ARC-AGI (30 rows, 26 `reported`)
 
-The five ARC source tranches (`arc`, `arc-settings`, `arc-expansion`, `arc-v1`, `arc-v1-expansion`, `arc-modern`) all retain ARC Prize's harness output, and every attempt's `metadata` carries `cost: {prompt_cost, completion_cost, reasoning_cost, total_cost}`. Cost is summed over the point's retained attempts per test case and averaged with the same weights the research notes use: H-ARC timed-session counts per task for the v1 rows, included human view counts per task-test pair for the v2 rows. Recomputing `tokens` under those weights reproduces the `points.csv` value exactly for all 30 rows, which is the check that the cost weighting matches.
+The ARC source tranches (`arc`, `arc-settings`, `arc-expansion`, `arc-v1`, `arc-v1-expansion`, `arc-modern`) all use ARC Prize's harness output, and every attempt's `metadata` carries `cost: {prompt_cost, completion_cost, reasoning_cost, total_cost}`. Cost is summed over the point's attempts per test case and averaged with the same weights the research notes use: H-ARC timed-session counts per task for the v1 rows, included human view counts per task-test pair for the v2 rows. Recomputing `tokens` under those weights reproduces the `points.csv` value exactly for all 30 rows, which is the check that the cost weighting matches.
 
 The harness prices at published list rates — `reas-arcagi-v1-sonnet45-32k` recomputes to $0.419911, and 9,582 input plus 26,078 output tokens at Anthropic's $3/$15 is $0.41991 — so `reported` and `list_price` would agree here anyway. `reported` is used because the figure is in the source.
 
@@ -52,13 +48,13 @@ Four rows have `total_cost` exported as 0.00 on every attempt and are `not_avail
 | `reas-arcagi-v1-gemini3dt` | Deep Think preview, Ultra-gated, never token-priced | no rate exists |
 | `reas-arcagi-v2-gemini3dt` | same | no rate exists |
 
-**The one call worth revisiting.** The two GPT-5.4 rows ran six days before GPT-5.4's public price sheet, so no rate was in force on the run date and they are left blank. The figures above are computed under the same weighting and are in the CSV's evidence column, so flipping them to `list_price` at `ai_cost_date` 2026-03-05 is a one-cell edit if you prefer a post-hoc price to a blank.
+The two GPT-5.4 rows ran six days before GPT-5.4's public price sheet, so no rate was in force on the run date and they are left blank. The figures above are computed under the same weighting and are in the CSV's evidence column.
 
-`ai_cost_date` is each config's modal run date from the retained `start_timestamp` fields. Several are pre-release evaluations (GPT-5.2 runs are dated 4–8 December against an 11 December release); that qualification is already in the dataset's notes.
+`ai_cost_date` is each config's modal run date from the `start_timestamp` fields. Several are pre-release evaluations (GPT-5.2 runs are dated 4–8 December against an 11 December release); that qualification is already in the dataset's notes.
 
 ### Vending-Bench 2 (4 rows, `reported`)
 
-The retained report module `v2-token-cost-data.json` carries `mean_cost`, `min_cost`, `max_cost` and the price per Mtok Andon used, per model: $339.57 (GPT-5.6 Sol, 5 runs), $682.37 (Opus 4.6, 5), $558.60 (Opus 4.7, 6), $555.00 (Opus 5, 6). Same run-mean unit as `compute_flops`. Andon priced GPT-5.6 Sol at $5/$30 per Mtok, above the $4/$20 list sheet — the reported figure is kept as stated. Andon gives no run dates, so `ai_cost_date` is the 2026-09-12 report snapshot.
+Andon's report module `v2-token-cost-data.json` carries `mean_cost`, `min_cost`, `max_cost` and the price per Mtok Andon used, per model: $339.57 (GPT-5.6 Sol, 5 runs), $682.37 (Opus 4.6, 5), $558.60 (Opus 4.7, 6), $555.00 (Opus 5, 6). Same run-mean unit as `compute_flops`. Andon priced GPT-5.6 Sol at $5/$30 per Mtok, above the $4/$20 list sheet — the reported figure is kept as stated. Andon gives no run dates, so `ai_cost_date` is the 2026-09-12 report snapshot.
 
 ### SketchAgent (1 row, `reported`)
 
@@ -66,7 +62,7 @@ The CVPR 2025 supplement states an average API cost of $0.05 per sketch, which i
 
 ### Max Woolf strawberry (10 rows, `list_price`)
 
-100 fresh OpenRouter calls per model on 2025-08-10, with native prompt and completion counts retained per call; the row is their mean. Priced at each model's first-party sheet in force that day. Two caveats in the evidence column: OpenRouter's routed upstream provider is not retained, and the two gpt-oss rows use the Together serverless rate because no first-party gpt-oss sheet exists. Gemini 2.5 Flash is at its GA rate, not the preview split thinking rate — correct for an August run.
+100 fresh OpenRouter calls per model on 2025-08-10, with native prompt and completion counts recorded per call; the row is their mean. Priced at each model's first-party sheet in force that day. Two caveats in the evidence column: OpenRouter's routed upstream provider is not recorded, and the two gpt-oss rows use the Together serverless rate because no first-party gpt-oss sheet exists. Gemini 2.5 Flash is at its GA rate, not the preview split thinking rate — correct for an August run.
 
 ### LRM Token Economy (4 rows, `list_price`)
 
@@ -74,11 +70,11 @@ Native `completion_tokens` for five calls each, priced at the output rate; reaso
 
 ### 16x Eval (2 rows, `list_price`)
 
-The public export retains the run's own counters — 687 input for both, 374 Sonnet / 398 Opus output, reasoning zero — with the Anthropic provider and a 2025-07-17 run date.
+The public export carries the run's own counters — 687 input for both, 374 Sonnet / 398 Opus output, reasoning zero — with the Anthropic provider and a 2025-07-17 run date.
 
 ### Natural Plan, book name cloze, freelance news summaries (3 rows, `not_available`)
 
-All three release the actual prompts and responses, and the dataset counts them with the provider's own tokenizer — but none releases usage counters, so under the convention above they stay blank. The computed figures are in each row's `evidence` cell if the merge wants them: $0.008371 for Natural Plan at the 2024-05-23 Gemini 1.5 Pro sheet (the 2,249-token prompt is under the 128k boundary, so the short tier applies), $0.006279 for the GPT-4 book cloze at the 2023-03-14 sheet, $0.021192 for the news summaries at text-davinci-002's single $20/Mtok usage rate.
+All three release the actual prompts and responses, and the dataset counts them with the provider's own tokenizer — but none releases usage counters, so under the convention above they stay blank. The computed figures are in each row's `evidence` cell: $0.008371 for Natural Plan at the 2024-05-23 Gemini 1.5 Pro sheet (the 2,249-token prompt is under the 128k boundary, so the short tier applies), $0.006279 for the GPT-4 book cloze at the 2023-03-14 sheet, $0.021192 for the news summaries at text-davinci-002's single $20/Mtok usage rate.
 
 ### Human cost
 

@@ -1,6 +1,6 @@
 # Inspection of the ten pages selected before viewing
 
-All ten original images were inspected. The numbers below are outputs of the shared component recipe, not stopwatch observations or individually fitted durations. The full filename-to-number mapping is in selection.json and calculations.json.
+The numbers below are outputs of the component recipe in [the main note](omnidocbench.md#human-work), not stopwatch observations or individually fitted durations. `selection.json` lists the ten filenames; `recompute.py` writes the per-page numbers to `calculations.json`.
 
 | Selected page | Visible work | Recipe minutes |
 |---|---|---:|
@@ -15,6 +15,4 @@ All ten original images were inspected. The numbers below are outputs of the sha
 | Dragon Magazine 030, p5 | Several photographs interspersed with article prose, title, byline and captions. Omit photographs but preserve interrupted reading order. | 13.4 |
 | biz-96816, p48 | Law textbook prose and indented checklist; a 16-cell table including blank cells and longer text. Reproduce text, table structure and list hierarchy, not solve a legal problem. | 20.2 |
 
-The selected chemistry table appears to have a source-annotation heading error: the image's hexachloro group label and its mass differ from the corresponding retained HTML heading. This is a reason not to equate the annotation with an error-free human output. No page was dropped or corrected to improve an apparent result.
-
-Published model-output checks were separate from this selection. The original paper's Table 2 was visually checked to distinguish formula CDM (72.8) from table TEDS (72.0). Supplement Figures S3 and S14 were inspected: the first illustrates header retention in an English GPT-4o output; the second illustrates an invented table classification and image placeholders on a Chinese recipe. These examples do not provide the missing 290 prediction lengths, and the Chinese example is not used as an English score.
+The selected chemistry table appears to have a source-annotation heading error: the image's hexachloro group label and its mass differ from the corresponding HTML heading in the annotation. This is a reason not to equate the annotation with an error-free human output. No page was dropped or corrected.

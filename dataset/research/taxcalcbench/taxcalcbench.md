@@ -2,21 +2,21 @@
 
 These four points compare two nonthinking models on two synthetic returns from the original July 2025 release. Each point averages the four saved attempts, including all incorrect answers. The human estimates cover calculation and checking from the supplied facts, with a blank form, calculator and IRS instructions. Document gathering, input preparation, filing and state returns are outside this work unit.
 
-Original sources: [paper v1](https://arxiv.org/html/2507.16126v1) and [repository commit 8922f1af](https://github.com/column-tax/tax-calc-bench/tree/8922f1af853a32652b1c1dcbc5121dcbbd50761e). The selected originals retain their repository paths under `agent-work/sources/taxcalcbench/selected-original/`; its manifest verifies all 48 files against the original Git blobs. This is a selected two-case collection, not an estimate of the 51-case benchmark average.
+Original sources: [paper v1](https://arxiv.org/html/2507.16126v1) and [repository commit 8922f1af](https://github.com/column-tax/tax-calc-bench/tree/8922f1af853a32652b1c1dcbc5121dcbbd50761e). The 48 selected files are checked against the original Git blobs. This is a selected two-case collection, not an estimate of the 51-case benchmark average.
 
 ## Compute
 
-`tax_return_generator.py` formats the literal in `tax_return_generation_prompt.py` with `tax_year="2024"` and Python's default `json.dumps(input_data)`. It sends one user message to LiteLLM and saves only `response.choices[0].message.content`. We reconstruct that serialization, including escaped Unicode, and count every character of each retained answer. Provider usage, cache counters and call timestamps were not retained. Dates inside the synthetic taxpayer facts are not call timestamps.
+`tax_return_generator.py` formats the literal in `tax_return_generation_prompt.py` with `tax_year="2024"` and Python's default `json.dumps(input_data)`. It sends one user message to LiteLLM and saves only `response.choices[0].message.content`. We reconstruct that serialization, including escaped Unicode, and count every character of each saved answer. Provider usage, cache counters and call timestamps were not saved. Dates inside the synthetic taxpayer facts are not call timestamps.
 
 The native configurations are `gemini/gemini-2.5-flash-preview-05-20` and `anthropic/claude-sonnet-4-20250514`, each with source setting `lobotomized`. Gemini receives an enabled thinking object with budget zero; the pinned [LiteLLM 1.72.1 package](https://pypi.org/project/litellm/1.72.1/) maps this to `thinkingBudget: 0` (`vertex_and_google_ai_studio_gemini.py`, `_map_thinking_param`). Claude receives no thinking argument. Thus there is no inferred hidden-reasoning budget to add. No worker tools or helper models are invoked. The expected XML and deterministic 19-line evaluator are evaluation machinery, not part of the model doing the return.
 
-The closed model tokenizers are unavailable here. Counts use the retained [cl100k vocabulary](https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken) as an English/JSON tokenizer proxy, with 32 additional input positions for service framing and one output termination position per call. The answer count includes the full form, blank lines and printed calculation explanations. A ±25% text-length scenario tests the proxy; the framing allowance remains fixed. These are estimated processed tokens, not provider measurements.
+The closed model tokenizers are unavailable here. Counts use the [cl100k vocabulary](https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken) as an English/JSON tokenizer proxy, with 32 additional input positions for service framing and one output termination position per call. The answer count includes the full form, blank lines and printed calculation explanations. A ±25% text-length scenario tests the proxy; the framing allowance remains fixed. These are estimated processed tokens, not provider measurements.
 
 ### Repeated-input cache estimate
 
 `TaxCalculationTestRunner.run_all_tests` traverses model, then case. `_run_single_test` synchronously executes runs 1–4 for that case, with no intentional wait or concurrent interleaving. The README specifies four repeats. This ordering supports closely spaced identical requests, although the actual launch command and timestamps do not survive. [Google's May 8 announcement](https://developers.googleblog.com/gemini-2-5-models-now-support-implicit-caching/) says implicit caching is automatic, favors similar requests close together, and requires at least 1,024 Flash input tokens. Both prompts exceed that threshold.
 
-Central Gemini accounting assumes the first prompt is fresh and **50% expected reuse of the exact prompt on each of runs 2–4**. Average fresh prompt work is `(1 + 3 × 0.5) / 4 = 0.625` of its token count. The 32 framing tokens remain fresh. This partial-reuse assumption is not an observed cache hit rate and does not use Google's billing discount as a FLOP factor. Sensitivities count only the first prompt fresh (0.25), or every prompt fresh (1.0). Reuse of the common instruction prefix from earlier cases could reduce work further; that is not assumed in these bounded four-run calculations. Cached-context attention is omitted by the 2P approximation and added back in `compute_flops` (`research/attention-correction.md`).
+Central Gemini accounting assumes the first prompt is fresh and **50% expected reuse of the exact prompt on each of runs 2–4**. Average fresh prompt work is `(1 + 3 × 0.5) / 4 = 0.625` of its token count. The 32 framing tokens remain fresh. This partial-reuse assumption is not an observed cache hit rate and does not use Google's billing discount as a FLOP factor. Sensitivities count only the first prompt fresh (0.25), or every prompt fresh (1.0). Reuse of the common instruction prefix from earlier cases could reduce work further; that is not assumed in these bounded four-run calculations. Cached-context attention is omitted by the 2P approximation and added back in `compute_flops` ([attention correction](../attention-correction.md)).
 
 Claude's plain string message contains no `cache_control` markers. We count its full prompt on every call. No additional unseen failed calls are invented: the scope is the four persisted results per configuration. Service errors before a saved result are not recoverable from this release.
 
@@ -27,7 +27,7 @@ Claude's plain string message contains no `cache_control` markers. We count its 
 | HOH / Flash | 4,844 | 1,805.5 | 4,866 | 3.8928e14 |
 | HOH / Sonnet 4 | 4,844 | 1,562.25 | 6,439.25 | 1.28785e15 |
 
-Flash's first-only/all-fresh alternatives are 2.309e14/4.8716e14 FLOPs for the single return and 2.4396e14/5.346e14 for HOH. `calculations.json` retains each response, its estimated cache component, all scored amounts and separate tokenizer and parameter sensitivities. These scenarios are not confidence intervals. Compute uses each model's shared `2 × active_parameters` coefficient; context-dependent attention is not separately reconstructed.
+Flash's first-only/all-fresh alternatives are 2.309e14/4.8716e14 FLOPs for the single return and 2.4396e14/5.346e14 for HOH. The calculator's output records each response, its estimated cache component, all scored amounts and separate tokenizer and parameter sensitivities. These scenarios are not confidence intervals. Compute uses each model's shared `2 × active_parameters` coefficient; context-dependent attention is not separately reconstructed.
 
 ## Human time
 
@@ -37,7 +37,7 @@ For the single return, **10 active minutes** allows reading the labeled facts an
 
 For HOH, **18 active minutes**, with an 8–30-minute scenario, allows the same form work plus reviewing two W-2s, resolving five Box 12 codes in the instructions, completing the additional-tax calculation, and checking the no-dependent-claim input. The extra effort is lookup and correct routing of uncommon payroll-tax codes, not difficult arithmetic. A preparer who remembers the codes and has tables open could approach the lower scenario; unfamiliarity with the codes or manual entry/checking of all zero fields motivates the upper one. These are broad practical estimates, not stopwatch subtotals.
 
-The human may use reference documents and a calculator; the model receives neither tool. This concrete difference is flagged. Estimated human timing alone does not create a separate assessment or population flag. “Below” is a judgment that repeated material calculation failures fall below this competent, checked-return target; no 100% observed human success rate is claimed. The paper's deterministic tax-engine baseline is not substituted for human performance.
+The human may use reference documents and a calculator; the model receives neither tool. This concrete difference is flagged `different_inputs_or_tools`. “Below” is a judgment that repeated material calculation failures fall below this competent, checked-return target; no 100% observed human success rate is claimed. The paper's deterministic tax-engine baseline is not substituted for human performance.
 
 ## admin-taxcalc2024-single-w2-flash
 
@@ -67,20 +67,20 @@ The calculator separately joins each numbered output line and reproduces the sou
 
 [Google's May 20 release](https://developers.googleblog.com/gemini-api-io-updates/) identifies the exact `gemini-2.5-flash-preview-05-20` endpoint. The [June 17 announcement](https://developers.googleblog.com/en/gemini-2-5-thinking-model-updates/) says stable Flash has no model changes from that preview. The preview therefore receives its own May 20 registry date but the same shared coefficient as stable Flash.
 
-The [Gemini 2.5 report](https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf) describes sparse MoE without disclosing an active count. The retained [DeepSeek-V3 model card](https://huggingface.co/deepseek-ai/DeepSeek-V3) reports 37B active; the original [Mixtral 8x22B announcement](https://mistral.ai/news/mixtral-8x22b/) reports 39B. Rounding this efficient-MoE peer scale to 40B supplies the existing Flash prior, not a discovered Gemini dimension. The broad parameter scenario is 10B–150B.
+The [Gemini 2.5 report](https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf) describes sparse MoE without disclosing an active count. The [DeepSeek-V3 model card](https://huggingface.co/deepseek-ai/DeepSeek-V3) reports 37B active; the original [Mixtral 8x22B announcement](https://mistral.ai/news/mixtral-8x22b/) reports 39B. Rounding this efficient-MoE peer scale to 40B supplies the existing Flash prior, not a discovered Gemini dimension. The broad parameter scenario is 10B–150B.
 
-[Anthropic released Sonnet 4 on May 22](https://www.anthropic.com/news/claude-4); the `20250514` API snapshot suffix is not its public-release date. Its unchanged shared 100B estimate transfers an original [Sonnet 4.5 throughput analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus), whose FP8 estimate is 97.6B–109.8B, to Sonnet 4. That later-family estimate is conditional on serving assumptions and does not disclose Sonnet 4's architecture. Retain the shared 50B–200B scenario.
+[Anthropic released Sonnet 4 on May 22](https://www.anthropic.com/news/claude-4); the `20250514` API snapshot suffix is not its public-release date. Its shared 100B estimate transfers an original [Sonnet 4.5 throughput analysis](https://unexcitedneurons.substack.com/p/estimating-the-size-of-claude-opus), whose FP8 estimate is 97.6B–109.8B, to Sonnet 4. That later-family estimate is conditional on serving assumptions and does not disclose Sonnet 4's architecture. The shared scenario is 50B–200B.
 
 ## Reproduction
 
-Python 3.10+ and `tiktoken` are required. All vocabulary ranks and study inputs are local; the command makes no API calls and does not import the original benchmark or LiteLLM. From any directory, supply explicit paths:
+Python 3.10+ and `tiktoken` are required. The command makes no API calls and does not import the original benchmark or LiteLLM. SOURCE_DIRECTORY holds the 48 selected repository files at the pinned commit and the cl100k vocabulary:
 
 ```sh
-python3 -B /path/to/research/taxcalcbench/recompute.py \
-  --sources /path/to/sources/taxcalcbench \
-  --models /path/to/research/taxcalcbench/model-inputs.csv \
-  --assumptions /path/to/research/taxcalcbench/assumptions.json \
-  --output /path/to/new-taxcalc-replay.json
+python3 -B research/taxcalcbench/recompute.py \
+  --sources SOURCE_DIRECTORY \
+  --models research/taxcalcbench/model-inputs.csv \
+  --assumptions research/taxcalcbench/assumptions.json \
+  --output NEW_JSON
 ```
 
-The frozen model input file preserves the reviewed calculation independently of future registry revisions. The output must be new and outside the source directory. Source hashes and original Git blobs are checked before arithmetic; the script then reconstructs prompts, retokenizes all answers, recomputes source scores and checks the two tax calculations against the original XML.
+`model-inputs.csv` fixes the model coefficients used here. The output must be new and outside the source directory. Source hashes and original Git blobs are checked before arithmetic; the script then reconstructs prompts, retokenizes all answers, recomputes source scores and checks the two tax calculations against the original XML.

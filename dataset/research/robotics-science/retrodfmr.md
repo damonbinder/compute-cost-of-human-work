@@ -2,7 +2,7 @@
 
 ## sci-retrosynth-llm
 
-The assigned source is [the original July 2025 RetroDFM-R paper](https://arxiv.org/html/2507.17448v1), not a GPT-5 study. Preserve the task ID and correct the model identity. The original PDF and extracted text are retained under `agent-work/sources/retrodfmr-v1.*`.
+The source is [the original July 2025 RetroDFM-R paper](https://arxiv.org/html/2507.17448v1).
 
 Define the work as one first-pass, single-step proposal for the product in Figure 2B: a heteroaromatic biaryl bearing a protected aminopyrrolidine substituent. Given its SMILES, produce precursor SMILES and a short explanation considering alternative disconnections, then select one. Stop at this proposal; exclude literature verification, experimental conditions optimization, multistep route development and laboratory synthesis. This matches the actual displayed output's scope and specificity.
 
@@ -10,13 +10,13 @@ Define the work as one first-pass, single-step proposal for the product in Figur
 
 Section 3.3 identifies a dense Llama-3-8B architecture, initialized from ChemDFM-v1.5: 32 layers, width 4096, feed-forward width 14336, eight K/V heads and 32 query heads. Use the reported nominal 8B size, giving 16 billion FLOPs per processed token. This is the shared two-active-parameters approximation, not a hardware runtime conversion.
 
-The original paper does not provide per-example token usage or an unabridged machine-readable rollout. Figure 2B is a concrete workload anchor: the displayed rationale has 191 whitespace-delimited words and 1,490 normalized characters, excluding the SMILES and molecule diagrams. These counts are retained in `research/retrodfmr-example-counts.json`. Chemical terminology, punctuation and hyphenated identifiers make a generic words-to-tokens rule optimistic. At an assumed 3.5 characters/token it is about 426 tokens; round to 450. Allow 100 tokens for the precursor strings, answer tags and termination, and 150 for the product SMILES, instruction and chat framing. Thus estimate **700 processed tokens**, including prompt and generated reasoning exactly once.
+The original paper does not provide per-example token usage or an unabridged machine-readable rollout. Figure 2B is a concrete workload anchor: the displayed rationale has 191 whitespace-delimited words and 1,490 normalized characters, excluding the SMILES and molecule diagrams. Chemical terminology, punctuation and hyphenated identifiers make a generic words-to-tokens rule optimistic. At an assumed 3.5 characters/token it is about 426 tokens; round to 450. Allow 100 tokens for the precursor strings, answer tags and termination, and 150 for the product SMILES, instruction and chat framing. Thus estimate **700 processed tokens**, including prompt and generated reasoning exactly once.
 
-**Compute = 700 × 16,000,000,000 = 11,200,000,000,000 FLOPs.** A 500–1,200-token range allows for formatting, an abbreviated printed rationale or different prompt framing; the central value represents one generation comparable to the displayed example. It is not the total search budget that selected a favorable figure example.
+The parameter term is 700 × 16,000,000,000 = 1.12e13 FLOPs, and the attention term of [the attention correction](../attention-correction.md), 0.013 of it, brings **compute to 1.1345e13 FLOPs**. A 500–1,200-token range allows for formatting, an abbreviated printed rationale or different prompt framing; the central value represents one generation comparable to the displayed example. It is not the total search budget that selected a favorable figure example.
 
 Use no repeated sampling, rooted-SMILES augmentation or answer beam search. The paper separately evaluates single predictions without those augmentations (Table 1, 59% exact match); its 65% headline belongs to augmented inference. Neither aggregate score is needed to establish a measured success probability for this particular proposal. The task is an illustrative one-generation reconstruction, not a claim that the displayed selected example was generated with no preceding rejected samples. The inference-only work excludes distillation teachers used during training and forward-synthesis models used as evaluators.
 
-The authors' public repository, freshly cloned in `agent-work/sources/retrodfm-r`, has an initial release on 2026-08-25 and subsequently revised model and evaluation details. Full history was inspected. It does not establish the exact original-v1 checkpoint release or justify importing its settings into the 2025 reconstruction. Leave model release date blank.
+The authors' public repository has an initial release on 2026-08-25 and subsequently revised model and evaluation details. It does not establish the exact original-v1 checkpoint release or justify importing its settings into the 2025 reconstruction. Leave model release date blank.
 
 ## Human work at comparable quality
 

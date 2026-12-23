@@ -1,12 +1,8 @@
 # Learning Go: one AlphaGo Zero 40-day run
 
-*Last revised 2026-09-14 17:07.*
-
-*Label note, 2026-09-15: `far_above` was merged into `above` across the dataset (Damon's ruling that day), so rows this note calls `far_above` carry `above` in `points.csv`. The reasoning below is unchanged.*
-
 ## game-go-alphagozero-40day-training
 
-This is a **non-parity learning comparison**. The AI begins with random weights and finishes above world-class human strength. The human baseline is a selected eventual top professional learning from beginner to the strongest rung a person occupies. Different final performance is represented as `far_above`; the row does not imply that humans can learn to match AlphaGo Zero. Learning the same game at unequal final strengths is a useful imperfect observation under the current columns, provided analyses do not treat it as parity compute.
+This is a **non-parity learning comparison**. The AI begins with random weights and finishes above world-class human strength. The human baseline is a selected eventual top professional learning from beginner to the strongest rung a person occupies. Different final performance is represented as `above`; the row does not imply that humans can learn to match AlphaGo Zero. Analyses should not treat it as parity compute.
 
 `human_skill=world_class` identifies the retrospectively selected learner population, not their ability at the beginning. The learner starts as a beginner. This is not an ordinary-child forecast or a success probability for intensive training.
 
@@ -39,7 +35,7 @@ Assume one fresh neural evaluation per simulation. Ordinary tree reuse does not 
 | Weight updates |3.1M×2048positions×3×forward|6.3321795237e20|
 | Total |Sum|**4.0940524788e23**|
 
-The evaluator assumes every1000-update checkpoint receives the reported400games; asynchronous skipping is not reported. Shared-policy updates are already included by the reported update count. Source records do not provide a measured training-game-length distribution or actual unique neural-call count. `derived_assumed_inputs` is therefore essential. The workload is reconstructed from this run’s quantities, with source-informed move-length assumptions; it is not another model’s generic training cost.
+The evaluator assumes every1000-update checkpoint receives the reported400games; asynchronous skipping is not reported. Shared-policy updates are already included by the reported update count. Source records do not provide a measured training-game-length distribution or actual unique neural-call count, so the method is `derived_assumed_inputs`. The workload is reconstructed from this run’s quantities, with source-informed move-length assumptions; it is not another model’s generic training cost.
 
 ## Human active learning time
 
@@ -55,7 +51,7 @@ beats AlphaGo Master 89/100; Master had beaten leading professionals 60/60. No
 human holds that rating — the strongest human on the same scale sits about 1,500
 Elo below it — so the human side is charged to the highest rung a person
 occupies, top-professional strength, the level of the players Master beat. The
-row stays `far_above` and asserts no parity.
+row is `above` and asserts no parity.
 
 ### Span times rate
 
@@ -81,8 +77,8 @@ narration before the Kwon interview, recalls 9 am to 9 pm seven days a week.
 Eight of those eleven hours are charged as active Go, the residential day also
 carrying meals, rest and the evening, over 300 days a year from dojang entry at
 about 9. The years before the dojang take 2 hours a day, the rate at which a
-child works through problems set at home. Documentary text was inspected through
-a transcript carrier, not independently watched.
+child works through problems set at home. The documentary was read through a
+transcript.
 
 | Phase | Active work | Hours |
 |---|---|---:|
@@ -96,35 +92,21 @@ hours the total is 26,000 and 46,000 hours. The figure is conditional on
 exceptional eventual attainment. Formal instruction and human opponents differ
 from AI self-play, recorded as `different_inputs_or_tools`.
 
-`human_time_evidence` is `llm_estimate_from_data`: the span is a measured
-duration for a cohort of 23 professionals and the rate is read off a documented
-programme day, with no timing of anyone to a Go rating. The donor sample is
-those 23 professionals.
-
-### Superseded: 22,000 hours
-
-The first version of this row built the same pathway from Lee Sedol's biography
-alone — 4 years × 300 days × 1 hour to age 9, 3 years × 330 days × 8 hours to
-12, and 7 years × 300 days × 6 hours to 19, for 21,720 hours rounded to 22,000,
-or 79,200,000 seconds — and carried `llm_estimate_judgment` with a
-12,000–35,000-hour pathway sensitivity. It is superseded on two counts: the
-daily rates were chosen to deduct from the documented school schedules by
-judgment rather than read off them, and the span rested on one player rather
-than on a measured cohort. The new figure is 55% higher and sits at the top of
-the old sensitivity band.
+The span is a measured duration for a cohort of 23 professionals and the rate is
+read off a documented program day, with no timing of anyone to a Go rating.
 
 ## Performance
 
-The final network with search beat AlphaGo Master 89/100. Master had previously won 60/60 against leading professionals. Master lost no game to the professionals it played, so this indirect comparison supports `far_above` relative to top-professional human strength; it does not measure a direct Zero-versus-Lee series. The endpoint contests and opponents differ, recorded as `different_assessment`. The network’s greedy policy alone is not the playing agent used for this comparison; the learned network is deployed with search.
+The final network with search beat AlphaGo Master 89/100. Master had previously won 60/60 against leading professionals. Master lost no game to the professionals it played, so this indirect comparison supports `above` relative to top-professional human strength; it does not measure a direct Zero-versus-Lee series. The endpoint contests and opponents differ, recorded as `different_assessment`. The network’s greedy policy alone is not the playing agent used for this comparison; the learned network is deployed with search.
 
 ## Reproduction
 
-Standard-library Python 3. Run from the published dataset with a new output file:
+Standard-library Python 3. Run from the dataset folder with a new output file, where SOURCE_DIRECTORY holds the paper's supplementary SGFs:
 
 ```sh
 python3 -B research/alphago-training/recompute.py \
-  --sources agent-work/sources/alphago-training \
-  --output /tmp/alphago-training-recomputed.json
+  --sources SOURCE_DIRECTORY \
+  --output NEW_JSON
 ```
 
-The script reads original SGFs, checks retained-source hashes and emits architecture components and workload scenarios. It does not run Go software or training. Original PDF/ZIP are retained; human sources whose direct download returned 403 have precise locators and paraphrased web-read evidence in `agent-work/sources/alphago-training/web-evidence.json`. The source-game mapping and all alternative totals are in `calculations.json`.
+The script reads original SGFs, checks source hashes and emits architecture components, the source-game mapping and all workload scenarios. It does not run Go software or training.

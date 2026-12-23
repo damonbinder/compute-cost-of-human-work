@@ -2,6 +2,12 @@
 """Recompute compute_flops, attention_context, attention_ratio and the bar on
 the 283 METR source_total rows from METR's own per-run billing.
 
+SUPERSEDED for the points.csv values on 2026-12-22 by metr_caching.py, which
+credits caching under the owner's ruling that a row's compute is what the task
+costs run sensibly. Writing with this script would restore P = C, so it now
+refuses to write; --audit still reprints the billing table that
+cache-accounting.md reads, and --dry-run still prints the September figures.
+
 The dataset measures compute as actually run. METR's `generation_cost` field,
 divided by `tokens_count`, gives a billed price per counted token that the
 vendor rate cards turn into a bound on the share of counted positions that took
@@ -48,7 +54,7 @@ BETA = 0.3191           # output share of new tokens, Terminal-Bench 2.1 median
 
 # Per-alias processed fraction, as determined. Caching is a fact about the run,
 # not an uncertainty: either the scaffold cached or it did not, and the billing
-# says which. Damon ruled on 2026-09-16 that the determination is committed to
+# says which. The determination is committed to
 # and carries no band, so `f` is 1 everywhere and nothing here enters the range.
 # `basis` records how each alias was settled.
 #
@@ -87,6 +93,9 @@ RATE_CARDS = {
     "GPT-4 0314": (60.00, None, 120.00),   # the 32K tier, which the billing fits
     "GPT-4 Turbo": (10.00, None, 30.00),
     "gpt-3.5-turbo-instruct": (1.50, None, 2.00),
+    # GPT-4o: about 80% of its TH1.0 HCAST runs bill at 5.1-6.1 per million counted
+    # tokens, the 5.00/15.00 gpt-4o-2024-05-13 card; this later card fits only the
+    # roughly 10% at 1.7-2.6 (see cache-accounting.md and metr_caching.py).
     "GPT-4o": (2.50, 1.25, 10.00),
     "o1": (15.00, 7.50, 60.00),
     "o1-preview": (15.00, 7.50, 60.00),
@@ -251,6 +260,8 @@ def main():
     if args.audit:
         audit()
         return
+    if not args.dry_run:
+        sys.exit("superseded by metr_caching.py; run with --audit or --dry-run")
 
     _, models = read_csv(DATASET / "models.csv")
     pfields, points = read_csv(DATASET / "points.csv")

@@ -1,8 +1,5 @@
 # GPT-6 Astra completing the Factorio base game
 
-*Created 2026-09-13 10:03.*
-*Last revised 2026-09-13 13:35, re-running the inversion at the ruled 300B GPT-6 Astra prior. Change log in `candidates/factorio-astra/REVISION.md`.*
-
 ## Summary
 
 One GPT-6 Astra run driven through Codex `/goal` by the operator Mira played the
@@ -15,7 +12,7 @@ planned; a GPT-5.6 Luna worker at medium effort executed scripts as a subagent.
 **No token counters, logs or replay have been published.** The only compute
 evidence is the operator's statement that "At API pricing, logs indicate it
 would've cost about $4500". This row therefore inverts a dollar figure, which
-Damon has ruled acceptable provided the conversion is explicit. The conversion
+is acceptable provided the conversion is explicit. The conversion
 runs through OpenAI's list prices at the run date and the structure of the one
 contemporaneous run of the same model that did publish counters, the cozyblaze
 Portal run, whose own cost reconstruction reproduces its overlay's $571.33
@@ -28,7 +25,7 @@ mean cached prefix and its 25.58 seconds per call instead, and letting α fall o
 at **13.64**, gives 8.1592e19. Both are defensible transfers of the same donor.
 **The central is their geometric mean, 5.5170e19 FLOPs at α = 28.63**, reported
 as the inversion at that single α so tokens, positions and FLOPs stay consistent.
-Following the accepted Portal row, the donor's 36.19% image share of billed units
+Following the Portal row, the donor's 36.19% image share of billed units
 is carried too, so `tokens` is the **120,493,163 text-token** remainder and the
 56,936,361 image patch positions are charged in `compute_flops`.
 
@@ -42,12 +39,12 @@ Four things move the number, in descending order.
    **3.7e19 to 8.2e19**, and the central is the geometric mean of its two ends,
    not a point estimate with error bars. The α sweep is the same axis seen
    another way: α = 25 gives 5.99e19 and α = 100 gives 2.17e19.
-2. **The 300B active-parameter prior is not an OpenAI disclosure.** The ruled
+2. **The 300B active-parameter prior is not an OpenAI disclosure.** The
    100–600B range moves the result to 1.93e19–1.09e20.
 3. **Cached-context attention is one-sided upward.** At this run's prefix
    lengths this note's own scenario puts it at **4.58e19 to 2.05e20** on top of
    the parameter-only value, quantified in [Compute scenarios](#compute-scenarios);
-   `research/attention-correction.md` has since folded the term into
+   [attention correction](attention-correction.md) folds the term into
    `compute_flops`.
 4. **The Astra/Luna cost split is a judgment.** It barely registers now: Luna is
    roughly 48 times cheaper per billed unit and 37.5 times smaller per token, so
@@ -56,10 +53,8 @@ Four things move the number, in descending order.
 
 ## Shared evidence
 
-Everything below comes from `agent-work/sources/factorio-astra/`, whose `MANIFEST.md` lists
-each file, its URL and its retrieval time. The tweets were read through
-`api.fxtwitter.com`, the images pulled from `pbs.twimg.com` at `name=orig` and
-read directly here rather than through anyone's description.
+The tweets were read through `api.fxtwitter.com` and the images at full
+resolution from `pbs.twimg.com` (`name=orig`).
 
 ### The run and its work unit
 
@@ -78,9 +73,7 @@ probably be 50x cheaper by offloading more to Luna and providing some standard
 scripts for common tasks. My next test might be Astra coaching Muse Spark or Qwen
 3.8 27B into solving a random seed, now that we have successful logs to review."
 
-The attached screenshot, retained as
-`victory-screenshot-2098343807410712814.jpg` and read here, is Factorio's
-victory dialog: title **Victory!**, **Time played: 43:40:46**, body
+The attached screenshot is Factorio's victory dialog: title **Victory!**, **Time played: 43:40:46**, body
 "Congratulations! You have beaten the game by launching a rocket into space!",
 buttons Finish / Save replay / Credits / Continue. The debug overlay behind it
 reads `Resolution: 1280X800`, `Entities Total: 133730, Active: 5892`, and the
@@ -134,8 +127,7 @@ figures from the same tweet and adds nothing independent.
 
 Not published, as of 13 September 2026: any token counter, any per-model split,
 any call count, the logs (the operator says "we have successful logs to review",
-so they exist privately), and the promised YouTube replay video. I checked for a
-follow-up and found none.
+so they exist privately), and the promised YouTube replay video.
 
 ### The harness
 
@@ -155,8 +147,7 @@ which is the only direct visual evidence that enemies were enabled. All four
 carry the same `Resolution: 1280X800` debug overlay.
 
 The agent's own notes page
-(`https://x.com/_Mira___Mira_/status/2097676806732370049`, retained as
-`astra-notes-2097676806732370049.png` and read here) is a wall of compressed
+(`https://x.com/_Mira___Mira_/status/2097676806732370049`) is a wall of compressed
 shorthand with four visible timestamps on 9 September at 12:45Z, 12:49Z, 13:00Z
 and 13:11Z. What it establishes about the harness, rather than about Factorio:
 artifacts are written to a `.runtime/` directory as `.lua`, `.json` and `.jpg`
@@ -166,20 +157,18 @@ screenshot channel is handed between root and worker ("ownership explicitly
 handed native_image_guide; no rootnative while worker active"); some steps
 explicitly involve no image ("No image/native involved"); and the agent tracks
 blueprint SHA hashes, tick numbers and production rates in text. It is
-corroboration that the run was long and real. It is not compute evidence, and I
-have not tried to turn its four timestamps into a call rate.
+corroboration that the run was long and real. It is not compute evidence: four
+entries over 26 minutes on one day are not a call rate.
 
 ## Compute
 
 The arithmetic is reproduced by
-`research/factorio-astra/compute_factorio_astra.py`, whose output is retained at
-`agent-work/derived/factorio-astra/calculations.json`. Model records and their parameter
+`research/factorio-astra/compute_factorio_astra.py`. Model records and their parameter
 priors are in [Model records](#model-records).
 
 ### Prices at the run date
 
-From the two first-party OpenAI model pages, retrieved 13 September 2026 and
-transcribed into `agent-work/sources/factorio-astra/openai-list-prices-2026-09-13.json`.
+From the two first-party OpenAI model pages, retrieved 13 September 2026.
 USD per million text tokens.
 
 | Model | Input | Cached input | Cache write | Output |
@@ -194,8 +183,7 @@ Neither price changed between the run and the retrieval: the API changelog
 records Astra's release on 3 September and Luna's last price change on 30 July,
 when Luna fell 80% to these rates. Three of the four Astra figures and three of
 the four Luna figures are printed on the pages; **Luna's $0.25 cache write is
-derived from the 1.25x rule rather than transcribed**, and the retained file now
-says so. It is unused, because cache creation is held at zero.
+derived from the 1.25x rule rather than transcribed.** It is unused, because cache creation is held at zero.
 
 ### Why the cost has to be inverted, and how
 
@@ -205,9 +193,9 @@ justify its conversion. Here the conversion is exact in one direction—the
 operator's $4,500 is a linear function of four token counts—and the problem is
 that four unknowns cannot be recovered from one number without structure.
 
-The structure comes from the dataset's own billed-unit convention. Under COLUMNS
-`params_tokens`, known cache reads are removed from the parameter-multiplication
-term and fresh input, cache creation and output are retained. Write:
+The structure comes from the dataset's own billed-unit convention: known cache
+reads are removed from the parameter-multiplication term and fresh input, cache
+creation and output are kept. Write:
 
 - `B` = billed units = fresh input + cache creation + output, the quantity the
   row actually needs;
@@ -235,10 +223,9 @@ An agent that re-reads a 128,000-token prefix to add 2,500 new tokens has α ≈
 
 The one contemporaneous run that published counters is the cozyblaze Portal
 agent: the same model, eleven days earlier, also driven through Codex, also a
-long-horizon game agent taking screenshots. Its `evidence/summary.json` is
-retained at `agent-work/sources/portal-astra/summary.json` and is an input to this script,
-as is the accepted row's `agent-work/derived/portal-astra/calculations.json` for the image
-split.
+long-horizon game agent taking screenshots. Its published `evidence/summary.json`
+is an input to this script, as is the Portal calculation from
+`research/portal-astra/compute_portal_astra.py` for the image split.
 
 ```
 input 433,210,793  (cached 426,415,104)   cache write 0   output 1,598,341
@@ -266,8 +253,8 @@ which 127,784 cached; 2,036 fresh input and 479 output; 2,515 billed units;
 
 ### Two transfers, not one
 
-The first submission carried α across and stopped there. That is one of two
-defensible transfers of this donor, and it is the lower one.
+Carrying α across is one of two defensible transfers of this donor, and it gives
+the lower value.
 
 **The mean prefix is better founded than α.** A thread that grows to a window cap
 and compacts back to a floor has a mean prefix of `(floor + cap) / 2`, which
@@ -299,11 +286,11 @@ carries more text than a Portal turn—Lua scripts, entity dumps, blueprint
 strings and a growing notes file against Portal's screenshot and position
 readout—which lowers α and raises the total. And the Factorio loop unpauses the
 game and waits for scripts to execute in real time, which lengthens the per-call
-wall clock; at a pinned prefix a longer call means fewer calls, more dollars per
+wall clock; at a fixed prefix a longer call means fewer calls, more dollars per
 call, and therefore a *larger* turn and a *lower* α, which also raises the total.
-The first submission said this second argument pointed to higher α. That was
-wrong: it only does so if the mean prefix is allowed to rise with the call
-length, and the mean prefix is the one quantity the shared window pins.
+The argument would point to higher α only if the mean prefix were allowed to rise
+with the call length, and the mean prefix is the one quantity the shared window
+fixes.
 
 There is a real argument on the other side. The donor ran at
 `reasoning_effort = max` and this run's effort is not stated, so a faster cadence
@@ -311,7 +298,7 @@ is expected if the effort was lower, and the operator's one instruction optimize
 for "speed/efficiency". A 20-second cadence at the lower-bound wall clock gives
 α = 22.3 and 6.3993e19, still above the cost branch. That argument supports the
 cost branch; it does not make the cost branch the middle of the band, which is
-why the central moved.
+why the central is the geometric mean.
 
 ### The Astra and Luna split
 
@@ -331,11 +318,11 @@ $0.39 per million billed units, would consume tens of millions of units for tens
 of dollars, which is the same order as $90.
 
 What matters is that this choice is nearly irrelevant to the FLOP total while
-being decisive for the token total, and the 300B ruling widened that gap. At the
+being decisive for the token total. At the
 central α, Luna costs $0.963 per million billed units against Astra's $46.25, so
 $90 buys it 93,457,442 units—about as many as Astra gets for $4,410. But Luna's
 coefficient is 1.6e10 FLOPs per token against Astra's 6e11, so those tokens
-contribute 2.5% of total FLOPs, down from 7.3% at the old prior. Across the 0–10%
+contribute 2.5% of total FLOPs. Across the 0–10%
 range the token count moves by a factor of six while total FLOPs move −1% to +2%.
 A reader who cares about FLOPs can ignore the split; a reader who quotes the
 `tokens` field cannot.
@@ -346,9 +333,9 @@ tokens for the same money and raise the total 2%.
 
 ### Images
 
-Following the accepted `game-portal-gpt6astra` row, the donor's image share of
+Following the `game-portal-gpt6astra` row, the donor's image share of
 billed units is transferred alongside its cache structure rather than left
-undifferentiated. The donor's numbers, from `agent-work/derived/portal-astra/calculations.json`:
+undifferentiated. The donor's numbers, from the Portal calculation:
 3,037,392 billable image units out of 8,394,030 billed units is a **36.185%
 image share**, and 2,531,160 patch positions against those billable units is
 **0.8333 positions per billable unit**, the reciprocal of the 1.2 billing
@@ -362,14 +349,13 @@ and `tokens` is the 63.815% text remainder. At the central that is
 **120,493,163 text tokens** and **56,936,361 image patch positions**, and
 `compute_flops` multiplies each model's positions by its own coefficient. At the
 cost-transfer α the same arithmetic gives Astra 2.33e7 billable image units,
-4.11e7 text tokens and 1.94e7 patch positions, which reproduces the review's
-figures.
+4.11e7 text tokens and 1.94e7 patch positions.
 
 This run's own screenshots are 1280x800, not the donor's mostly 1280x720:
 `ceil(1280/32) * ceil(800/32) = 40 * 25 = 1,000` patches and, at the 1.2
 multiplier, 1,200 billable units each.
 
-**The transferred share is probably too high, and the note should say so.** The
+**The transferred share is probably too high.** The
 donor's image share is large precisely because its text turns were small—one
 screenshot and a position readout per call against 2,515 billed units. A Factorio
 turn carrying Lua scripts and entity dumps has more text per screenshot. Read
@@ -379,7 +365,7 @@ of the lower-bound wall clock, against the donor's one per 26.2 seconds. That is
 a strain. The direction is benign and bounded: a lower image share raises both
 the text count and the position count, and the limit at zero image share is the
 `No image share separated` scenario at 1.06 times the central. The share is
-transferred anyway because consistency with the accepted Portal row is the
+transferred anyway because consistency with the Portal row is the
 default and the whole effect is 6%.
 
 The alternative of separating images out of Astra's units only, leaving the
@@ -399,19 +385,19 @@ tokens (text)      = 0.63815 * 188,816,796 = 120,493,163
 patch positions    = 0.30154 * 188,816,796 =  56,936,361
 Astra positions    = 0.93969 * 95,359,354  =  89,608,367
 Luna  positions    = 0.93969 * 93,457,442  =  87,821,156
-compute_flops = 89,608,367 * 6e11 + 87,821,156 * 1.6e10
-              = 5.37650e19 + 1.40514e18
-              = 5.517015877342947e19
+parameter term = 89,608,367 * 6e11 + 87,821,156 * 1.6e10
+               = 5.37650e19 + 1.40514e18
+               = 5.517015877342947e19
 ```
 
+This is the parameter term; `compute_flops`, 1.4147e20, also carries the cached-context
+attention term from [attention correction](attention-correction.md).
 `compute_method` is `operation_count`, and `tokens_accounting` is
-`input_cache_creation_output`, both following the accepted Portal row: the
+`input_cache_creation_output`, both following the Portal row: the
 multiplied position count is not the CSV `tokens` field, because text tokens
-exclude the image workload, which is charged separately. The first submission
-used `params_tokens` and `source_total`; the review was right that there is no
-source total to speak of, since the operator published no counter and the
-quantity is constructed here to exactly the
-`fresh input + cache creation + output` definition.
+exclude the image workload, which is charged separately. There is no source
+total, since the operator published no counter and the quantity is constructed
+here to exactly the `fresh input + cache creation + output` definition.
 
 `compute_evidence` is `derived_assumed_inputs`: the workload magnitude is set by
 this run's own logged spend, and only the mix that converts it is assumed. It is
@@ -419,10 +405,8 @@ not `transferred_workload`, which COLUMNS reserves for a workload borrowed from
 another task or a collection average; the $4,500 belongs to this work unit, and
 COLUMNS routes "estimating this task's workload from its own quantities or
 constraints" to `derived_assumed_inputs`. The donor here is external—a
-different game, harness and operator—which is a weaker relationship than the
-`collection-work/DECISIONS.md` precedent for response-length calibration inside
-one benchmark, and the classification rests on the $4,500 being this run's own
-quantity rather than on that precedent.
+different game, harness and operator—and the classification rests on the $4,500
+being this run's own quantity.
 
 ### Turn-structure cross-check
 
@@ -440,9 +424,8 @@ the lower-bound 385,200 seconds, so every cadence figure is a lower bound.
 | 200,000 | 5,000 | 39.2 | 141,600 | 15,526 | ≥24.8 |
 | 200,000 | 9,368 | 20.5 | 141,600 | 12,338 | ≥31.2 |
 
-The first submission's grid also carried a 258,400-token mean prefix. Those cells
-are dropped: 258,400 is the window, and a mean equal to the cap is unattainable
-for any thread that compacts. The 200,000 rows are kept but are weak for the same
+The grid has no 258,400-token mean prefix: 258,400 is the window, and a mean
+equal to the cap is unattainable for any thread that compacts. The 200,000 rows are kept but are weak for the same
 reason—they need a post-compaction floor of 141,600 tokens against the donor's
 implied 1,241—and no claim is made that the central sits in the middle of a
 band built on them. Restricted to the measured prefix, the central's 4,463 billed
@@ -462,8 +445,8 @@ multiplied by list prices, which is the inverse of what this row computes.
 
 ### Compute scenarios
 
-One-at-a-time, all judgmental rather than confidence intervals. Retained in
-`agent-work/derived/factorio-astra/calculations.json`.
+One-at-a-time, all judgmental rather than confidence intervals.
+`compute_factorio_astra.py` writes them.
 
 | Scenario | Text tokens | FLOPs | Ratio to central |
 |---|---:|---:|---:|
@@ -497,7 +480,7 @@ One-at-a-time, all judgmental rather than confidence intervals. Retained in
 Notes on the bounding rows. **α = 0** is the no-caching case: every prefix token
 charged fresh, so the billed total is everything the model saw. **Fast mode** and
 **long-context** are the two price-tier risks in the same direction: both model
-pages price Fast mode at 2x the applicable rates, and the accepted Portal note
+pages price Fast mode at 2x the applicable rates, and the Portal note
 records that the donor session switched into Fast mode partway, so a run that
 used it bought half as many tokens per dollar. Neither touches α, which comes
 from counters. **The arithmetic ceiling** spends the whole $4,500 on fresh input
@@ -508,23 +491,24 @@ but nothing at standard-tier prices can exceed 450,000,000 billed units, so
 **A plain statement of the range.** On the structural-transfer axis—which donor
 quantity is carried across—the row runs from **3.7e19 to 8.2e19**, and the
 central is the geometric mean of those two ends. The active-parameter prior is a
-separate axis: the ruled 100–600B range multiplies by 0.35 to 1.97, giving
+separate axis: the 100–600B range multiplies by 0.35 to 1.97, giving
 **1.9e19 to 1.1e20** overall. The price-tier risks (Fast mode, long context) take
 roughly half off; the hard floor under the discriminated naive-pricing reading is
 4.9e18 and the hard ceiling is 2.5e20.
 
 ### Cached-context attention
 
-Per `collection-work/DECISIONS.md`, `compute_flops` stays on the dataset-wide
-`2 * active_parameters` convention, which prices projection and feedforward
+The `2 * active_parameters` convention prices projection and feedforward
 matrices and nothing else. For a run that appends essentially every position
-after a six-figure prefix, that omission is large and one-sided: it can only
-understate.
+after a six-figure prefix, the attention it omits is large and one-sided;
+`compute_flops` carries it by the recipe in
+[attention correction](attention-correction.md), and the table below is this
+note's own bracket for it.
 
 Attention FLOPs per appended position are `4 * layers * d_model *
 context_positions`, counting the QK and attention-value products at two
-operations per multiply-add. This is the recipe `dataset/research/ruler/ruler.md`
-uses and that `research/portal-astra.md` reproduced against it. Applied to
+operations per multiply-add. This is the recipe [the RULER note](ruler/ruler.md)
+uses and [the Portal note](portal-astra.md) reproduces. Applied to
 Astra's 89,608,367 appended positions at the central:
 
 | Assumed shape | Dense-equivalent parameters | 4·L·d | Prefix 130,000 | Prefix 258,400 |
@@ -535,11 +519,9 @@ Astra's 89,608,367 appended positions at the central:
 
 The layer counts and widths are not free: each is checked against the standard
 block's `12 * layers * d_model^2` dense-equivalent parameter count, and the three
-bracket the ruled 300B active prior at 145B, 309B and 489B. The shapes moved with
-the prior at this revision; Astra's architecture is not disclosed. A full
-operation count including cached-context attention would land at roughly
-**1.0e20 to 2.6e20**—1.8x to 4.7x the parameter-only value, and larger than every
-other scenario except the arithmetic ceiling. Luna's attention is left out; at
+bracket the 300B active prior at 145B, 309B and 489B. Astra's architecture is
+not disclosed. Including cached-context attention puts the total at roughly
+**1.0e20 to 2.6e20**—1.8x to 4.7x the parameter-only value. Luna's attention is left out; at
 nano scale over a worker's shorter contexts it is a percent-level term inside a
 term that is already only 2.5% of the total.
 
@@ -547,8 +529,7 @@ term that is already only 2.5% of the total.
 
 HowLongToBeat's Factorio page (`https://howlongtobeat.com/game/17455`, retrieved
 2026-09-13), parsed from the page's embedded `__NEXT_DATA__` rather than its
-rounded display strings. The whole payload is retained alongside the extracted
-fields.
+rounded display strings.
 
 | Statistic | Seconds | Polled |
 |---|---:|---:|
@@ -562,7 +543,7 @@ fields.
 | All styles, average | 319370 | 443 |
 
 **Value used: 201,181 seconds, the arithmetic mean of 279 main-story
-completions.** COLUMNS prefers the arithmetic mean where the source offers one,
+completions.** The dataset prefers the arithmetic mean where the source offers one,
 so the mean is used rather than the 180,000-second median or the 190,591-second
 headline. The same field choice was made for the Portal row, so the two are
 comparable.
@@ -570,19 +551,11 @@ comparable.
 - `human_skill` is `typical`. HowLongToBeat's submitters are self-selected people
   who play and log games. They are not selected for skill at Factorio, and they
   are not novices at games in general.
-- `human_time_scope` is `task_performance` and `human_time_evidence` is
-  `task_timings`: recorded timings for the stated task and population,
-  aggregated by the source.
-- `human_time_method` is `other_calculation`. The source averaged raw
-  observations, which is arithmetic on recorded timings rather than a
-  judgment-based estimate. `reported` is reserved for a single recorded timing
-  taken directly in seconds.
-- `human_time_subset` is `successful` with `human_attempts` 279. Main-story times
-  come only from players who finished. This is a selection rule, not a human
+- Main-story times come only from the 279 players who finished. This is a selection rule, not a human
   success rate: the same page lists 1,806 users who completed the game against
   613 who retired it.
 
-Limitations worth stating, and this baseline is weaker than Portal's.
+This baseline is weaker than Portal's.
 
 - The sample is 279, not Portal's 8,059, and Factorio's times are self-reported
   for a game that runs tens of hours, so recall is coarse.
@@ -591,8 +564,7 @@ Limitations worth stating, and this baseline is weaker than Portal's.
   rocket launch, and the victory dialog says so, which is the reason to treat the
   two criteria as the same. But some submissions may time something else, and
   HowLongToBeat does not publish the raw entries, so the mean cannot be
-  recomputed or filtered. The CSV `performance_evidence` no longer asserts that
-  every submission meets the same criterion.
+  recomputed or filtered.
 - The HowLongToBeat entry is dated to the 1.0 release of 2020 and covers the 2.x
   base game under the same id, without separating versions. Factorio: Space Age
   is a separate entry (id 153222, headline main story 495,523 seconds over 27
@@ -603,8 +575,7 @@ Limitations worth stating, and this baseline is weaker than Portal's.
 
 ### Alternative human populations
 
-Scenarios, not hedges in the CSV. speedrun.com leaderboards retrieved 2026-09-13
-and retained.
+speedrun.com leaderboards retrieved 2026-09-13.
 
 | Population | Seconds | Basis |
 |---|---:|---|
@@ -631,7 +602,7 @@ condition, and the human times are completions of the same game whose only forma
 win condition is that rocket launch. Nothing in the evidence grades the two on a
 quality scale beyond finishing. What the source does not supply is each
 submitter's own criterion, since HowLongToBeat publishes no raw entries for game
-17455; the CSV says that rather than claiming otherwise.
+17455.
 
 The two AI clocks are context, not the comparison axis.
 
@@ -659,10 +630,9 @@ The two AI clocks are context, not the comparison axis.
   earlier failed GPT-6 Astra attempt at this work unit exists is not recoverable
   from the released evidence.
 
-I considered `different_task` and did not use it. The map generator settings are
-the agent's own choice and are unverified, but so are every HowLongToBeat
-submitter's, and the quantity of work and completion criterion are identical.
-The unverified settings are named in `notes` instead.
+`different_task` is not used. The map generator settings are the agent's own
+choice and are unverified, but so are every HowLongToBeat submitter's, and the
+quantity of work and completion criterion are identical.
 
 One weakness of the task itself, not a `comparison_issues` value: Factorio is
 extensively documented, with wikis, blueprint libraries and ratio calculators in
@@ -673,28 +643,18 @@ evidence establishes whether the agent looked anything up.
 
 ### gpt-6-astra
 
-**Reused unchanged, and now at the ruled prior.** The row is copied
-byte-for-byte from this folder's accepted `models.csv`, so it cannot drift from
-the registry: release date 2026-09-03 from the OpenAI API changelog, **300B
-active parameters and 6e11 FLOPs per token**, basis `estimated`.
-
-The first submission used the shared 100B frontier-scale prior. Damon's
-parameter-prior ruling of 2026-09-13, recorded in
-`collection-work/DECISIONS.md`, replaced it with **300B active, sensitivity
-100–600B**, on the pricing cross-check in `research/model-priors/`, whose own
-central is 250B and whose markup-equalizing figure against OpenAI's own ladder is
-333B. It is a judgment, not an OpenAI disclosure, and it remains grade C. The
-row's dependent quantities were recomputed by rerunning the retained script, not
-by scaling the published value, and the attention shapes below moved with it.
-Astra is reported to use recurrent-depth or looped-transformer decoding, which
-would multiply the per-token coefficient by an undisclosed number of passes.
+The record shared with the Portal and ARC-AGI-3 rows: release date 2026-09-03 from
+the OpenAI API changelog, **300B active parameters and 6e11 FLOPs per token**,
+basis `estimated`, with a 100–600B range. The prior rests on the pricing
+cross-check in [the model priors](model-priors/), whose own central is 250B and
+whose markup-equalizing figure against OpenAI's own ladder is 333B. It is a
+judgment, not an OpenAI disclosure. Astra is reported to use recurrent-depth or
+looped-transformer decoding, which would multiply the per-token coefficient by an
+undisclosed number of passes.
 
 ### gpt-5-6-luna
 
-New record. No GPT-5.6 Luna row exists in
-`../AI Compute vs Human Time/dataset/models.csv`, checked across all 266 rows,
-or in this folder's `models.csv`; `gpt-5-6-sol` does exist in the dataset, and
-this id follows its spelling.
+The id follows the spelling of `gpt-5-6-sol`.
 
 **Release date 2026-07-09.** The OpenAI API changelog's 9 July entry reads
 "Released the GPT-5.6 model family, including GPT-5.6 Sol for frontier
@@ -703,15 +663,14 @@ Luna for efficient, high-volume workloads", with availability in the Responses,
 Chat Completions and Batch APIs. The existing `gpt-5-6-sol` record carries the
 same date from the launch page rather than the changelog; both are cited here.
 
-**8B active parameters, 1.6e10 FLOPs per token, `estimated`, unchanged by the
-2026-09-13 ruling.** OpenAI discloses
+**8B active parameters, 1.6e10 FLOPs per token, `estimated`.** OpenAI discloses
 no architecture, but its own model page says Luna "roughly corresponds to the
 nano model tier used in earlier GPT-5 families". That first-party positioning
 statement is what makes this a documented prior rather than a price-based guess:
 it names the tier, and the dataset already has a nano-tier prior. `gpt-5-nano`,
 `gpt-4.1-nano-2025-04-14`, `gpt-4o-mini-2024-07-18` and `gemini-1.5-flash-8b-001`
 all carry 8e9 active parameters, traced in
-`dataset/research/epoch/epoch-small-models.md` to the named Ministral 8B and
+[the Epoch small-models note](epoch/epoch-small-models.md) to the named Ministral 8B and
 Llama 3 8B comparators. That note's scenario range for the nano prior is 3–24B,
 which is carried here.
 
@@ -719,9 +678,9 @@ which is carried here.
 generations old.** Ministral 8B and Llama 3 8B date from 2024; tier names persist
 across generations while the models behind them move. Luna carries a
 1,050,000-token context, a 128,000-token maximum output and reasoning effort up
-to `max`, none of which a 2024 8B model offered. The 3–24B scenario covers this
-and Luna is 7.3% of the total, so nothing numerical turns on it, but the prior
-should not be read as an 8B measurement of Luna.
+to `max`, none of which a 2024 8B model offered. The 3–24B scenario covers this,
+so nothing numerical turns on it, but the prior should not be read as an 8B
+measurement of Luna.
 
 Two things are deliberately not used. Luna's price is not evidence of its
 size—$0.20 per million input tokens happens to equal GPT-5.4 nano's rate, but a
@@ -735,98 +694,39 @@ medium" is recorded in `source_record` rather than in a separate model id.
 
 ## game-factorio-gpt6astra
 
-Checked against the union of 1,485 point ids across the dataset's 1,410, this
-folder's 10 accepted rows and the eight candidate batches; no Factorio row
-exists, and the `game-<game>-<model>` form follows `game-portal-gpt6astra` and
-`game-pokemon-crystal-gemini3pro-red`.
-
-| Field | Value |
-|---|---|
-| compute_flops | 5.517015877342947e+19 |
-| tokens | 120493162.62828633 |
-| tokens_accounting | input_cache_creation_output |
-| compute_method | operation_count |
-| compute_evidence | derived_assumed_inputs |
-| compute_statistic | total |
-| compute_subset | all |
-| ai_attempts | 1 |
-| human_time | 201181 |
-| human_skill | typical |
-| human_time_statistic | mean |
-| human_time_subset | successful |
-| human_attempts | 279 |
-| human_time_method | other_calculation |
-| human_time_evidence | task_timings |
-| performance_vs_human | match |
-| comparison_issues | different_inputs_or_tools; different_attempt_selection |
-
-The CSV text fields are held at or under the longest value the production dataset
-already contains for each one—585 of 586 for `notes`, 553 of 560 for
-`task_description`, 333 of 337 for `performance_evidence`, 434 of 455 for
-`source_record`, 187 of 220 for `compute_source`, and 364 of 365 for the
-`gpt-5-6-luna` model note. They carry only the qualifications needed to read the
-row: cost-inverted compute with its two transfer branches and stated range, the
-transferred image share, the harness difference, and the wall clock as a lower
-bound. Everything else is here, and `research/factorio-astra/build_rows.py`
-enforces the caps at write time.
-
-Ratio for orientation: 5.5170e19 FLOPs against 201,181 human seconds is
-2.742e14 FLOPs per human second for this work unit. The two branches give
-1.854e14 and 4.056e14, and the accepted Portal row at the same ruled prior gives
-4.059e14—so the cadence transfer puts Factorio level with Portal per human
-second, to three significant figures, and the cost transfer puts it at half. That
-is an observation about two runs of one model in similar harnesses, not evidence
-for either branch, but it is the kind of consistency a reader will look for.
-Including the cached-context attention term, as `research/attention-correction.md`
-now does, puts this row at 5.0e14 to 1.3e15.
+Ratio for orientation: 5.5170e19 parameter-term FLOPs against 201,181 human seconds
+is 2.742e14 FLOPs per human second for this work unit. The two branches give
+1.854e14 and 4.056e14, and the Portal row at the same prior gives 4.059e14, so the
+cadence transfer puts Factorio level with Portal per human second and the cost
+transfer puts it at half. That is an observation about two runs of one model in
+similar harnesses, not evidence for either branch. Including the cached-context
+attention term, as [attention correction](attention-correction.md) does, puts this
+row at 5.0e14 to 1.3e15.
 
 ## Reproducing
 
 ```
 python3 research/factorio-astra/compute_factorio_astra.py \
-    --portal-summary      agent-work/sources/portal-astra/summary.json \
-    --portal-calculations agent-work/derived/portal-astra/calculations.json \
-    --prices              agent-work/sources/factorio-astra/openai-list-prices-2026-09-13.json \
-    --hltb                agent-work/sources/factorio-astra/howlongtobeat-factorio-17455.json \
-    --out                 agent-work/derived/factorio-astra/calculations.json
+    --portal-summary      <portal evidence/summary.json> \
+    --portal-calculations <portal calculations.json> \
+    --prices              <openai-list-prices.json> \
+    --hltb                <howlongtobeat-factorio-17455.json> \
+    --out                 <calculations.json>
 
 python3 research/factorio-astra/build_rows.py \
-    --calculations    agent-work/derived/factorio-astra/calculations.json \
+    --calculations    <calculations.json> \
     --points-header   points.csv \
     --models-header   models.csv \
     --astra-model-row models.csv \
-    --out-points      candidates/factorio-astra/points.csv \
-    --out-models      candidates/factorio-astra/models.csv
+    --out-points      <out-points.csv> \
+    --out-models      <out-models.csv>
 ```
 
-Standard library only. Both scripts take explicit input and output paths, read
-only retained evidence files and the accepted Portal row's own calculations, and
-write new outputs rather than modifying any of them. The judgment inputs—the
-Luna cost share, the wall-clock scenarios, the α sweep and the attention
-shapes—are named constants at the top of `compute_factorio_astra.py`.
-`build_rows.py` takes every numeric CSV field from `calculations.json`, so the
-row cannot drift from the arithmetic; it copies the shared `gpt-6-astra` model
-row byte-for-byte from this folder's accepted `models.csv` and refuses to write
-unless that row's active-parameter count matches the one the calculations
-actually used, so a prior change cannot land in one file and not the other. It
-also refuses to write if any text field exceeds the dataset maximum, or if a
-cited `research/` or `agent-work/sources/` path is followed directly by punctuation that
-validate.py would capture as part of the path.
-
-## Not used
-
-- **The three other Astra Factorio runs.** Daniel Vestøl's Space Age run was at
-  its third planet on 9 September with no completion post by 13 September;
-  `psihius` reports a Space Age rocket launch and two colonized planets on
-  Hacker News with the game unfinished; Derya Unutmaz instructed Astra to play
-  for fifteen minutes and it stopped there. None is a completed work unit and
-  none has any compute evidence. **There is no second completed Astra Factorio
-  run to document.**
-- **The agent's notes timestamps.** Four entries over 26 minutes on one day is
-  not a call rate, and converting it into one would manufacture the call count
-  the row is missing.
-- **Ryan Madden's 2025 Claude Code Factorio attempts**, which reached green
-  science with no rocket and published no counters, and Anthropic's Fable 5
-  launch-post Factorio demo, which states no completion criterion and no result.
-- **The Factorio Learning Environment benchmark**, which is a different work unit
-  and belongs to a separate collection.
+The Portal calculation comes from `research/portal-astra/compute_portal_astra.py`; the
+prices file transcribes the table above and the HowLongToBeat file is the page's
+`__NEXT_DATA__` payload. Standard library only. Both scripts take explicit input and
+output paths and write new outputs. The judgment inputs—the Luna cost share, the
+wall-clock scenarios, the α sweep and the attention shapes—are named constants at the
+top of `compute_factorio_astra.py`. `build_rows.py` takes every numeric CSV field from
+the calculation output and refuses to write unless the `gpt-6-astra` model row's
+active-parameter count matches the one the calculations used.

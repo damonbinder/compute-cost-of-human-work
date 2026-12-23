@@ -1,31 +1,10 @@
-# Model release dates for the 78 undated registry records
+# Model release dates for research artefacts and unreleased models
 
-*Created 2026-09-14 08:12.*
-*Last revised 2026-09-14 09:06 — the 11 blanks resolved under Damon's no-blanks ruling.*
-
-## TL;DR
-
-All 78 model records that carried an empty `model_release_date` in the unified `models.csv` were
-researched against primary sources. **All 78 are now dated**: 67 in the first pass, and the 11 the
-first pass left blank under Damon's ruling of 2026-09-14 that the registry carries no blanks.
-`dates.csv` carries one row per record: `model_id`, `model_release_date`, `model_release_source`
-(the text written into the registry) and `basis` (what establishes the date). 73 of the 78 belong to the Codex registry and are applied by step 11 of
-`../../../AI Compute vs Human Time unified/tools/build_unified.py`; the other five are owned by this
-batch, and the two of them that could be dated — `srt-h-2025` and `monorace-racing-system` — were
-written straight into this folder's `../../models.csv`.
-
-Three findings worth carrying: the three MultiPL-T fine-tunes **do** have exact public revision
-dates on Hugging Face, correcting `research/code-learning/multipl-t.md`, which says no first-public
-date was established; the AlphaCode paper's arXiv v1 was submitted 2022-02-08 despite its 2203
-identifier; and LeNet-5 and R2BERT cannot be dated to a day by any record, so each takes the first
-of its publication month under the ruling.
+`dates.csv` dates 78 model records in `models.csv`, one row per record: `model_id`, `model_release_date`, `model_release_source` (the text in the registry) and `basis` (what establishes the date). Most are research artefacts whose weights were never distributed.
 
 ## The convention used
 
-`model_release_date` is the date the model first became publicly available, per `COLUMNS.md`.
-These 78 records are mostly research artefacts whose weights were never distributed, so under
-Damon's instruction the paper date is the release date, and the source field says so. Applied in
-this order:
+`model_release_date` is the date the model first became publicly available, per `COLUMNS.md`. For a model whose weights were never distributed, the paper date is the release date, and the source field says so. Applied in this order:
 
 1. **Released weights**: the commit that published them (Hugging Face or GitHub), not the
    repository's creation date.
@@ -34,23 +13,26 @@ this order:
 3. **Paper date** otherwise: the arXiv v1 submission date, or the journal's online publication date
    where there is no preprint. Where both exist, the earlier one is used and the later one is named
    in `basis`.
-4. **Otherwise, under Damon's ruling of 2026-09-14, the date the capability is on the record.** The
-   release date answers "when did this capability exist", so an unreleased or internal model takes
-   the date the result it produced was announced; a model known only through the paper or
-   evaluation that used it takes that publication's date; a fixed program rather than a trained
-   model takes the date of the work it appears in; and a month-only publication takes the venue's
-   or paper's actual day where a record gives one, otherwise the first of the month, with
-   `model_release_source` saying so. No record is left blank.
+4. **Otherwise, the date the capability is on the record.** The release date answers "when did this
+   capability exist", so an unreleased or internal model takes the date the result it produced was
+   announced; a model known only through the paper or evaluation that used it takes that
+   publication's date; a fixed program rather than a trained model takes the date of the work it
+   appears in; and a month-only publication takes the venue's or paper's actual day where a record
+   gives one, otherwise the first of the month, with `model_release_source` saying so. No record is
+   left blank.
 
 Every date comes from a machine-readable primary record: arXiv abstract pages (submission history),
 Crossref `published-online`, publisher page `datePublished` metadata, the Hugging Face commits API,
 the GitHub commits API, or NCBI. Two publishers block automated retrieval — `openai.com` and
 `jamanetwork.com` — and the three records that would have used them say so in `basis`.
 
-## The 11 resolved under the no-blanks ruling
+The three MultiPL-T fine-tunes have exact public revision dates on Hugging Face: the three pinned
+revisions were pushed on 2023-08-14, 2023-08-14 and 2023-08-12. The AlphaCode paper's arXiv v1 was
+submitted 2022-02-08 despite its 2203 identifier.
 
-The first pass left these blank; the ruling of 2026-09-14 dates them. Each takes the date its
-capability is on the public record, not a date its weights became downloadable.
+## Records dated under the fourth rule
+
+Each takes the date its capability is on the public record, not a date its weights became downloadable.
 
 | model_id | Date | What the date is |
 |---|---|---|
@@ -66,23 +48,20 @@ capability is on the public record, not a date its weights became downloadable.
 | `lenet-5-original` | 1998-11-01 | Proc. IEEE 86(11), November 1998. No record gives a day, so the first of the month. |
 | `r2bert-base-2020` | 2020-11-01 | Findings of EMNLP 2020, November 2020 in both the ACL Anthology and Crossref. No record gives a day, so the first of the month. |
 
-Three of these were choices between two defensible dates, all resolved toward the ruling's
-"when did this capability exist":
+Three of these were choices between two defensible dates, all resolved toward "when did this
+capability exist":
 
 - **`github-copilot-2022-08` takes the study's arXiv v1, not Copilot's 2022-06-21 general
   availability.** The record is the undated August 2022 production checkpoint, not the product, and
   the GA date does not date those weights.
 - **`pr2-geometric-towel-2010` takes 2010-05-03, not 2010-05-01.** Crossref's event metadata gives a
-  day for the proceedings; the ruling prefers a real venue date over the first of the month. The
+  day for the proceedings, and a real venue date is preferred over the first of the month. The
   same reasoning cannot rescue `r2bert-base-2020`, whose Crossref event record is itself month-only.
 - **`binary64-affine-converter` takes this repository's note, not IEEE 754.** The arithmetic has been
-  available since binary64 existed, but the ruling's clause for a fixed program names the work it
+  available since binary64 existed, but the rule for a fixed program names the work it
   appears in, and that work is the derivation note.
 
-The eleven `models.csv` rows keep their `notes`, several of which still say the release date is
-blank or not imputed. Those sentences are now stale and are for Damon to rule on separately.
-
-## Judgment calls a reader might want to overturn
+## Other judgment calls
 
 - **`cassie-100m-2022` is dated 2022-09-27, not 2025-08-05.** The controller's only full description
   is the 2025 sprint paper, but the record is explicitly the 2022 trials, and Oregon State announced
@@ -98,20 +77,3 @@ blank or not imputed. Those sentences are now stale and are for Damon to rule on
   both preprints are years earlier and the records' architectures are the preprints'.
 - **`open-mistral-7b` is dated to the Mistral 7B weight release (2023-09-27)**, not to the API
   alias's appearance on La Plateforme, because the record's coefficient is the original 7.3B model.
-
-## What was corrected in existing notes
-
-`research/code-learning/multipl-t.md` states that no exact first-public release dates for the three
-selected fine-tunes were established, and that repository creation dates do not establish those
-revisions' publication. The Hugging Face commits API does establish them: the three pinned
-revisions were pushed on 2023-08-14, 2023-08-14 and 2023-08-12. The note is not edited here; the
-dates and their commit URLs are in `dates.csv`.
-
-## How it is applied
-
-Step 11 of `tools/build_unified.py` reads `research/model-release-dates/dates.csv` from this batch
-and writes the date and source onto Codex-registry records whose `model_release_date` is blank. It
-fails the build if the file names a model ID the registry does not have, or if a non-blank date in
-the registry disagrees with the file — so this correction cannot silently overwrite a dated record,
-and the five batch-owned IDs, which arrive already dated through the batch registry, are verified
-rather than rewritten.

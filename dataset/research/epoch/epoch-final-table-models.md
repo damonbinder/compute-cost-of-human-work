@@ -1,6 +1,6 @@
 # Epoch: final historical model identities and size estimates
 
-These are four new model records and one unchanged shared record. Active parameter counts are estimates, distinct from the source's mean output tokens. The coefficient remains twice active parameters; the scenarios below are judgmental sensitivity ranges, not confidence intervals.
+Model records for the five models in [the observation note](epoch-final-table.md). Active parameter counts are estimates, distinct from the source's mean output tokens. The coefficient remains twice active parameters; the scenarios below are judgmental sensitivity ranges, not confidence intervals.
 
 ## gemini10pro
 
@@ -30,8 +30,8 @@ The announcement directly names DeepSeek-V3 as its contemporary MoE comparison. 
 
 ## gemini20pro
 
-`gemini-2.0-pro-exp-02-05` is already in the accepted model registry. Its model row is copied exactly for consistency checks: February 5, 2025, **100B active**, **2e11 FLOPs/token**, with the existing **30–300B** scenario. The [original Google changelog](https://ai.google.dev/gemini-api/docs/changelog#february-5-2025) names this experimental release. The [accepted model evidence](epoch-gemini-table-models.md#gemini-pro) explains the weak shared frontier-model size prior; no new size claim is introduced here.
+`gemini-2.0-pro-exp-02-05`: February 5, 2025, **100B active**, **2e11 FLOPs/token**, with a **30–300B** scenario. The [original Google changelog](https://ai.google.dev/gemini-api/docs/changelog#february-5-2025) names this experimental release. [The Gemini model note](epoch-gemini-table-models.md#gemini-pro) explains the weak shared frontier-model size prior.
 
-## Retained originals
+## Tokenizers
 
-`agent-work/sources/epoch/final-table-models/provenance.json` records original URLs, retained filenames and hashes. Google's tokenizer files and SDK mappings are retained under `agent-work/sources/epoch/gemini-table-models/`. Qwen's tokenizer is pinned to `Qwen/Qwen2.5-72B-Instruct` revision `495f39366efef23836d0cfae4fbe635880d2be31`; the model's scale is not used for the three API parameter estimates. Tokenizer identity and reconstruction are explained in [the observation note](epoch-final-table.md).
+Qwen's tokenizer is pinned to `Qwen/Qwen2.5-72B-Instruct` revision `495f39366efef23836d0cfae4fbe635880d2be31`; the model's scale is not used for the three API parameter estimates. Tokenizer identity and reconstruction are explained in [the observation note](epoch-final-table.md).

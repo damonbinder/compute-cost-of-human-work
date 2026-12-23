@@ -1,6 +1,6 @@
 # GPQA Diamond: original reconstruction
 
-Work unit is one uniformly weighted Diamond question. The baseline is the second expert validator: a contractor holding or pursuing a PhD in the question's own scientific domain, who answered the revised question and scored **81.31%**. This replaces the earlier non-expert-validator baseline, which scored 22.05% — below the 25% four-choice guessing rate, so that human did not do the task and no comparison against them was meaningful. Re-anchored 2026-09-14.
+Work unit is one uniformly weighted Diamond question. The baseline is the second expert validator: a contractor holding or pursuing a PhD in the question's own scientific domain, who answered the revised question and scored **81.31%**.
 
 ## Human evidence
 
@@ -8,7 +8,7 @@ Work unit is one uniformly weighted Diamond question. The baseline is the second
 
 The second expert validator is the right human for these rows on three counts. They answered the **revised** question, which is the text the AI is scored on. Their accuracy is measured on the same 198 questions. Their self-reported time is recorded per question in the released data.
 
-The [public GPQA Diamond CSV distributed by OpenAI's evaluation authors](https://openaipublic.blob.core.windows.net/simple-evals/gpqa_diamond.csv), saved as `agent-work/sources/epoch/gpqa_diamond.csv`, retains the validation columns for both experts and all three non-experts. Using `Validator Answered Correctly_EV_2` and `Self-reported time (minutes)_EV_2` across all 198 records, with no filtering of slow times or incorrect answers:
+The [public GPQA Diamond CSV distributed by OpenAI's evaluation authors](https://openaipublic.blob.core.windows.net/simple-evals/gpqa_diamond.csv) contains the validation columns for both experts and all three non-experts. Using `Validator Answered Correctly_EV_2` and `Self-reported time (minutes)_EV_2` across all 198 records, with no filtering of slow times or incorrect answers:
 
 | Quantity | Unit | Value |
 |---|---|---|
@@ -29,35 +29,15 @@ Two things the time measures that the AI's work does not: the expert also writes
 
 ### Labelling against this baseline
 
-Under the `performance_vs_human` rule in `../COLUMNS.md` — half the better side's score above the chance floor — the expert sits 56.31 points above the 25% four-choice floor, so an AI needs **53.16%** to have basically done the job. Rows below that are withheld to `agent-work/removed/excluded.csv`. `far_above` would need the AI more than 112.6 points above chance, which a four-choice benchmark cannot reach, so no GPQA row can carry it. Between the floor and the expert score, a difference within five percentage points of 81.31% is treated as broadly comparable (`match`, 76.31-86.31%), as in the earlier GPQA entries; below that band is `below` and above it is `above`.
+Under the `performance_vs_human` rule in `../COLUMNS.md` — half the better side's score above the chance floor — the expert sits 56.31 points above the 25% four-choice floor, so an AI needs **53.16%** to have basically done the job. Rows below that are withheld from the dataset. `far_above` would need the AI more than 112.6 points above chance, which a four-choice benchmark cannot reach, so no GPQA row can carry it. Between the floor and the expert score, a difference within five percentage points of 81.31% is treated as broadly comparable (`match`, 76.31-86.31%); below that band is `below` and above it is `above`.
 
 ## AI workload
 
-[Epoch's original output-length release](https://epoch.ai/data-insights/output-length), linked `scatter_data.csv`, reports mean output, including any reasoning, and best accuracy across scorers. It does not report input. We reconstruct the 198 input questions and four choices using the [Epoch researcher's evaluator](https://gist.github.com/tadamcz/a61515465e34a3c66f3a78673502bc3f), dated February 3, 2025 in the downloaded GitHub API history. It supplies a short step-by-step multiple-choice instruction. We count text with each model family's tokenizer, then add **12 assumed chat-wrapper positions**. Exact random choice ordering, spacing and hosted-provider wrappers are not recovered. Thus compute is `derived_assumed_inputs`, not a claim to exact logged token totals.
+[Epoch's original output-length release](https://epoch.ai/data-insights/output-length), linked `scatter_data.csv`, reports mean output, including any reasoning, and best accuracy across scorers. It does not report input. We reconstruct the 198 input questions and four choices using the [Epoch researcher's evaluator](https://gist.github.com/tadamcz/a61515465e34a3c66f3a78673502bc3f), dated February 3, 2025 in its GitHub history. It supplies a short step-by-step multiple-choice instruction. We count text with each model family's tokenizer, then add **12 assumed chat-wrapper positions**. Exact random choice ordering, spacing and hosted-provider wrappers are not recovered. Thus compute is `derived_assumed_inputs`, not a claim to exact logged token totals.
 
-Tokenizer sources: [original Qwen tokenizer](https://huggingface.co/Qwen/Qwen2.5-32B-Instruct/resolve/main/tokenizer.json), [original DeepSeek tokenizer](https://huggingface.co/deepseek-ai/DeepSeek-V3-0324/resolve/main/tokenizer.json), and [public unmodified Llama distribution](https://huggingface.co/NousResearch/Meta-Llama-3-70B-Instruct/resolve/main/tokenizer.json). We did not accept a gated model agreement. These tokenizer copies are retained locally. Input means are Qwen273.8081, DeepSeek256.5202 and Llama269.7071. Changing the wrapper by 20 tokens changes total compute by at most 3.5% in these rows.
+Tokenizer sources: [original Qwen tokenizer](https://huggingface.co/Qwen/Qwen2.5-32B-Instruct/resolve/main/tokenizer.json), [original DeepSeek tokenizer](https://huggingface.co/deepseek-ai/DeepSeek-V3-0324/resolve/main/tokenizer.json), and [public unmodified Llama distribution](https://huggingface.co/NousResearch/Meta-Llama-3-70B-Instruct/resolve/main/tokenizer.json). No gated model agreement is needed. Input means are Qwen273.8081, DeepSeek256.5202 and Llama269.7071. Changing the wrapper by 20 tokens changes total compute by at most 3.5% in these rows.
 
-FLOPs = (reconstructed input + reported mean output) × twice reported active parameters. It omits context-dependent attention, which `compute_flops` carries separately (`research/attention-correction.md`), and counts no external scorer as a task-solving helper. The evaluator is a single generation followed by answer-choice scoring. No raw attempt count is inferred from decimal scores; `ai_attempts=not_applicable` for these normalized benchmark aggregates. The per-point input means, source outputs and coefficients are listed below.
-
-Individual arithmetic and source identifiers follow in the generated appendix.
-
-<!-- generated-point-appendix -->
-
-## reas-epoch-gpqa-llama3-70b
-
-Model: Meta-Llama-3-70B-Instruct. Source: https://epoch.ai/data-insights/output-length; scatter_data.csv Identifier=Meta-Llama-3-70B-Instruct, Benchmark=GPQA diamond; performance: Best score (across scorers).
-
-Inputs/accounting: `{"accuracy": 0.4056186868686868, "input": 269.7070707070707, "output": 306.3787878787879}`.
-
-Counted tokens per work unit = 576.0858586; coefficient = 1.4e+11 FLOPs/token; product = **8.0652020202e+13 FLOPs**. Human = 1560.909090909091 seconds. AI accuracy 40.5619%; second expert validators answered 161/198 correctly (81.31%). Diamond selection forces the first expert to be correct, so 81.31% is biased upward; four-choice guessing is 25%.
-
-## reas-epoch-gpqa-qwen25-32b
-
-Model: Qwen2.5-32B-Instruct. Source: https://epoch.ai/data-insights/output-length; scatter_data.csv Identifier=qwen2.5-32b-instruct, Benchmark=GPQA diamond; performance: Best score (across scorers).
-
-Inputs/accounting: `{"accuracy": 0.4608585858585858, "input": 273.80808080808083, "output": 560.4191919191919}`.
-
-Counted tokens per work unit = 834.2272727; coefficient = 6.5e+10 FLOPs/token; product = **5.42247727273e+13 FLOPs**. Human = 1560.909090909091 seconds. AI accuracy 46.0859%; second expert validators answered 161/198 correctly (81.31%). Diamond selection forces the first expert to be correct, so 81.31% is biased upward; four-choice guessing is 25%.
+FLOPs = (reconstructed input + reported mean output) × twice reported active parameters. It omits context-dependent attention, which `compute_flops` carries separately (`research/attention-correction.md`), and counts no external scorer as a task-solving helper. The evaluator is a single generation followed by answer-choice scoring. No raw attempt count is inferred from decimal scores. The per-point input means, source outputs and coefficients are listed below.
 
 ## reas-epoch-gpqa-v3-0324
 

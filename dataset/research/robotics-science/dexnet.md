@@ -12,7 +12,7 @@ Count all convolutional matrix work plus dense layers, multiply+add separately:
 
 2×[32²×1×64×7² +32²×64²×5² +2×16²×64²×3² +16384×1024 +1×16 +(1024+16)×1024 +1024×2].
 
-The exact value is in calculations.json. Multiply by 1000 for the one-attempt neural workload. Preprocessing, candidate geometry and conventional robot control are not separate AI models. This is a supported architecture-based approximation with an assumed exact candidate count, not the invalid approximation 2×18M once per entire grasp. Published 0.8 s is planning latency, not robot cycle duration, and is not used for either human time or FLOP conversion.
+This is 289,574,944 FLOPs per evaluation. Multiply by 1000 for the one-attempt neural workload, 289,574,944,000 FLOPs. Preprocessing, candidate geometry and conventional robot control are not separate AI models. This is a supported architecture-based approximation with an assumed exact candidate count, not the invalid approximation 2×18M once per entire grasp. Published 0.8 s is planning latency, not robot cycle duration, and is not used for either human time or FLOP conversion.
 
 ## Human work estimate
 

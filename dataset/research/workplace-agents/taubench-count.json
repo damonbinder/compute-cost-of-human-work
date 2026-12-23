@@ -1,0 +1,8 @@
+{
+ "attempts": 920,
+ "mean_gross_tokens": 78463.80652173913,
+ "mean_processed_cached": 9315.566304347825,
+ "processed_fraction": 0.11872437391584949,
+ "mean_attended_context_cached": 4357.267604912348,
+ "check_positions_equal_processed": true
+}

@@ -10,7 +10,9 @@ Usage:
       --models-out   <candidates/apex-agents/models.csv>
 
 Reads only calculations.json (itself produced by build_rows.py from the retained
-source extracts) and writes two new CSV files. Field-length limits from
+source extracts) and writes two new CSV files.
+The rows it emits are as first built; since 2026-12-22 their values come from
+research/caching/recompute_cached.py (research/apex-agents.md#caching-credited). Field-length limits from
 DECISIONS.md are enforced; the script fails rather than truncating.
 """
 import argparse, csv, json
